@@ -1,8 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { copyFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
 import posts from './src/blog/posts.json' with { type: 'json' };
 import vercel from './vercel.json' with { type: 'json' };
 
@@ -28,15 +27,12 @@ export default defineConfig({
             return;
           }
           if (
-            path === '/blog' ||
-            posts.some((p) => path === '/blog/' + p.slug)
+            /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(path) &&
+            existsSync('dist' + path + '/index.html')
           ) {
             req.url = path + '/index.html' + url.search;
-          } else if (
-            path.startsWith('/blog/') &&
-            !path.endsWith('/index.html')
-          ) {
-            res.writeHead(404).end('Article not found');
+          } else if (path && !path.includes('.')) {
+            res.writeHead(404).end('Page not found');
             return;
           }
           next();
@@ -86,13 +82,6 @@ export default defineConfig({
           if (req.url?.split('?')[0] === '/cyb.htm') req.url = '/index.html';
           next();
         });
-      },
-      writeBundle({ dir }) {
-        if (!dir) return;
-        // Static hosts need an entry for old bookmarks and deep links.
-        for (const file of ['cyb.htm', '404.html']) {
-          copyFileSync(join(dir, 'index.html'), join(dir, file));
-        }
       },
     },
   ],

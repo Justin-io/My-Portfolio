@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import '../styles/portfolio.css';
+import { syncPortfolioSeo } from '../seo/portfolio';
 import React, { useEffect, useState, useCallback } from 'react';
 import { PROJECTS } from '../data/projects';
 import {
@@ -20,9 +20,9 @@ import { ExperienceAndNotes } from '../components/ExperienceAndNotes';
 import { ContactAndFooter } from '../components/ContactAndFooter';
 import { StudentProjectModal } from '../components/StudentProjectModal';
 
-export default function Portfolio() {
+export default function Portfolio({path=window.location.pathname}:{path?:string}) {
   const [route, setRoute] = useState<RouteDescriptor>(() =>
-    parseRoute(window.location.pathname),
+    parseRoute(path),
   );
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [studentModalOpen, setStudentModalOpen] = useState<boolean>(() => {
@@ -48,24 +48,7 @@ export default function Portfolio() {
     }
   }, [route.page]);
 
-  // Update document title dynamically per route for SEO & browser clarity
-  useEffect(() => {
-    const baseTitle = 'Hari Nandan K. — Applied AI & Systems Engineer';
-    if (route.page === 'home') {
-      document.title = baseTitle;
-    } else if (route.page === 'projects') {
-      document.title = `Selected Work & Case Studies — Hari Nandan K.`;
-    } else if (route.page === 'project-detail') {
-      const proj = getProjectBySlug(PROJECTS, route.slug);
-      document.title = proj
-        ? `${proj.title} (${proj.maturity}) — Hari Nandan K.`
-        : baseTitle;
-    } else if (route.page === 'about') {
-      document.title = `About & Capabilities — Hari Nandan K.`;
-    } else if (route.page === 'contact') {
-      document.title = `Contact — Hari Nandan K.`;
-    }
-  }, [route]);
+  useEffect(syncPortfolioSeo, [route]);
 
   // Listen to browser back/forward navigation
   useEffect(() => {
@@ -154,7 +137,7 @@ export default function Portfolio() {
     if (route.page === 'about') {
       return (
         <div className="pt-16">
-          <ExperienceAndNotes onNavigate={handleNavigate} />
+          <ExperienceAndNotes standalone onNavigate={handleNavigate} />
           <DomainsAndCapabilities onNavigate={handleNavigate} />
           <ContactAndFooter onNavigate={handleNavigate} />
         </div>

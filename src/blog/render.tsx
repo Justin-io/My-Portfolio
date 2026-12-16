@@ -3,19 +3,22 @@ import type { ReactNode } from 'react';
 import { Archive, BlogNavigation, pathFor, type Post } from './Archive';
 import posts from './posts.json';
 
-export const origin = 'https://justinalexia.vercel.app';
-const author = 'Hari Nandan K';
-const person = {
-  '@type': 'Person',
-  name: author,
-  url: origin + '/',
-  '@id': origin + '/#author',
-};
+import {
+  origin,
+  author,
+  person,
+  site,
+  siteRef,
+  authorRef,
+  breadcrumbs,
+} from '../seo/identity';
+export { origin };
 const home = { name: 'Home', item: origin + '/' };
 const archive = { name: 'Insights & Research', item: origin + '/blog' };
 export const canonical = (post?: Post) => origin + pathFor(post);
 export const preview = (post?: Post) =>
-  origin + `/images/blog/blog${post?.id ?? posts[0].id}.jpg`;
+  origin +
+  (post ? `/images/blog/blog${post.id}.jpg` : '/images/social/blog.jpg');
 
 function Article({ post, children }: { post: Post; children: ReactNode }) {
   const index = posts.findIndex((p) => p.slug === post.slug);
@@ -41,7 +44,10 @@ function Article({ post, children }: { post: Post; children: ReactNode }) {
           <i className="far fa-calendar" /> {post.date}
         </time>
         <span>
-          <i className="far fa-user" /> {author}
+          <i className="far fa-user" />{' '}
+          <a href="/about" rel="author" style={{ color: 'inherit' }}>
+            {author}
+          </a>
         </span>
         <span>
           <i className="fas fa-microchip" /> Lab Ref: 2026-B
@@ -90,7 +96,7 @@ export async function renderBlog(
   const title = `${post?.title ?? archive.name} | ${author}`;
   const description =
     post?.excerpt ??
-    `${posts.length} research articles by ${author} on theoretical physics, cybersecurity, AI systems, distributed platforms, and robotics.`;
+    `Read ${posts.length} articles by ${author} on theoretical physics, cybersecurity, AI systems, distributed platforms, and robotics.`;
   const url = canonical(post);
   const image = preview(post);
   const crumbs = post
@@ -99,49 +105,57 @@ export async function renderBlog(
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
+      person,
+      site,
+      {
+        '@type': post ? 'WebPage' : 'CollectionPage',
+        '@id': url + '#page',
+        url,
+        name: title,
+        description,
+        isPartOf: siteRef,
+        author: authorRef,
+        mainEntity: { '@id': url + (post ? '#article' : '#blog') },
+      },
       post
         ? {
             '@type': 'BlogPosting',
+            '@id': url + '#article',
             headline: post.title,
             description,
             url,
-            mainEntityOfPage: url,
+            mainEntityOfPage: { '@id': url + '#page' },
             image,
-            author: person,
-            publisher: person,
+            author: authorRef,
+            publisher: authorRef,
             datePublished: post.published,
             articleSection: post.category,
             keywords: post.tags,
             inLanguage: 'en',
             isPartOf: {
               '@type': 'Blog',
+              '@id': archive.item + '#blog',
               url: archive.item,
               name: archive.name,
             },
           }
         : {
             '@type': 'Blog',
+            '@id': url + '#blog',
             name: archive.name,
             description,
             url,
-            author: person,
+            author: authorRef,
             blogPost: posts.map((p) => ({
               '@type': 'BlogPosting',
               headline: p.title,
               url: canonical(p),
               datePublished: p.published,
-              author: person,
+              author: authorRef,
               image: preview(p),
             })),
           },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: crumbs.map((c, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          ...c,
-        })),
-      },
+      breadcrumbs(crumbs),
     ],
   };
   const Body = post
@@ -176,6 +190,7 @@ export async function renderBlog(
             content="index,follow,max-image-preview:large,max-snippet:-1"
           />
           <link rel="canonical" href={url} />
+          <link rel="author" href={origin + '/about'} />
           <link
             rel="alternate"
             type="application/rss+xml"
@@ -199,6 +214,10 @@ export async function renderBlog(
                 content={post.published}
               />
               <meta property="article:section" content={post.category} />
+              <meta property="article:author" content={origin + '/about'} />
+              {post.tags.map((tag) => (
+                <meta key={tag} property="article:tag" content={tag} />
+              ))}
             </>
           )}
           <meta name="twitter:card" content="summary_large_image" />

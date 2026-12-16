@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { origin, author, person } from '../src/seo/identity';
+import { portfolioPaths } from '../src/seo/portfolio';
+import posts from '../src/blog/posts.json';
+
+const paths = new Set([
+  ...portfolioPaths,
+  '/blog',
+  ...posts.map((p) => '/blog/' + p.slug),
+]);
+const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const locations = Array.from(
+  sitemap.matchAll(/<loc>(.*?)<\/loc>/g),
+  (m) => m[1],
+);
+assert.deepEqual(
+  locations.sort(),
+  Array.from(paths, (p) => origin + p).sort(),
+  'Sitemap and published routes diverged',
+);
+const titles = new Set(),
+  descriptions = new Set();
+const links = new Map<string, string[]>();
+for (const path of paths) {
+  const html = readFileSync(`dist${path}/index.html`, 'utf8');
+  function one(pattern: RegExp) {
+    const matches = [...html.matchAll(pattern)];
+    assert.equal(matches.length, 1, `${path}: expected one ${pattern}`);
+    return matches[0][1];
+  }
+  one(/<main\b[^>]*>(.*?)<\/main>/gs);
+  const title = one(/<title>([^<]+)<\/title>/g);
+  assert(title.includes(author) && !titles.has(title), path + ' invalid title');
+  titles.add(title);
+  const description = one(/<meta name="description" content="([^"]+)"/g);
+  assert(
+    !descriptions.has(description) && !description.endsWith('...'),
+    path + ' invalid description',
+  );
+  descriptions.add(description);
+  assert.equal(one(/<link rel="canonical" href="([^"]+)"/g), origin + path);
+  assert.equal(
+    one(/<meta property="og:url" content="([^"]+)"/g),
+    origin + path,
+  );
+  const image = new URL(one(/<meta property="og:image" content="([^"]+)"/g));
+  assert(
+    image.origin === origin && existsSync('dist' + image.pathname),
+    path + ' missing social preview',
+  );
+  const graph = JSON.parse(
+    one(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+  )['@graph'];
+  assert.deepEqual(
+    graph.find((n: Record<string, string>) => n['@type'] === 'Person'),
+    person,
+  );
+  one(/<h1\b[^>]*>(.*?)<\/h1>/gs);
+  const targets = Array.from(
+    html.matchAll(/<a\b[^>]*\bhref="(\/[^"?#]*)/g),
+    (m) => m[1],
+  );
+  for (const target of targets)
+    assert(
+      paths.has(target) || existsSync('dist' + target),
+      `${path}: broken link ${target}`,
+    );
+  links.set(path, targets);
+}
+const reachable = new Set(['/']);
+for (const path of reachable)
+  for (const target of links.get(path) ?? [])
+    if (paths.has(target)) reachable.add(target);
+assert.deepEqual(
+  reachable,
+  paths,
+  'Published pages must be reachable from the homepage',
+);
+console.log(
+  `Verified metadata, schema identity, sitemap and crawlable links across ${paths.size} pages.`,
+);

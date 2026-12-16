@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import '../styles/cybersecurity.css';
 
 function MatrixRain() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -86,8 +85,7 @@ function MatrixRain() {
 
 export default function CyberSecurity() {
   useEffect(() => {
-    document.title =
-      'Justin Alexia Andrew | Cybersecurity Specialist & Ethical Hacker';
+    document.title = 'Cybersecurity Portfolio | Hari Nandan K';
     if (location.hash === '#projects')
       document.getElementById('projects')?.scrollIntoView();
   }, []);
@@ -100,7 +98,7 @@ export default function CyberSecurity() {
       <div className="floating"></div>
       <div className="floating"></div>
 
-      <section className="cyber-section">
+      <main className="cyber-section">
         <div className="container">
           <div className="hero">
             <div className="hero-content">
@@ -108,7 +106,8 @@ export default function CyberSecurity() {
                 <img src="/images/clrme.webp" alt="Justin Alexia Andrew" />
               </div>
 
-              <h1>Justin Alexia Andrew</h1>
+              <h1>Hari Nandan K</h1>
+              <p>Justin Alexia Andrew · <a href="/about" rel="author">About Hari</a></p>
               <p className="tagline">
                 Cybersecurity Specialist | Ethical Hacker | Red Team Operator |
                 IoT Security Researcher
@@ -579,7 +578,7 @@ export default function CyberSecurity() {
             </p>
           </div>
         </div>
-      </section>
+      </main>
     </>
   );
 }

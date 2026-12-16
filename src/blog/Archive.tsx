@@ -101,7 +101,7 @@ export function Archive() {
       <section className="blog-hero">
         <div style={{ position: 'relative', zIndex: 2 }}>
           <span className="blog-hero-label">
-            {posts.length} RESEARCH ARTICLES
+            {posts.length} RESEARCH ARTICLES BY HARI NANDAN K
           </span>
           <h1 className="blog-hero-title">
             Insights &amp;

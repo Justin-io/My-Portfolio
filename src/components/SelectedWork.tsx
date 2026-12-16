@@ -24,6 +24,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   const visibleProjects = filterProjects(PROJECTS, selectedGroup, searchQuery);
+  const Heading = isArchivePage ? 'h1' : 'h2';
 
   return (
     <section
@@ -39,7 +40,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
             <p className="font-mono text-xs tracking-wider text-[#A1A1AA] mb-2.5">
               01 · ENGINEERING CASE STUDIES
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF] leading-tight">
+            <Heading className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF] leading-tight">
               <span
                 data-nanobot-keyword="Selected Work."
                 data-nanobot-priority="3"
@@ -47,7 +48,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
               >
                 Selected Work.
               </span>
-            </h2>
+            </Heading>
           </div>
 
           <div className="lg:col-span-7">

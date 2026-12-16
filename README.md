@@ -6,7 +6,7 @@ Use Node.js 20.19+ or 22.12+. Run `npm ci` and `npm run dev` to start locally.
 
 Run `npm test`, `npm run lint` and `npm run build` before deployment. `npm run preview` serves the production build in `dist/`.
 
-Edit pages in `src/pages`, project content in `src/data`, and shared media in `public/images`. Keep `public/sitemap.xml` in sync with published routes.
+Edit pages in `src/pages`, project content in `src/data`, and shared media in `public/images`. Keep `public/sitemap.xml` in sync with published routes. `src/seo/identity.ts` defines the canonical domain and author identity shared by all pages. `scripts/build-portfolio.tsx` renders the portfolio routes before the blog build. `scripts/verify-seo.ts` checks the published HTML, metadata, social images, sitemap and internal link graph on every production build.
 
 ## Research archive
 

@@ -3,10 +3,12 @@ import { ArrowRight, BookOpen } from 'lucide-react';
 import { EXPERIENCE_ENTRIES, ENGINEERING_NOTES } from '../data/experienceAndNotes';
 
 interface ExperienceAndNotesProps {
+  standalone?: boolean;
   onNavigate: (path: string, sectionId?: string) => void;
 }
 
-export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNavigate }) => {
+export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNavigate, standalone }) => {
+  const Heading = standalone ? 'h1' : 'h2';
   const [selectedNoteId, setSelectedNoteId] = useState<string>(ENGINEERING_NOTES[0].id);
   const activeNote =
     ENGINEERING_NOTES.find((n) => n.id === selectedNoteId) || ENGINEERING_NOTES[0];
@@ -22,15 +24,15 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
           <p className="font-mono text-xs tracking-wider text-[#A1A1AA] mb-3">
             04 · INITIATIVES &amp; PRACTICAL LEADERSHIP
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
+          <Heading className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
             <span
               data-nanobot-keyword="Building Beyond the Code."
               data-nanobot-priority="3"
               className="inline-block"
             >
-              Building Beyond the Code.
+              {standalone ? 'About Hari Nandan K' : 'Building Beyond the Code.'}
             </span>
-          </h2>
+          </Heading>
           <p className="text-base text-[#A1A1AA] mt-3 leading-relaxed">
             Confirmed engineering initiatives and hardware architecture studies — focusing on
             concrete technical contributions rather than inflated titles.
@@ -144,7 +146,7 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
 
             <div className="mt-6 space-y-4 text-base text-[#A1A1AA] leading-relaxed max-w-[64ch]">
               <p className="text-[#FFFFFF] font-medium">
-                I am a{' '}
+                I’m Hari Nandan K, a{' '}
                 <span
                   data-nanobot-keyword="B.Tech Data Science student"
                   data-nanobot-priority="2"

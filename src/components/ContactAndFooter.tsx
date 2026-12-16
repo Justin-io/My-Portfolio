@@ -118,6 +118,7 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
     }
   };
 
+  const Heading = isStandalonePage ? 'h1' : 'h2';
   return (
     <>
       <section
@@ -132,15 +133,15 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
             <p className="font-mono text-xs tracking-wider text-[#A1A1AA] mb-3">
               07 · INITIATE DIALOGUE
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
+            <Heading className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
               <span
                 data-nanobot-keyword="Have something worth building?"
                 data-nanobot-priority="3"
                 className="inline-block"
               >
-                Have something worth building?
+                {isStandalonePage ? 'Contact Hari Nandan K' : 'Have something worth building?'}
               </span>
-            </h2>
+            </Heading>
             <p className="text-base text-[#A1A1AA] mt-4 leading-relaxed max-w-[54ch]">
               I&apos;m interested in engineering problems involving AI, data, intelligent systems,
               and hardware.
@@ -491,7 +492,7 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
       <footer className="border-t border-white/10 py-10 px-4 sm:px-6 max-w-[1240px] mx-auto text-xs text-[#71717A]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <span className="text-[#FFFFFF] font-semibold">Hari Nandan K.</span>
+            <a href="/about" rel="author" className="text-[#FFFFFF] font-semibold">Hari Nandan K.</a>
             <span className="mx-2" aria-hidden="true">·</span>
             <span>Applied AI &amp; Systems Engineer</span>
             <span className="mx-2" aria-hidden="true">·</span>
@@ -519,6 +520,8 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
             >
               Case Studies
             </a>
+            <a href="/blog" className="hover:text-white transition-colors">Blog</a>
+            <a href="/cybersecurity" className="hover:text-white transition-colors">Cybersecurity</a>
             <a
               href="/about"
               onClick={(e) => {

@@ -320,6 +320,16 @@
       "source": "/blog/blog1.html",
       "destination": "/blog/the-quantum-internet-entanglement-distribution",
       "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*/index.html",
+      "destination": "/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -332,8 +342,24 @@
       "destination": "/blog/:slug/index.html"
     },
     {
-      "source": "/((?!blog/|assets/|images/|.*\\.[\\w]+$).*)",
-      "destination": "/index.html"
+      "source": "/projects/:slug([a-z0-9-]+)",
+      "destination": "/projects/:slug/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/projects/index.html"
+    },
+    {
+      "source": "/cybersecurity",
+      "destination": "/cybersecurity/index.html"
     }
   ]
 }

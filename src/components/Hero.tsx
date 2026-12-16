@@ -381,7 +381,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     className="inline-block text-[#FFFFFF]"
                   >
                     Hari
-                  </motion.span>
+                  </motion.span>{' '}
 
                   {/* "Nandan" Follows */}
                   <motion.span
@@ -395,7 +395,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     className="inline-block text-[#FFFFFF]"
                   >
                     Nandan
-                  </motion.span>
+                  </motion.span>{' '}
 
                   {/* Anchor Wrapper for "K." + Applied-Physics Dust & Smoke Plumes */}
                   <span className="relative inline-block">
@@ -469,12 +469,14 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   </span>
                 </span>
 
+                {' '}
                 {/* Typing Animation Line Under Name: "Applied AI & Systems Engineer." */}
                 <span
                   aria-label={TYPED_INTRO_ROLE}
                   className="block text-[#A1A1AA] font-normal mt-3 text-2xl sm:text-3xl lg:text-[2.3rem] leading-[1.15] min-h-[1.25em]"
                 >
                   <span>{TYPED_INTRO_ROLE.slice(0, typedLength)}</span>
+                  <span className="sr-only" data-role-remainder>{TYPED_INTRO_ROLE.slice(typedLength)}</span>
                   <span className="typing-cursor" aria-hidden="true" />
                 </span>
               </h1>
