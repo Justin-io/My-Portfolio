@@ -137,7 +137,7 @@ export interface HeroSlide {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'workstation',
-    url: '/assets/img/me.webp',
+    url: '/images/me.webp',
     title: 'Hari Nandan K. — Applied AI & Systems Engineer',
     shortLabel: '01 · Profile',
     badge: 'LEAD ENGINEER',
@@ -149,7 +149,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'engineering-expo',
-    url: '/assets/img/expo.webp',
+    url: '/images/expo.webp',
     title: 'Engineering Project Expo & Demonstrations',
     shortLabel: '02 · Expo 2024',
     badge: 'EXPO 2024',
@@ -161,7 +161,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'ideathon-presentation',
-    url: '/assets/img/ideathon.webp',
+    url: '/images/ideathon.webp',
     title: 'Ideathon & Technical Strategy Briefing',
     shortLabel: '03 · Ideathon',
     badge: 'IDEATHON',
@@ -173,7 +173,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'obsidian-monolith',
-    url: '/src/assets/images/hero_obsidian_glass_system_1795162935558.jpg',
+    url: '/images/hero_obsidian_glass_system_1795162935558.jpg',
     title: 'Deep Space Astrometric Monolith',
     shortLabel: '04 · Obsidian',
     badge: 'OBSIDIAN CORE',
@@ -185,7 +185,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'orion-fpga',
-    url: '/src/assets/images/orion_x_fpga_cad_render_1795162936048.jpg',
+    url: '/images/orion_x_fpga_cad_render_1795162936048.jpg',
     title: 'ORION-X R1 — PCIe FPGA Accelerator',
     shortLabel: '05 · FPGA CAD',
     badge: 'FPGA ACCELERATOR',

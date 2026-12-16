@@ -710,7 +710,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
     ],
     techStack: ['KiCad', 'Multilayer PCB Design', 'AMD Kintex-7 XC7K160T', 'DDR3L Architecture', 'PCIe Gen2 x4 Target', 'Power Delivery Design'],
     visualSignature: 'orion-fpga',
-    conceptRenderImage: '/src/assets/images/orion_x_fpga_cad_render_1795162936048.jpg',
+    conceptRenderImage: '/images/orion_x_fpga_cad_render_1795162936048.jpg',
     assetDisclosure: 'The primary interactive view below is an accurate engineering architectural schematic & stack-up diagram built from documented ORION-X R1 specifications (XC7K160T, 2×DDR3L 32-bit, PCIe Gen2 x4). The secondary 3D CAD concept render tab is clearly labeled as an illustrative visualization slot pending insertion of exported KiCad raytraced renders.',
     repositoryStatus: 'KiCad design study files & documentation available on GitHub',
     repositoryUrl: 'https://github.com/Justin-io/ORION-X-R1'

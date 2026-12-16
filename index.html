@@ -27,7 +27,7 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://justinalexia.vercel.app/" />
-    <meta property="og:image" content="https://justinalexia.vercel.app/assets/img/me.webp" />
+    <meta property="og:image" content="https://justinalexia.vercel.app/images/me.webp" />
     <meta property="og:site_name" content="Hari Nandan K." />
     <meta property="og:locale" content="en_US" />
 
@@ -39,49 +39,12 @@
       name="twitter:description"
       content="Engineering work by Hari Nandan K across applied AI, data systems, product engineering, RAG evaluation, defensive security, environmental intelligence, digital signal processing and embedded systems."
     />
-    <meta name="twitter:image" content="https://justinalexia.vercel.app/assets/img/me.webp" />
+    <meta name="twitter:image" content="https://justinalexia.vercel.app/images/me.webp" />
 
     <!-- Favicon & Icons -->
-    <link rel="icon" type="image/webp" href="/assets/img/20240421_174638.webp" />
-    <link rel="apple-touch-icon" href="/assets/img/20240421_174638.webp" />
+    <link rel="icon" type="image/webp" href="/images/20240421_174638.webp" />
+    <link rel="apple-touch-icon" href="/images/20240421_174638.webp" />
     <link rel="manifest" href="/manifest.json" />
-
-    <!-- Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Single Page App Client Routing Redirection for Static Hosts -->
-    <script>
-      // Clear legacy service worker registrations and caches to ensure latest SPA renders
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          for (var i = 0; i < registrations.length; i++) {
-            registrations[i].unregister();
-          }
-        });
-        if (window.caches) {
-          caches.keys().then(function(keys) {
-            for (var j = 0; j < keys.length; j++) {
-              caches.delete(keys[j]);
-            }
-          });
-        }
-      }
-      (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) { 
-            return s.replace(/~and~/g, '&');
-          }).join('?');
-          window.history.replaceState(null, null,
-              l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      }(window.location));
-    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -90,7 +53,7 @@
         "@type": "Person",
         "name": "Hari Nandan K.",
         "url": "https://justinalexia.vercel.app/",
-        "image": "https://justinalexia.vercel.app/assets/img/me.webp",
+        "image": "https://justinalexia.vercel.app/images/me.webp",
         "jobTitle": "Applied AI & Systems Engineering Student",
         "description": "B.Tech Data Science student exploring applied AI, data engineering, intelligent automation, and embedded hardware systems.",
         "address": {

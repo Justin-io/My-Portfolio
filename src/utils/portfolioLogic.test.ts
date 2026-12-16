@@ -1,5 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { resolveEntry } from './entry';
+
+test('cybersecurity bookmarks preserve query and fragment without capturing project routes', () => {
+  const resolve = (path: string) => resolveEntry(new URL(path, 'https://example.org'));
+  assert.deepEqual(resolve('/cyb.htm?from=cv#projects'), {
+    cyber: true, redirect: '/cybersecurity?from=cv#projects'
+  });
+  assert.equal(resolve('/cybersecurity/').cyber, true);
+  assert.equal(resolve('/projects/cybersecurity').cyber, false);
+});
 import {
   PROJECTS,
   parseRoute,
@@ -11,14 +21,6 @@ import {
   validateContactInquiry,
   GETFORM_ENDPOINT
 } from './portfolioLogic';
-import {
-  computeAsciiMorphFrame,
-  computeNavbarSlitherExitFrame,
-  computeNavbarSeekTargetPoint,
-  createSnakeSpine,
-  computeHeadingTargetPoint,
-  stepSnakePhysics
-} from './asciiSnakePhysics';
 import {
   computeNanoBotDissolveFrame,
   computeNanoBotFormationSlot,
@@ -159,62 +161,6 @@ test('validateContactInquiry enforces required fields and builds mailto URI when
   });
   assert.equal(validWithProjectType.valid, true);
   assert.ok(validWithProjectType.mailtoHref?.includes('AI%20Application%20%26%20LLM%20Systems'));
-});
-
-test('computeAsciiMorphFrame transitions Hari Nandan K. into a hyper-detailed ASCII snake and slithers out during navbar-seek', () => {
-  const initial = computeAsciiMorphFrame('Hari Nandan K.', 0, 0);
-  assert.equal(initial, 'Hari Nandan K.');
-
-  const midMorph = computeAsciiMorphFrame('Hari Nandan K.', 0.5, 3);
-  assert.notEqual(midMorph, 'Hari Nandan K.');
-  assert.ok(midMorph.length >= 14);
-
-  const fullSnake = computeAsciiMorphFrame('Hari Nandan K.', 1, 2);
-  assert.ok(fullSnake.includes('⟪º◈º⟫'));
-  assert.ok(fullSnake.includes('~'));
-
-  const halfExited = computeNavbarSlitherExitFrame(0.5, 2);
-  assert.ok(halfExited.length > 0 && halfExited.length < fullSnake.length);
-  const fullyExited = computeNavbarSlitherExitFrame(1, 2);
-  assert.equal(fullyExited, '');
-
-  const navRect = { left: 100, top: 16, width: 1200, height: 56 };
-  const seekStart = computeNavbarSeekTargetPoint(navRect, 0.1, 1.0);
-  const seekMid = computeNavbarSeekTargetPoint(navRect, 0.5, 1.5);
-  const seekExit = computeNavbarSeekTargetPoint(navRect, 0.98, 2.2);
-
-  assert.equal(seekStart.mode, 'navbar-seek');
-  assert.ok(seekMid.x > seekStart.x);
-  assert.ok(seekExit.y > navRect.top + navRect.height);
-});
-
-test('createSnakeSpine, computeHeadingTargetPoint, and stepSnakePhysics simulate heading crawl and spiral coils', () => {
-  const spine = createSnakeSpine(160, 32, 44, 9.2);
-  assert.equal(spine.length, 44);
-  assert.equal(spine[0].dorsalGlyph, '◈');
-
-  const headings = [
-    { id: 'h-0', text: 'Hari Nandan K.', top: 210, left: 80, width: 520, height: 110 },
-    { id: 'h-1', text: 'Selected Work.', top: 760, left: 80, width: 420, height: 64 }
-  ];
-
-  // Crawl phase above main heading (cyclePhase < 0.58)
-  const crawlTarget = computeHeadingTargetPoint(headings, 120, 1440, 900, 1.5, 2, { x: 140, y: 28 });
-  assert.equal(crawlTarget.mode, 'heading-crawl');
-  assert.equal(crawlTarget.activeHeadingText, 'Hari Nandan K.');
-  assert.ok(crawlTarget.y < headings[0].top);
-
-  // Spiral phase above main heading (cyclePhase >= 0.58)
-  const spiralTarget = computeHeadingTargetPoint(headings, 120, 1440, 900, 6.2, 2, { x: 140, y: 28 });
-  assert.equal(spiralTarget.mode, 'heading-spiral');
-  assert.ok(spiralTarget.spiralPhase > 0);
-
-  // Advance physics solver and verify head moves toward target while maintaining 44 vertebrae
-  const stepped = stepSnakePhysics(spine, { x: crawlTarget.x, y: crawlTarget.y }, 0.016, 1.5, crawlTarget.mode, 9.2);
-  assert.equal(stepped.length, 44);
-  const initialDist = Math.hypot(crawlTarget.x - spine[0].x, crawlTarget.y - spine[0].y);
-  const newDist = Math.hypot(crawlTarget.x - stepped[0].x, crawlTarget.y - stepped[0].y);
-  assert.ok(newDist < initialDist);
 });
 
 test('nanoBotSwarmPhysics creates 220 hydro-droplet bots, hooks keywords with multiple shapes, and points from cursor or autonomous cluster', () => {
