@@ -10,6 +10,7 @@ import {
   filePath,
 } from '../src/blog/catalog';
 import { origin } from '../src/seo/identity';
+import { gallery } from '../src/data/gallery';
 import vercel from '../vercel.json';
 const entry = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))[
   'src/blog/client.tsx'
@@ -58,7 +59,17 @@ for (const { source, destination } of vercel.redirects.filter((r) =>
 }
 const sitemap = (entries: string[]) =>
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.join('\n')}\n</urlset>`;
-const base = readFileSync('public/sitemap.xml', 'utf8');
+const homeImages = gallery
+  .map(
+    (photo) =>
+      `<image:image><image:loc>${origin}${photo.url}</image:loc></image:image>`,
+  )
+  .join('');
+const homeUrl = `<url><loc>${origin}/</loc>${homeImages}</url>`;
+const base = readFileSync('public/sitemap.xml', 'utf8').replace(
+  `<url><loc>${origin}/</loc></url>`,
+  homeUrl,
+);
 const urls = pages.map(
   (p) =>
     `<url><loc>${canonical(p)}</loc><lastmod>${edition}</lastmod>${'key' in p ? `<image:image><image:loc>${origin}${p.image}.webp</image:loc></image:image>` : ''}</url>`,
@@ -77,7 +88,7 @@ for (const section of ['blog', 'research'])
   );
 write(
   '/sitemap-images.xml',
-  sitemap(urls.filter((url) => url.includes('<image:image>'))),
+  sitemap([homeUrl, ...urls.filter((url) => url.includes('<image:image>'))]),
 );
 write(
   '/sitemap-life-sciences.xml',

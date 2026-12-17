@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
   GraduationCap,
   Cpu,
   Compass,
@@ -15,6 +16,7 @@ import {
   Sliders
 } from 'lucide-react';
 import { OWNER_CONTACT_INFO } from '../data/experienceAndNotes';
+import { gallery } from '../data/gallery';
 
 interface HeroProps {
   onNavigate: (path: string, sectionId?: string) => void;
@@ -125,13 +127,18 @@ export interface HeroSlide {
   id: string;
   url: string;
   title: string;
-  shortLabel: string;
+  alt?: string;
+  preview?: string;
+  previewWidth?: number;
+  thumbnail?: string;
+  width?: number;
+  height?: number;
   badge: string;
   category: string;
   caption: string;
-  orbitMetadata: string;
-  detailedSummary: string;
-  telemetryEvidence: string;
+  orbitMetadata?: string;
+  detailedSummary?: string;
+  telemetryEvidence?: string;
 }
 
 export const HERO_SLIDES: HeroSlide[] = [
@@ -139,7 +146,6 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: 'workstation',
     url: '/images/me.webp',
     title: 'Hari Nandan K. — Applied AI & Systems Engineer',
-    shortLabel: '01 · Profile',
     badge: 'LEAD ENGINEER',
     category: 'Engineering Profile',
     caption: 'Formal engineering profile — B.Tech Data Science student exploring applied AI, telemetry, and embedded hardware.',
@@ -147,11 +153,11 @@ export const HERO_SLIDES: HeroSlide[] = [
     detailedSummary: 'Lead engineer focusing on deterministic multi-stage LLM evaluation, industrial telemetry analytics, and physical edge computing.',
     telemetryEvidence: 'Autonomous AI Data Scientist · V.O.I.D.E. Telemetry · ORION-X R1'
   },
+  ...gallery,
   {
     id: 'engineering-expo',
     url: '/images/expo.webp',
     title: 'Engineering Project Expo & Demonstrations',
-    shortLabel: '02 · Expo 2024',
     badge: 'EXPO 2024',
     category: 'Field Exhibition',
     caption: 'Demonstrating hardware prototypes and telemetry software at state-level engineering exhibitions.',
@@ -163,7 +169,6 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: 'ideathon-presentation',
     url: '/images/ideathon.webp',
     title: 'Ideathon & Technical Strategy Briefing',
-    shortLabel: '03 · Ideathon',
     badge: 'IDEATHON',
     category: 'Architecture Defense',
     caption: 'Presenting operational intelligence architectures, defensive telemetry, and edge computing models.',
@@ -175,7 +180,6 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: 'obsidian-monolith',
     url: '/images/hero_obsidian_glass_system_1795162935558.jpg',
     title: 'Deep Space Astrometric Monolith',
-    shortLabel: '04 · Obsidian',
     badge: 'OBSIDIAN CORE',
     category: 'Interface Architecture',
     caption: 'Obsidian liquid-glass interface design study — high-contrast monochrome aesthetic for telemetry systems.',
@@ -187,7 +191,6 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: 'orion-fpga',
     url: '/images/orion_x_fpga_cad_render_1795162936048.jpg',
     title: 'ORION-X R1 — PCIe FPGA Accelerator',
-    shortLabel: '05 · FPGA CAD',
     badge: 'FPGA ACCELERATOR',
     category: 'Hardware Design Study',
     caption: 'Kintex-7 XC7K160T hardware architecture schematic and 3D CAD visualization.',
@@ -196,6 +199,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     telemetryEvidence: 'KiCad Hardware Design Study · PCB Schematic & Stack-Up Ledger'
   }
 ];
+
+const thumbnailFor = (slide: HeroSlide) => slide.thumbnail ?? slide.url.replace(/\.[^.]+$/, '-thumb.webp');
 
 export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) => {
   const [pointerPos, setPointerPos] = useState<{ x: number; y: number }>({ x: 52, y: 48 });
@@ -216,6 +221,14 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
   const [isMonochrome, setIsMonochrome] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+  const active = HERO_SLIDES[currentSlide];
+  const counter = `${String(currentSlide+1).padStart(2,'0')} / ${HERO_SLIDES.length}`;
+  const strip = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = strip.current;
+    const selected = row?.children[currentSlide] as HTMLElement | undefined;
+    if (row && selected) row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
+  }, [currentSlide]);
 
   const openSlideshow = (index?: number) => {
     if (typeof index === 'number') {
@@ -577,6 +590,11 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 <ArrowRight className="w-4 h-4" />
               </a>
 
+              <a href="/publications" className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl glass-interactive text-white text-sm font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                Blog &amp; Research
+              </a>
+
               <a
                 href="/contact"
                 onClick={(e) => {
@@ -636,7 +654,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
         </div>
 
         {/* Right Column: Pure Black & White Space Astrometric Liquid-Glass Monolith */}
-        <div className="lg:col-span-5 flex flex-col">
+        <div id="gallery" className="lg:col-span-5 flex flex-col min-w-0" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
           <div
             onMouseMove={handleMouseMove}
             className="glass-surface rounded-2xl p-4 sm:p-6 h-full flex flex-col justify-between relative overflow-hidden cursor-crosshair"
@@ -645,17 +663,15 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
             <div className="relative z-10 flex items-center justify-between gap-2 text-xs font-mono text-[#A1A1AA] pb-3.5 border-b border-white/15">
               <span className="inline-flex items-center gap-1.5 text-[#FFFFFF]">
                 <Compass className="w-3.5 h-3.5 text-[#E4E4E7]" />
-                <span>ENGINEERING VISUAL DOSSIER · ARCHIVAL EVIDENCE</span>
+                <span>PORTFOLIO GALLERY</span>
               </span>
               <span className="text-[#E4E4E7] tabular-nums">
-                RECORD 0{currentSlide + 1} / 0{HERO_SLIDES.length} · {isHovered ? 'PAUSED' : 'LIVE 3.5s'}
+                {counter} · {isHovered ? 'PAUSED' : 'LIVE'}
               </span>
             </div>
 
             {/* Central Deep-Space Astrometric Viewport (Auto-Scrolling Slideshow Preview) */}
             <div
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
               onClick={() => openSlideshow()}
               className="relative z-10 my-3 rounded-xl overflow-hidden border border-white/20 bg-[#000000] aspect-4/3 cursor-pointer group select-none shadow-2xl"
               role="button"
@@ -680,9 +696,13 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 >
                   {!imageErrors[HERO_SLIDES[currentSlide].id] ? (
                     <img
-                      src={HERO_SLIDES[currentSlide].url}
+                      src={active.url}
+                      srcSet={active.preview ? `${active.preview} ${active.previewWidth}w, ${active.url} ${active.width}w` : undefined}
+                      sizes={active.preview ? '(min-width: 1024px) 450px, 90vw' : undefined}
+                      width={active.width}
+                      height={active.height}
                       fetchPriority={currentSlide === 0 ? 'high' : 'auto'}
-                      alt={HERO_SLIDES[currentSlide].title}
+                      alt={active.alt ?? active.title}
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setImageErrors((prev) => ({
@@ -690,7 +710,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                           [HERO_SLIDES[currentSlide].id]: true
                         }))
                       }
-                      className="w-full h-full object-cover grayscale contrast-115 brightness-95 opacity-70 group-hover:opacity-90 transition-all duration-300"
+                      className={active.preview ? 'w-full h-full object-contain' : 'w-full h-full object-cover grayscale contrast-115 brightness-95 opacity-70 group-hover:opacity-90 transition-all duration-300'}
                     />
                   ) : (
                     <div className="w-full h-full bg-[#0A0A0A] flex items-center justify-center">
@@ -700,6 +720,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 </motion.div>
               </AnimatePresence>
 
+              {!active.preview && <>
               {/* Monochrome contrast scrim */}
               <div
                 aria-hidden="true"
@@ -740,6 +761,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   strokeWidth="0.35"
                 />
               </svg>
+              </>}
 
               {/* Top-Right Tap-to-Expand Indicator */}
               <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[10px] font-mono text-[#E4E4E7] shadow-lg group-hover:border-white/60 group-hover:text-white transition-all">
@@ -751,7 +773,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
               <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/75 backdrop-blur-md border border-white/20 text-[10px] font-mono text-[#E4E4E7]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="tabular-nums">
-                  0{currentSlide + 1} / 0{HERO_SLIDES.length}
+                  {counter}
                 </span>
               </div>
 
@@ -783,8 +805,8 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 </button>
               </div>
 
-              {/* Bottom HUD Caption Bar */}
-              <div className="absolute inset-x-0 bottom-0 z-20 p-2.5 sm:p-3 bg-gradient-to-t from-black/95 via-black/85 to-transparent backdrop-blur-sm border-t border-white/10">
+              {/* Keep photo and poster content unobstructed. */}
+              {!active.preview && <div className="absolute inset-x-0 bottom-0 z-20 p-2.5 sm:p-3 bg-gradient-to-t from-black/95 via-black/85 to-transparent backdrop-blur-sm border-t border-white/10">
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/20 font-mono text-[9px] uppercase tracking-wider text-white font-semibold shrink-0">
@@ -809,46 +831,52 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 <p className="text-[11px] text-[#A1A1AA] line-clamp-1 leading-snug font-sans">
                   {HERO_SLIDES[currentSlide].caption}
                 </p>
-              </div>
+              </div>}
             </div>
 
-            {/* Visual Record Selector Pills */}
-            <div className="relative z-10 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none my-2.5">
+            <div ref={strip} aria-label="Gallery thumbnails" className="relative z-10 flex items-center gap-1.5 overflow-x-auto py-1 my-2.5">
               {HERO_SLIDES.map((slide, idx) => {
                 const isSelected = idx === currentSlide;
                 return (
-                  <button
+                  <a
                     key={slide.id}
-                    type="button"
-                    onClick={() => setCurrentSlide(idx)}
-                    className={`px-2.5 py-1.5 rounded-lg font-mono text-[11px] transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
+                    id={slide.id}
+                    href={slide.url}
+                    title={slide.title}
+                    aria-current={isSelected ? 'true' : undefined}
+                    onClick={(event) => {
+                      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      setCurrentSlide(idx);
+                    }}
+                    className={`w-16 h-12 overflow-hidden rounded-lg shrink-0 border-2 transition-colors ${
                       isSelected
-                        ? 'bg-white text-black font-semibold border-white shadow-sm scale-102'
-                        : 'bg-white/5 text-[#A1A1AA] hover:text-white border-white/10 hover:border-white/30'
+                        ? 'border-white'
+                        : 'border-white/10 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    {slide.shortLabel}
-                  </button>
+                    <img src={thumbnailFor(slide)} width={144} height={112} alt={slide.alt ?? slide.title} className="w-full h-full object-cover" />
+                  </a>
                 );
               })}
             </div>
 
             {/* Active Record Readout Footer */}
-            <div className="relative z-10 pt-2.5 border-t border-white/15">
+            <div className="relative z-10 pt-2.5 border-t border-white/15 min-h-28">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-1">
-                <span className="text-[#FFFFFF] font-semibold truncate max-w-[280px]">
+                <span className="text-[#FFFFFF] font-semibold">
                   {HERO_SLIDES[currentSlide].badge} · {HERO_SLIDES[currentSlide].title}
                 </span>
                 <span className="text-[#A1A1AA] tabular-nums text-[11px]">
-                  {HERO_SLIDES[currentSlide].orbitMetadata}
+                  {active.orbitMetadata ?? active.category}
                 </span>
               </div>
               <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                {HERO_SLIDES[currentSlide].detailedSummary}
+                {active.detailedSummary ?? active.caption}
               </p>
-              <p className="text-[11px] font-mono text-[#71717A] mt-1.5 leading-normal">
-                Visual Evidence: {HERO_SLIDES[currentSlide].telemetryEvidence}
-              </p>
+              {active.telemetryEvidence && <p className="text-[11px] font-mono text-[#71717A] mt-1.5 leading-normal">
+                Visual Evidence: {active.telemetryEvidence}
+              </p>}
             </div>
           </div>
         </div>
@@ -930,7 +958,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 </div>
                 <span className="font-mono text-xs text-[#71717A] hidden sm:inline">·</span>
                 <span className="font-mono text-xs text-[#A1A1AA] tabular-nums">
-                  0{currentSlide + 1} / 0{HERO_SLIDES.length}
+                  {counter}
                 </span>
               </div>
 
@@ -1009,7 +1037,9 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   {!imageErrors[HERO_SLIDES[currentSlide].id] ? (
                     <img
                       src={HERO_SLIDES[currentSlide].url}
-                      alt={HERO_SLIDES[currentSlide].title}
+                      alt={active.alt ?? active.title}
+                      width={active.width}
+                      height={active.height}
                       referrerPolicy="no-referrer"
                       className={`max-h-[60vh] sm:max-h-[66vh] w-auto max-w-full object-contain rounded-xl shadow-2xl border border-white/15 transition-all duration-500 ${
                         isMonochrome
@@ -1077,8 +1107,8 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                       }`}
                     >
                       <img
-                        src={slide.url}
-                        alt={slide.title}
+                        src={thumbnailFor(slide)}
+                        alt={slide.alt ?? slide.title}
                         className={`w-full h-full object-cover ${
                           isMonochrome ? 'grayscale' : ''
                         }`}

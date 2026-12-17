@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { origin, author, person } from '../src/seo/identity';
 import { portfolioPaths } from '../src/seo/portfolio';
+import { gallery } from '../src/data/gallery';
 import {
   pages,
   posts,
@@ -15,6 +16,30 @@ import vercel from '../vercel.json';
 const paths = new Set([...portfolioPaths, ...pages.map((p) => p.path)]);
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 const imageMap = readFileSync('dist/sitemap-images.xml', 'utf8');
+const home = readFileSync('dist/index.html', 'utf8');
+const homePage = JSON.parse(
+  home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1],
+)['@graph'].find(
+  (item: Record<string, string>) => item['@id'] === origin + '/#page',
+);
+assert.equal(homePage.hasPart['@type'], 'ImageGallery');
+assert.equal(homePage.hasPart.image.length, gallery.length);
+for (const photo of gallery) {
+  const url = origin + photo.url;
+  const metadata = homePage.hasPart.image.find(
+    (item: { contentUrl: string }) => item.contentUrl === url,
+  );
+  assert.equal(metadata.description, photo.alt);
+  assert(
+    home.includes(`href="${photo.url}"`) &&
+      home.includes(`src="${photo.thumbnail}"`),
+    photo.id + ' missing gallery link',
+  );
+  for (const path of [photo.url, photo.preview, photo.thumbnail])
+    assert(existsSync('dist' + path), path);
+  for (const map of [sitemap, imageMap])
+    assert(map.includes(`<image:loc>${url}</image:loc>`), url);
+}
 for (const post of posts) {
   const html = readFileSync(`dist${post.path}/index.html`, 'utf8');
   const graph = JSON.parse(

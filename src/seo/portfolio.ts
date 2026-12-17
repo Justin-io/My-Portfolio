@@ -1,4 +1,5 @@
 import { PROJECTS } from '../data/projects';
+import { gallery } from '../data/gallery';
 import {
   author,
   authorRef,
@@ -12,7 +13,7 @@ import {
 const sections = {
   '/': [
     'Hari Nandan K — Applied AI & Systems Engineer',
-    'Explore Hari Nandan K’s AI and embedded systems projects, engineering blog and research notes on cryptography, robotics and data science in Kerala, India.',
+    'Explore Hari Nandan K’s AI and embedded systems projects, NASA Space Apps highlights, hackathon awards, workshops, engineering blog and research notes.',
     'WebPage',
   ],
   '/about': [
@@ -107,6 +108,30 @@ export function portfolioSeo(path: string) {
         description,
         inLanguage: 'en',
         image,
+        ...(path === '/'
+          ? {
+              hasPart: {
+                '@type': 'ImageGallery',
+                '@id': origin + '/#gallery',
+                name: 'Hackathons, workshops and community events',
+                about: authorRef,
+                image: gallery.map((photo) => ({
+                  '@type': 'ImageObject',
+                  '@id': origin + '/#' + photo.id,
+                  name: photo.title,
+                  url: origin + photo.url,
+                  contentUrl: origin + photo.url,
+                  thumbnailUrl: origin + photo.thumbnail,
+                  description: photo.alt,
+                  caption: photo.caption,
+                  about: authorRef,
+                  width: photo.width,
+                  height: photo.height,
+                  encodingFormat: 'image/webp',
+                })),
+              },
+            }
+          : {}),
         isPartOf: siteRef,
         ...(path === '/' || path === '/about'
           ? {
