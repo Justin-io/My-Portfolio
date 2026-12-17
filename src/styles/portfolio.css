@@ -119,6 +119,34 @@
   animation: cursor-blink 0.95s infinite;
 }
 
+.dock-name {
+  display: inline-flex;
+  gap: .23em;
+  visibility: hidden;
+  pointer-events: none;
+}
+.dock-separator {
+  margin-inline: .35em .12em;
+  color: #a1a1aa;
+  opacity: var(--separator, 0);
+}
+[data-name-slot] > span {
+  display: inline-block;
+  transform-origin: left center;
+}
+/* Scrolling interrupts the opening sequence without replaying it on return. */
+.intro-complete :is(.hero-greeting, .hero-greeting > span, [data-name-word] > span) {
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+#hero.intro-complete .hero-greeting, #hero.intro-complete .hero-eyebrow {
+  opacity: var(--greeting-opacity, 1) !important;
+}
+@media (max-width: 374px) {
+  .dock-name {font-size: 11px;gap: .16em;}
+  #hero-name {font-size: 12vw;column-gap: .24em;}
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

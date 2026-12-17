@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { OWNER_CONTACT_INFO } from '../data/experienceAndNotes';
 import { RouteDescriptor } from '../utils/portfolioLogic';
+import { DockName } from './DockName';
 
 interface NavigationProps {
   currentRoute: RouteDescriptor;
@@ -41,17 +42,17 @@ export const Navigation: React.FC<NavigationProps> = ({
         {/* Wordmark */}
         <a
           href="/"
-          aria-label="HK · Hari Nandan K."
+          aria-label="HK · Home"
           onClick={(e) => handleNavClick(e, '/', 'hero')}
           className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FFFFFF] hover:text-[#E4E4E7] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFFFFF]"
         >
-          HK <span className="mx-1 text-[#71717A]">·</span> Hari Nandan K.
+          HK{currentRoute.page === 'home' && <DockName />}
         </a>
 
         {/* Zone 2: 5 concise single-line text navigation links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#A1A1AA]"
+          className="hidden min-[910px]:flex items-center gap-7 text-sm font-medium text-[#A1A1AA]"
         >
           {navItems.map((item) => {
             const isActive =
@@ -102,7 +103,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden p-2.5 rounded-xl text-[#FFFFFF] hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#FFFFFF]"
+            className="min-[910px]:hidden p-2.5 rounded-xl text-[#FFFFFF] hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#FFFFFF]"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -113,7 +114,7 @@ export const Navigation: React.FC<NavigationProps> = ({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden mt-2 glass-nav rounded-2xl p-5 flex flex-col gap-3"
+          className="min-[910px]:hidden mt-2 glass-nav rounded-2xl p-5 flex flex-col gap-3"
         >
           {navItems.map((item) => (
             <a

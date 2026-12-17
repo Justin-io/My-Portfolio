@@ -271,7 +271,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
         {/* Left Column: Choreographed Multi-Phase Headline Sequence, Long Oval Drift "K." & Slide-Up CTAs */}
         <div className="lg:col-span-7 flex flex-col justify-between py-1">
           <div>
-            <p className="font-mono text-xs tracking-wider text-[#A1A1AA] mb-5">
+            <p className="hero-eyebrow font-mono text-xs tracking-wider text-[#A1A1AA] mb-5">
               ENGINEERING · INTELLIGENCE · SPACE-GRADE SYSTEMS
             </p>
 
@@ -293,7 +293,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   duration: 1.05,
                   ease: [0.22, 1, 0.36, 1]
                 }}
-                className="inline-flex items-baseline gap-3.5 mb-3.5 origin-top-left will-change-transform"
+                className="hero-greeting inline-flex items-baseline gap-3.5 mb-3.5 origin-top-left will-change-transform"
               >
                 {/* Phase 1: "Hi," Arrives First & Prominent */}
                 <motion.span
@@ -325,8 +325,9 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
 
               {/* Main H1 with "Hari Nandan" Lock-In and Long Parametric Oval Drift "K." */}
               <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold tracking-tight text-[#FFFFFF] leading-[1.05]">
-                <span className="inline-flex flex-wrap items-baseline gap-x-4 gap-y-1 relative">
+                <span id="hero-name" className="inline-flex flex-wrap items-baseline gap-x-4 gap-y-1 relative">
                   {/* "Hari" Appears */}
+                  <span data-name-word>
                   <motion.span
                     initial={{ opacity: 0, y: 34, filter: 'blur(12px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -338,9 +339,10 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     className="inline-block text-[#FFFFFF]"
                   >
                     Hari
-                  </motion.span>{' '}
+                  </motion.span></span>{' '}
 
                   {/* "Nandan" Follows */}
+                  <span data-name-word>
                   <motion.span
                     initial={{ opacity: 0, y: 34, filter: 'blur(12px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -352,10 +354,10 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     className="inline-block text-[#FFFFFF]"
                   >
                     Nandan
-                  </motion.span>{' '}
+                  </motion.span></span>{' '}
 
                   {/* Anchor Wrapper for "K." */}
-                  <span className="relative inline-block">
+                  <span data-name-word className="relative inline-block">
                     {/* "K." 20-Sample Long Parametric Oval Drift with Slip-Angle Physics */}
                     <motion.span
                       initial={{

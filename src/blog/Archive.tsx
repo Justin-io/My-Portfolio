@@ -14,8 +14,8 @@ export function BlogNavigation({ path }: { path: string }) {
   }, []);
   return (
     <header className="publication-nav glass-nav">
-      <a className="wordmark" href="/">
-        HK <span>·</span> Hari Nandan K.
+      <a className="wordmark" href="/" aria-label="HK · Home">
+        HK
       </a>
       <nav
         aria-label="Primary"
