@@ -1,0 +1,96 @@
+{
+  "id": 63,
+  "title": "UK Biobank selection bias and the limits of generalization",
+  "summary": "Volunteer selection can change prevalence, preserve an odds ratio or reverse an association. The difference lies in who enters each comparison.",
+  "tags": [
+    "UK Biobank",
+    "Selection bias",
+    "Generalizability"
+  ],
+  "sections": [
+    {
+      "heading": "Does a biased sample imply a biased association?",
+      "paragraphs": [
+        "Fry and colleagues report that only 5.5 percent of those invited to UK Biobank participated at baseline. Participants differed from nonparticipants in age, sex and area deprivation. Relative to general population comparisons, participants were less likely to smoke and reported fewer health conditions [1]. That is compelling evidence against treating the volunteer distribution as a simple portrait of the wider population.",
+        "The harder question concerns comparisons inside the cohort. If a characteristic is associated with an outcome among volunteers, would the same association appear among everyone invited? Fry and colleagues note that representativeness is not always necessary for valid exposure–disease associations [1]. Later work reports substantial differences in some associations after accounting for volunteering [2] [3]. The two observations are compatible.",
+        "The distinction rests on the quantity being estimated. A prevalence is a marginal probability. An association compares distributions across groups. Selection can alter the first while canceling out of a particular comparison, or it can alter the comparison itself. A small table of probabilities shows exactly when cancellation occurs."
+      ]
+    },
+    {
+      "heading": "Which population is outside the sample?",
+      "paragraphs": [
+        "The invitation population in [1] was defined by an age range and proximity to assessment centers in England, Wales and Scotland. All invitees, everyone of similar age in the country and everyone alive today are different targets. Correcting selection into a cohort from the first population does not automatically establish transport to the others.",
+        "Let $S=1$ denote participation and let $Y$ indicate a characteristic present at the time of interest. Write $p=P(Y=1)$ in the target population and $s_y=P(S=1\\mid Y=y)$. Bayes' rule gives the prevalence among volunteers. The denominator is the overall participation probability, which is a weighted average of the two group rates."
+      ],
+      "equation": "P(Y=1\\mid S=1)=\\frac{p s_1}{p s_1+(1-p)s_0}",
+      "explanation": "Assume a nonempty selected population. For $0<p<1$, prevalence is preserved exactly when $s_1=s_0$. Multiplying both rates by the same positive factor, while keeping them valid probabilities, changes participation but leaves the selected prevalence unchanged. The overall response fraction cannot identify the bias."
+    },
+    {
+      "heading": "The cancellation condition for an odds ratio",
+      "paragraphs": [
+        "Introduce a second binary characteristic $X$. Let $p_{xy}=P(X=x,Y=y)$ and $s_{xy}=P(S=1\\mid X=x,Y=y)$. Each observed cell probability is proportional to $p_{xy}s_{xy}$. The common normalizing constant disappears from the cross-product ratio, leaving a target association multiplied by a selection factor.",
+        "This is an identity for joint distributions. If $Y$ occurs later, dependence of participation on future outcome status in the formula need not mean people know the future. Earlier circumstances associated with that outcome can make eventual outcome groups differ in participation."
+      ],
+      "equation": "\\mathrm{OR}_{S=1}=\\underbrace{\\frac{p_{11}p_{00}}{p_{10}p_{01}}}_{\\mathrm{OR}_{\\mathrm{target}}}\\,\\frac{s_{11}s_{00}}{s_{10}s_{01}}",
+      "explanation": "Assume positive cell probabilities and participation in every cell. The odds ratio survives precisely when the two products of selection probabilities are equal. This is a condition on the joint pattern of participation, not on the marginal similarity of the cohort and target population."
+    },
+    {
+      "heading": "Two counterexamples with the same response rate",
+      "paragraphs": [
+        "First consider selection depending only on $Y$. The two cells with $Y=1$ share one participation probability, and the two remaining cells share another. The probabilities cancel in the selection factor even if prevalence changes sharply. More generally, selection of the form $s_{xy}=a_x b_y$ also cancels. The factorization is on the probability scale, a qualification that matters when interpreting models expressed on other scales.",
+        "Now consider a target where $X$ and $Y$ are independent and each equally likely to be zero or one. Let participation be $q+d$ for matching values and $q-d$ for different values, with $0<d<\\min(q,1-q)$. Overall participation is $q$. Both selected marginal distributions remain evenly split by symmetry, yet the observed odds ratio is $((q+d)/(q-d))^2$, greater than one.",
+        "Compare that with uniform selection at rate $q$. The response fraction and both marginal distributions are identical, but the association is now one. Thus perfect agreement on two published demographic margins can coexist with a distorted joint distribution. Interchanging the higher and lower participation rates even reverses the direction of the apparent association."
+      ]
+    },
+    {
+      "heading": "What the UK Biobank comparisons establish",
+      "paragraphs": [
+        "Van Alten and colleagues used census information to approximate the population invited to UK Biobank. They compared 21 bivariate associations involving shared demographic variables and reported substantial discrepancies, including differences of sign. One example was the association of older age with better reported health in the cohort, in contrast to the census comparison [2]. This provides a benchmark for particular variables, not a known population answer for every outcome in the biobank.",
+        "Stamatakis and colleagues examined lifestyle and mortality associations using poststratification. For one comparison of drinking frequency and cardiovascular mortality, the reported hazard ratio moved from 0.63 unweighted to 0.99 after poststratification, with corresponding confidence intervals of 0.45–0.87 and 0.65–1.50 [3]. The change demonstrates sensitivity to population weighting. It does not identify a causal effect of drinking.",
+        "Those are hazard ratios, not the binary odds ratios derived above. A hazard comparison refers to rates among people still at risk over time. The four-cell identity cannot be applied numerically to those estimates. Its role is to disprove a general intuition that a low response fraction, or good marginal balance, settles the fate of every association."
+      ]
+    },
+    {
+      "heading": "What weighting buys and what it costs",
+      "paragraphs": [
+        "Suppose a set of measured characteristics $Z$ is sufficient for the selected and target conditional means of $Y$ to agree. Then averaging the selected conditional means with the target frequencies of $Z$ recovers the target mean. This requires selected observations wherever the target has positive mass. An empty stratum has no selected mean to reweight.",
+        "For an association, the relevant conditional distributions must be recovered for the groups actually being compared. Agreement of an overall mean is insufficient. And when rare selected groups receive large weights, the estimate can depend heavily on a small part of the nominal sample. Van Alten and colleagues report an effective sample size of 32 percent of the original in their weighting analysis [2].",
+        "In the matching-values counterexample, a weighting rule based only on each variable's separate marginal imbalance would see no discrepancy to repair. A benchmark containing the joint cell proportions would reveal the problem immediately. This distinction also explains why success against a demographic benchmark does not settle bias for an outcome missing from that benchmark. Within each demographic group, volunteers and nonvolunteers might still differ on the outcome, and the benchmark would provide no direct check of that assumption."
+      ],
+      "equation": "n_{\\mathrm{eff}}=\\frac{(\\sum_i w_i)^2}{\\sum_i w_i^2}",
+      "explanation": "For independent observations with equal variance and fixed positive weights $w_i$, this is the size of an equally weighted sample with the same variance of its mean. Equal weights recover the full count; one dominant weight drives the expression toward one. It illustrates a precision cost, not a universal effective size for every regression or a recalculation of [2]."
+    },
+    {
+      "heading": "Generalization belongs to a particular estimate",
+      "paragraphs": [
+        "The healthy-volunteer comparison establishes that some marginal distributions differ [1]. The other analyses show that specific associations can change, sometimes substantially [2] [3]. Neither result licenses a blanket judgment about all estimates from the resource.",
+        "A useful generalization claim names the target, the association measure, the participation stages and the information available about people outside the analysis. It then states what must agree within comparable groups for the estimate to travel. Large samples can make a selected association very precise. The selection factor shows exactly why that precision, on its own, says little about the distance to the target."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Comparison of Sociodemographic and Health-Related Characteristics of UK Biobank Participants With Those of the General Population",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28641372/",
+      "locator": "Fry A (2017), abstract: baseline participation, demographic contrasts and comparisons with national health data"
+    },
+    {
+      "title": "Reweighting UK Biobank corrects for pervasive selection bias due to volunteering",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38715336/",
+      "locator": "van Alten S (2024), abstract: census benchmark, bivariate associations and precision cost of reweighting"
+    },
+    {
+      "title": "Is Cohort Representativeness Passé? Poststratified Associations of Lifestyle Risk Factors with Mortality in the UK Biobank",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33492009/",
+      "locator": "Stamatakis E (2021), abstract: poststratified lifestyle and mortality associations, including the cardiovascular comparison"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Target population",
+      "Participation patterns",
+      "Observed association"
+    ],
+    "caption": "Each group enters the cohort at its own rate. The balance of those rates across groups determines whether the target odds ratio survives selection."
+  }
+}

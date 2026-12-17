@@ -1,0 +1,96 @@
+{
+  "id": 58,
+  "title": "Cochlear implant coding limits beyond channel count",
+  "summary": "Speech recognition, pitch judgments and melody perception reveal different limits on the sound information available to cochlear implant listeners.",
+  "tags": [
+    "Cochlear implants",
+    "Auditory coding",
+    "Pitch perception"
+  ],
+  "sections": [
+    {
+      "heading": "How many channels does a listener hear?",
+      "paragraphs": [
+        "An electrode count is a property of a device. The number of distinctions a listener can use depends on what the sounds differ in and what the listener is asked to report. If speech recognition stops improving as more spectral channels become available, has the auditory system reached a fixed information limit?",
+        "Friesen and colleagues report a frequently cited leveling of speech scores in cochlear implant listeners, but the details depend on speech material and individual performance [1]. Laneau and colleagues find different pitch benefits for different kinds of sounds [2]. Grasmeder and colleagues distinguish judgments about the pitch of a recording from judgments about how natural it sounds [3]. A useful account has to explain why these results can coexist.",
+        "The argument below separates three quantities: the dimension of a representation, the discriminability of a specified contrast and the scale on which a listener reports a percept. The equations illustrate possible relationships. None estimates the number of working auditory channels in an individual."
+      ]
+    },
+    {
+      "heading": "What the speech plateau actually measures",
+      "paragraphs": [
+        "Friesen and colleagues compared recognition of vowels, consonants, words and sentences across spectral channel counts and noise conditions. Their study included five normal-hearing listeners and nineteen implant listeners using two implant systems. In the reported SPEAK comparison, vowel and consonant scores did not improve beyond seven electrodes for implant listeners, whereas acoustic comparison performance continued to improve to at least twenty channels [1].",
+        "There are two qualifications within the same abstract. For more difficult word and sentence material, the authors report a marginal increase from seven to ten electrodes in one implant group. They also describe different patterns among higher- and lower-performing listeners, with some showing no increase beyond four electrodes [1]. A single integer strips away the task, the comparison group and the distribution of individual responses.",
+        "If $S(k)$ is an expected recognition score with $k$ available channels, a plateau means that differences such as $S(k+1)-S(k)$ are small over a particular range. That statement concerns a bounded score. It does not identify which internal distinctions changed, or whether those distinctions would matter for another set of sounds. Failure to detect a gain also differs from proving exact equality."
+      ]
+    },
+    {
+      "heading": "Counting coordinates and counting contrasts",
+      "paragraphs": [
+        "Consider a local linear description of a sound. Let $x$ collect acoustic features, and let the mean internal representation be $Ax$, with one row of $A$ for each nominal output coordinate. Two sounds differing by a feature vector $h$ then differ in their mean representations by $Ah$. The representation can be multidimensional while leaving a particular contrast invisible.",
+        "If two rows of $A$ are identical, the second adds no new direction in feature space. If a new row is independent of the others but orthogonal to the contrast of interest, it adds a direction without adding a mean difference for that contrast. These are distinct reasons why an extra coordinate need not improve a score."
+      ],
+      "equation": "\\Delta=Ah,\\qquad \\operatorname{rank}(A)\\le\\min(k,p)",
+      "explanation": "Here $A$ has $k$ rows and $p$ feature columns. Its rank counts independent linear directions in the mean signal. A nonzero $h$ with $Ah=0$ is lost in this model if the noise distribution also stays unchanged. The matrix is an explanatory abstraction, not an anatomical description of the devices in [1]."
+    },
+    {
+      "heading": "Redundancy can be useful after all",
+      "paragraphs": [
+        "The identical-row example has a catch. Two readings of the same signal can improve precision if their errors differ. Suppose two coordinates have identical mean shifts $d$ between sounds, equal noise variance $s^2$ and noise correlation $r$. Averaging leaves the shift unchanged. The noise of that average depends on the correlation, even though the rank of the mean representation is unchanged.",
+        "With independent errors the variance is halved. With perfectly shared errors there is no reduction. Near the latter limit a second coordinate can contribute very little even when the first is noisy. Thus neither rank nor the nominal channel count is a complete account of usable information.",
+        "For a fixed nonzero shift, the ratio of shift to noise standard deviation improves by a factor of $\\sqrt{2/(1+r)}$ when $r>-1$. This factor is a property of the averaging rule. Translating it into a percentage of correctly identified words would require a decision model and a distribution of competing words."
+      ],
+      "equation": "\\operatorname{Var}\\left(\\frac{Y_1+Y_2}{2}\\right)=\\frac{s^2(1+r)}{2}",
+      "explanation": "The $Y_i$ are responses conditional on the same sound. The expression follows by adding two variances and twice the covariance, then dividing by four. It assumes equal conditional variances. It does not establish that correlated noise caused the plateau in [1]; the reported scores alone cannot distinguish that explanation from several others."
+    },
+    {
+      "heading": "Pitch changes the relevant contrast",
+      "paragraphs": [
+        "Musical notes pose a different question from speech labels. The fundamental frequency describes a repetition rate for a periodic sound. Two notes can differ in this rate while sharing a broadly similar spectral envelope. Conversely, two instruments can have different spectral envelopes while playing the same note. A representation adequate for one distinction can therefore provide little evidence for the other.",
+        "Laneau and colleagues compared sound processing schemes in six implant users. They report improved fundamental-frequency discrimination for musical instrument notes over part of the tested range and improved recognition of familiar melodies without rhythm cues. They did not find a significant difference for single-formant stimuli [2]. The contrast across sound classes matters more for the present question than a single average gain.",
+        "In the linear picture, changing the availability of a temporal cue can change $Ah$ for a pitch-related contrast without increasing the number of spectral coordinates. That interpretation is compatible with the results, but the abstract does not supply the matrix, noise distribution or a unique decomposition of the listener's decision into cues."
+      ]
+    },
+    {
+      "heading": "Sensitivity is different from calibration",
+      "paragraphs": [
+        "Grasmeder and colleagues report that most of eleven experienced adult listeners could judge and adjust the pitch of a popular song. Adjustments tracked changes in frequency allocation closely, yet most listeners adjusted less than expected. The authors also report changes in naturalness and clarity judgments [3]. Strong association between two quantities need not mean they agree in magnitude.",
+        "For a simple counterexample, express the expected compensating shift and the reported adjustment on the same signed logarithmic frequency scale. A listener could respond in the correct direction on every comparison and still cover only a fraction of the expected interval. In the absence of noise, the correlation could be perfect."
+      ],
+      "equation": "u=\\log_2(f_2/f_1),\\qquad v=\\alpha+\\beta u",
+      "explanation": "Here $u$ denotes the expected signed shift in octaves for positive frequencies $f_1,f_2$, and $v$ the reported adjustment under a matching sign convention. For nonconstant $u$ and $0<\\beta<1$, the relation has unit correlation but compressed intervals. This limiting case illustrates the distinction in [3] without assigning a slope to its participants."
+    },
+    {
+      "heading": "What a useful coding limit would say",
+      "paragraphs": [
+        "A speech plateau bounds the demonstrated benefit of additional channels for the named speech task and listeners. A pitch discrimination result describes sensitivity to a particular change in sound. A pitch adjustment adds a requirement about scale, while a naturalness judgment asks about a broader percept. None of these measurements is automatically a surrogate for the others [1] [2] [3].",
+        "Even a reliable improvement in recognition would not, by itself, give a communication rate in bits per second. That would require a defined distribution of messages, response probabilities and a time basis. Conversely, a flat recognition score cannot exclude additional information about attributes irrelevant to the response labels. The most informative limit specifies which contrast stopped becoming easier, for whom, and under which competing sounds."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Speech recognition in noise as a function of the number of spectral channels: comparison of acoustic hearing and cochlear implants",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11519582/",
+      "locator": "Friesen LM (2001), abstract: spectral channel count, noise, speech materials and variation among listeners"
+    },
+    {
+      "title": "Improved music perception with explicit pitch coding in cochlear implants",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16219993/",
+      "locator": "Laneau J (2006), abstract: fundamental-frequency discrimination, musical notes and melody results"
+    },
+    {
+      "title": "Perception of the pitch and naturalness of popular music by cochlear implant users",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26561891/",
+      "locator": "Grasmeder ML (2015), abstract: perceived pitch, naturalness and pitch adjustments for a familiar recording"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Sound contrast",
+      "Available cues",
+      "Listener judgment"
+    ],
+    "caption": "The same sound representation can preserve a contrast needed to recognize a word while weakening the frequency relations needed to identify a melody."
+  }
+}

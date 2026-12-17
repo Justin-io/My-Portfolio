@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { posts, body, filePath, sourceIndex } from '../src/blog/catalog';
 import legacy from '../content/legacy.json';
+import science from '../content/life-sciences.json';
 
 const hashes = JSON.parse(readFileSync('editorial/pdf-hashes.json', 'utf8'));
 const covers = new Set<string>();
@@ -14,16 +15,40 @@ for (const type of ['research', 'blog']) {
     posts.filter((p) => p.collection === type).map((p) => p.id),
   );
   for (let i = 1; i <= 55; i++) assert(ids.has(i), `Missing ${type} ${i}`);
+  for (const id of Object.keys(science))
+    assert(ids.has(Number(id)), `Missing ${type} ${id}`);
 }
 for (const post of posts) {
   const { key, path } = post;
   const doc = body(post);
   const html = readFileSync(`dist${path}/index.html`, 'utf8');
-  const published = legacy.find((record) => record.id === String(post.id))?.published;
-  if (post.collection === 'blog') assert.equal(post.published, published, key + ' changed publication date');
-  assert(html.includes(`dateTime="${post.published}"`) || html.includes(`datetime="${post.published}"`), key + ' missing byline date');
-  assert(html.includes(`"datePublished":"${post.published}"`), key + ' schema date mismatch');
-  assert(html.includes(`"timeRequired":"PT${post.minutes}M"`), key + ' reading time mismatch');
+  const published = legacy.find(
+    (record) => record.id === String(post.id),
+  )?.published;
+  if (post.collection === 'blog' && !post.series)
+    assert.equal(post.published, published, key + ' changed publication date');
+  if (post.series) {
+    const companion = posts.find(
+      (p) => p.collection !== post.collection && p.id === post.id,
+    );
+    assert(
+      companion && html.includes(`href="${companion.path}"`),
+      key + ' missing companion',
+    );
+  }
+  assert(
+    html.includes(`dateTime="${post.published}"`) ||
+      html.includes(`datetime="${post.published}"`),
+    key + ' missing byline date',
+  );
+  assert(
+    html.includes(`"datePublished":"${post.published}"`),
+    key + ' schema date mismatch',
+  );
+  assert(
+    html.includes(`"timeRequired":"PT${post.minutes}M"`),
+    key + ' reading time mismatch',
+  );
   assert(
     doc.figure.labels.length === 3 &&
       doc.figure.caption &&
@@ -93,7 +118,7 @@ for (const post of posts) {
       hashes[key],
       key + ' PDF is stale: run npm run papers',
     );
-  } else
+  } else if (!post.series)
     assert(
       legacy.some(
         (p) => path === '/blog/' + p.slug && Number(p.id) === post.id,

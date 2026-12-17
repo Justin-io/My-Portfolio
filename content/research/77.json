@@ -1,0 +1,105 @@
+{
+  "id": 77,
+  "title": "Why heat capacity bends the protein folding free energy curve",
+  "summary": "Two proteins can share a melting point yet differ in stability at lower temperatures. Heat capacity explains how their free energy curves diverge.",
+  "tags": [
+    "Protein folding",
+    "Heat capacity",
+    "Cold denaturation"
+  ],
+  "sections": [
+    {
+      "heading": "Does a higher melting point guarantee greater stability?",
+      "paragraphs": [
+        "Suppose two proteins have the same probability of being folded at a particular high temperature. At a cooler temperature, one might be predominantly folded while the other is barely favored to fold. Even the ranking implied by two different melting points can be reversed. How much information about the rest of a stability curve lives in its hot endpoint?",
+        "This question becomes particularly sharp in light of cold denaturation. Privalov reviewed evidence that cooling can favor unfolding in aqueous solution and connected the effect to the temperature dependence of hydration [1]. A description in which ever lower temperature simply favors the folded state cannot account for both ends of the curve. The missing thermodynamic quantity is the difference in heat capacity between the states.",
+        "The argument below concerns an equilibrium between two populations at fixed pressure and fixed solvent conditions. Each population may contain many conformations. We exclude changes in association and irreversible losses, since a single probability ratio for two forms of the same molecule would then have a different meaning. All free energies are molar."
+      ]
+    },
+    {
+      "heading": "Choose a sign before interpreting a peak",
+      "paragraphs": [
+        "Define the stability function as the Gibbs free energy of the unfolded population minus that of the folded population. A positive number means that unfolding costs free energy. Some discussions instead report the free energy of folding. Under that convention every vertical comparison here reverses, and a maximum of stability becomes a minimum of the plotted function.",
+        "The statistical meaning of the vertical axis also changes with temperature. The equilibrium odds depend on the free energy divided by thermal energy. Consequently the temperature at which the energetic penalty for unfolding is largest need not be where the largest fraction is folded. This distinction persists even for a perfectly reversible two-state system."
+      ],
+      "equation": "\\Delta G=G_U-G_F,\\qquad \\frac{p_U}{p_F}=\\exp\\!\\left(-\\frac{\\Delta G}{RT}\\right)",
+      "explanation": "$p_U$ and $p_F$ are equilibrium probabilities summing to one, $R$ is the gas constant and $T$ is absolute temperature. At a midpoint the probabilities coincide, so $\\Delta G=0$."
+    },
+    {
+      "heading": "From a response to a curvature",
+      "paragraphs": [
+        "At constant pressure the temperature derivative of Gibbs energy is minus entropy. The entropy derivative is heat capacity divided by temperature. Subtracting the identities for the two populations gives a local statement that requires no assumption about constant heat capacity. If the unfolded population has higher heat capacity throughout some interval, the slope of stability decreases continuously there.",
+        "This explains why a straight tangent drawn at the hot transition overestimates stability on cooling within that interval. A concave function lies below its tangents. The error accumulates even if the tangent at the transition is exactly known. A second crossing is possible, although a sign for curvature alone cannot put that crossing within any specified physical range."
+      ],
+      "equation": "\\frac{d\\Delta G}{dT}=-\\Delta S,\\qquad \\frac{d^2\\Delta G}{dT^2}=-\\frac{\\Delta C_p(T)}{T}",
+      "explanation": "$\\Delta S$ and $\\Delta C_p$ are unfolded minus folded entropy and isobaric heat capacity. The second derivative has units of energy per mole per squared temperature unit."
+    },
+    {
+      "heading": "What the constant heat capacity approximation buys",
+      "paragraphs": [
+        "Let the high-temperature midpoint be $T_m$ and let the enthalpy of unfolding there be $H_m>0$. Since the Gibbs difference vanishes, the entropy difference there is $H_m/T_m$. Approximate the heat capacity difference by a positive constant $C$. Integrating the enthalpy derivative adds $C(T-T_m)$ to the enthalpy. Integrating the entropy derivative instead adds $C\\ln(T/T_m)$ to the entropy.",
+        "The two corrections nearly cancel close to the midpoint. Writing $u=T-T_m$, the leading curvature correction is $-Cu^2/(2T_m)$. Its absence at first order makes the common midpoint and tangent a particularly poor guide to the size of this effect far away. The logarithm also explains why the shape is only locally parabolic."
+      ],
+      "equation": "\\Delta G(T)=H_m\\left(1-\\frac{T}{T_m}\\right)+C\\left[T-T_m-T\\ln\\frac{T}{T_m}\\right]",
+      "explanation": "The formula follows from $\\Delta G=\\Delta H-T\\Delta S$. It shares the same value and first derivative at $T_m$ for every $C$ when $H_m$ is fixed. The logarithm takes a dimensionless argument."
+    },
+    {
+      "heading": "Two maxima and a conditional cold crossing",
+      "paragraphs": [
+        "Setting the entropy difference to zero locates the stability maximum. Differentiating $\\Delta G/T$ instead gives $-\\Delta H/T^2$, so maximal folded probability occurs where the enthalpy difference vanishes, provided that point lies inside the interval. The two criteria involve different state functions. For positive $a$, the inequality $e^{-a}>1-a$ orders the two temperatures.",
+        "There is also a sharp mathematical criterion for a second zero in the extrapolated model. As $T$ approaches zero from above, the product of temperature and its logarithm tends to zero. The extrapolated stability approaches $H_m-CT_m$. If that quantity is negative, the single maximum and positive stability just below the hot midpoint imply exactly one colder positive root. If it is zero, the limiting endpoint itself does not count as a positive root.",
+        "This limiting argument describes a function, not a prediction about liquid water at arbitrarily low temperatures. Indeed, continuing a constant positive heat capacity difference all the way down would drive the entropy difference to negative infinity. That failure is an internal warning against taking the extension literally."
+      ],
+      "equation": "a=\\frac{H_m}{CT_m},\\qquad T_{\\Delta G\\,\\max}=T_m e^{-a},\\qquad T_{p_F\\,\\max}=T_m(1-a)",
+      "explanation": "The probability maximum shown is interior for $0<a<1$ in the continued model. As $C$ tends to zero the stability function becomes linear and the cold crossing disappears."
+    },
+    {
+      "heading": "A moving heat capacity changes the extrapolation",
+      "paragraphs": [
+        "The tangent error can also be written without fixing $C$. Integrating the curvature twice from the midpoint gives a weighted integral. For cooling, the weight assigned to a heat capacity difference at an intermediate temperature $u$ is $(u-T)/u$. An error close to the target temperature has little effect on the predicted energy there. An error nearer the starting midpoint changes the slope over a longer interval and matters more.",
+        "If independent thermodynamic arguments bound the heat capacity difference between two positive constants throughout the interval, the corresponding constant-capacity curves bracket the true result. The larger constant supplies the lower bound. This comparison only requires a bound on the full interval; a precise value at the midpoint alone supplies no such guarantee."
+      ],
+      "equation": "\\Delta G(T)=H_m(1-T/T_m)-\\int_T^{T_m}\\frac{u-T}{u}\\Delta C_p(u)\\,du",
+      "explanation": "Here $0<T<T_m$. The integral has units of molar energy. Substituting a constant heat capacity recovers the logarithmic expression above."
+    },
+    {
+      "heading": "How much of the curvature belongs to water?",
+      "paragraphs": [
+        "Myers and colleagues reported a correlation between surface exposed upon unfolding and the heat capacity change for proteins described by simple two-state unfolding [2]. That association gives the curvature structural meaning, but a total area cannot state which contributions add or cancel. Privalov and Makhatadze assigned opposite signs to hydration contributions from nonpolar and polar groups, respectively positive and negative, and questioned how closely their sum tracks the total at higher temperatures [3].",
+        "The distinction matters for inference. Two equal net increments could result from small opposing contributions or large ones. If those contributions change differently with temperature, a match at one temperature says little about curvature elsewhere. The hydration interpretation of cold unfolding [1] supplies a physical rationale; integrating an assumed constant does not establish that rationale independently."
+      ]
+    },
+    {
+      "heading": "Comparing two stability claims",
+      "paragraphs": [
+        "Return to two curves with common $T_m$ and $H_m$. Their difference is simply the difference in heat capacities multiplied by the square bracket in the integrated expression. The bracket is strictly negative away from the midpoint: its derivative is $-\\ln(T/T_m)$ and its maximum is zero. Thus the larger increment gives lower stability everywhere else in the common interval. By continuity, a sufficiently small increase in its midpoint cannot remove a strict disadvantage at a fixed cooler temperature.",
+        "That counterexample answers the ranking question. A midpoint fixes equality, an enthalpy fixes a tangent, and heat capacity governs departure from that tangent. A stability comparison is meaningful only after specifying the temperature, whether the target is energy or population, and how far the thermodynamic assumptions extend."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Cold Denaturation of Protein",
+      "url": "https://doi.org/10.3109/10409239009090612",
+      "locator": "Privalov PL (1990), abstract: temperature dependence of hydration and cold unfolding"
+    },
+    {
+      "title": "Denaturant m values and heat capacity changes: relation to changes in accessible surface areas of protein unfolding",
+      "url": "https://doi.org/10.1002/pro.5560041020",
+      "locator": "Myers JK (1995), abstract: association of accessible area with unfolding heat capacity in two-state proteins"
+    },
+    {
+      "title": "Contribution of hydration and non-covalent interactions to the heat capacity effect on protein unfolding",
+      "url": "https://doi.org/10.1016/0022-2836(92)90555-x",
+      "locator": "Privalov PL (1992), abstract: opposite contributions of polar and nonpolar hydration and limits of their sum"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Hot midpoint",
+      "Curvature",
+      "Stability window"
+    ],
+    "caption": "The hot midpoint anchors the curve, the heat capacity difference sets its curvature, and a second crossing can bound the folded region from below."
+  }
+}

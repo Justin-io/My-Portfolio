@@ -1,0 +1,106 @@
+{
+  "id": 74,
+  "title": "What anomalous diffusion reveals about membrane motion",
+  "summary": "A changing displacement slope can reflect confinement, memory or measurement error. Which conclusions survive a change of time scale?",
+  "tags": [
+    "Membrane diffusion",
+    "Stochastic processes",
+    "Single-particle motion"
+  ],
+  "sections": [
+    {
+      "heading": "When does a particle count as slow?",
+      "paragraphs": [
+        "A membrane constituent can move more slowly than another while both obey precisely the same diffusion law. A different possibility is that the apparent mobility of one constituent depends on how long its motion is followed. These claims concern the height and the shape of a displacement curve, respectively. Confusing the two makes it tempting to read a mechanism directly from a small exponent.",
+        "Fujiwara and colleagues reported a contrast between rapid movement within membrane compartments and slower travel across them in fibroblasts [1]. This observation motivates an interpretive question, not a fit to their measurements. How can a particle have a sublinear displacement law and an ordinary diffusion coefficient? The two descriptions can concern different intervals, even within one consistent stochastic process.",
+        "Throughout this discussion position means two coordinates in a flat membrane, with no systematic drift. Projected movement on a curved surface would raise an additional geometric question. The argument concerns what can already go wrong with interpretation in the planar case."
+      ]
+    },
+    {
+      "heading": "Define the average and its logarithmic slope",
+      "paragraphs": [
+        "Imagine many independent realizations starting at the same reference time. For each, take the vector difference between two positions separated by a lag, square its length, then average. For ordinary isotropic Brownian motion each coordinate contributes a variance proportional to lag. The sum is $4D\\tau$, with $D$ measured in area per time. Halving $D$ lowers the curve without changing its slope on logarithmic axes.",
+        "A power law $M=4K_\\alpha\\tau^\\alpha$ makes the logarithmic slope constant. When the exponent differs from one, the units of $K_\\alpha$ include time raised to a different power. Comparing bare coefficients between different exponents is therefore sensitive even to the choice of time unit. Comparing displacement at a common physical lag avoids this particular ambiguity."
+      ],
+      "equation": "M(\\tau)=\\mathbb E\\lVert X(\\tau)-X(0)\\rVert^2,\\qquad \\alpha_{\\rm loc}=\\frac{\\tau M'(\\tau)}{M(\\tau)}",
+      "explanation": "$X$ is planar position, $\\tau>0$ is lag and $M$ is mean squared displacement. The dimensionless local slope is defined for positive differentiable $M$ and need not be constant."
+    },
+    {
+      "heading": "How ordinary diffusion acquires a fractional slope",
+      "paragraphs": [
+        "Suppose each reported coordinate equals the true coordinate plus an independent centered error of variance $s^2$. The error in a difference has variance $2s^2$ per coordinate because the two endpoints contribute independently. For distinct observations the measured mean square therefore contains an additive floor. The cross term vanishes by independence. This simple static error model isolates one of the complications emphasized by Weiß [3].",
+        "At the lag where physical and error contributions match, the apparent slope is exactly one half. At longer lags it rises toward one. No molecular waiting, trapping or memory entered the calculation. The nonzero short-lag limit concerns two different noisy reports; subtracting a report from itself would of course give zero. Correlated errors or averaging during an observation would change the expression."
+      ],
+      "equation": "M_{\\rm obs}=4D\\tau+4s^2,\\qquad \\alpha_{\\rm obs}=\\frac{D\\tau}{D\\tau+s^2}",
+      "explanation": "$M_{\\rm obs}$ is the measured second moment for a Brownian particle. At $\\tau=s^2/D$ its slope is indistinguishable locally from that of a square-root law."
+    },
+    {
+      "heading": "A matching slope from bounded movement",
+      "paragraphs": [
+        "Now dispense with error and consider a stationary position with exponentially decaying memory. Let each coordinate have variance $v$ and covariance $v e^{-\\tau/t_c}$ across lag $\\tau$. Expanding the squared difference yields twice the variance minus twice the covariance per coordinate. Short lags look Brownian, but at long lags the endpoints are effectively independent draws from the same bounded-variance distribution.",
+        "The logarithmic slope falls continuously from one toward zero. It too passes through one half, now in the opposite direction. By choosing the variance to match the height at that lag, the two models can share both a point and its tangent. A genuine square-root law supplies a third curve with the same tangent but no change in slope. The distinction lives in curvature, which a single reported exponent discards."
+      ],
+      "equation": "M=4v(1-e^{-x}),\\qquad \\alpha_{\\rm loc}=\\frac{x}{e^x-1},\\qquad x=\\tau/t_c",
+      "explanation": "$t_c$ is a positive correlation time. The plateau is $4v$. This covariance describes a restoring tendency without specifying a hard wall or any particular membrane structure."
+    },
+    {
+      "heading": "Recovering motion beyond a transient restriction",
+      "paragraphs": [
+        "Add an independent, freely diffusing displacement to the bounded-variance process. Independence and zero mean make their second moments add. At short lags the combined effective diffusion coefficient is $D_b+v/t_c$. At long lags the bounded contribution has saturated, and the slope in ordinary coordinates approaches $4D_b$. Any positive $D_b$ ultimately restores a logarithmic slope of one.",
+        "At intermediate lags the saturated contribution can dominate while the free term is still small. The resulting dip in exponent provides a simple mathematical interpretation of transient subdiffusion. It does not establish the compartment mechanism proposed for the membrane observations [1]. In particular a late linear regime alone cannot distinguish this sum from a noisy Brownian trajectory, because both have a positive intercept when extrapolated backward from long lags."
+      ],
+      "equation": "M(\\tau)=4D_b\\tau+4v(1-e^{-\\tau/t_c})",
+      "explanation": "$D_b$ denotes the diffusion coefficient of the free component. Setting it to zero changes the ultimate slope discontinuously. Taking the long-time limit before sending $D_b$ to zero gives a different slope from reversing those limits."
+    },
+    {
+      "heading": "Whose clock sets the average?",
+      "paragraphs": [
+        "An ensemble referenced to a common origin differs conceptually from all pairs of positions within one record. Metzler and colleagues discuss anomalous models in which even long time averages differ from the ensemble average [2]. The mathematical distinction begins before any estimate of an exponent: the within-record quantity mixes starting ages. If increment statistics depend on age, its expectation already mixes different distributions.",
+        "Even with stationary increments, equality of expectations does not imply identical individual results. Consider a population whose members permanently retain different diffusion coefficients. A sufficiently long Brownian record reflects its own coefficient, whereas the ensemble reflects their average. The displacement law remains linear in both descriptions. Persistent scatter and a fractional exponent are therefore logically independent features."
+      ],
+      "equation": "\\overline{\\delta^2}(\\tau;T)=\\frac{1}{T-\\tau}\\int_0^{T-\\tau}\\lVert X(t+\\tau)-X(t)\\rVert^2\\,dt",
+      "explanation": "$T$ is record duration and $0<\\tau<T$. Overlapping increments reuse portions of a path, so the number of possible starting times is not a count of independent observations."
+    },
+    {
+      "heading": "An apparent memory shared by two models",
+      "paragraphs": [
+        "One further ambiguity concerns consecutive displacements. Let $U$ and $V$ be two successive vector increments of equal duration. With stationary increments the squared norm of their sum has expectation $M(2\\tau)$. Expanding the square therefore fixes their average dot product from two points on the displacement curve alone. A sublinear power law implies a negative value: a forward increment tends to be partly undone by the next.",
+        "The noisy Brownian model reproduces that apparent reversal. The error at the shared middle position enters the first displacement positively and the second negatively. Their mean dot product is $-2s^2$, even though the true Brownian increments are independent. In this setting a negative correlation between adjacent displacements and a depressed slope are not two independent pieces of evidence for a restoring force. Both can encode the very same error."
+      ],
+      "equation": "\\mathbb E[U\\cdot V]=\\tfrac12[M(2\\tau)-2M(\\tau)]",
+      "explanation": "The identity assumes equal second moments for the two increments. It illustrates why a correlation computed from the same positions may add no new information beyond the second moments already considered."
+    },
+    {
+      "heading": "What a sublinear interval establishes",
+      "paragraphs": [
+        "A slope below one establishes that the ratio of mean squared displacement to lag is falling locally. Indeed the logarithmic derivative of that ratio is exactly $\\alpha_{\\rm loc}-1$. This is a concrete statement about changing effective mobility. It makes no commitment to how far the decline continues.",
+        "The membrane results [1], averaging distinctions [2] and localization problem [3] qualify different parts of that statement. A physical crossover can bound its duration, the choice of average defines the population it describes, and observation error can create it outright. The strongest interpretation names the interval and average, then distinguishes evidence for a change in motion from evidence for its molecular cause."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Phospholipids undergo hop diffusion in compartmentalized cell membrane",
+      "url": "https://europepmc.org/article/MED/12058021",
+      "locator": "Fujiwara et al. (2002), abstract: local and longer-range phospholipid motion in rat kidney fibroblasts."
+    },
+    {
+      "title": "Anomalous diffusion models and their properties: non-stationarity, non-ergodicity, and ageing at the centenary of single particle tracking",
+      "url": "https://doi.org/10.1039/c4cp03465a",
+      "locator": "Ralf Metzler (2014), abstract: disparity between time and ensemble averages across anomalous diffusion models"
+    },
+    {
+      "title": "Resampling single-particle tracking data eliminates localization errors and reveals proper diffusion anomalies",
+      "url": "https://doi.org/10.1103/physreve.100.042125",
+      "locator": "Matthias Weiß (2019), abstract: difficulty of estimating exponents with localization error and short trajectories"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Displacement moments",
+      "Local slope",
+      "Competing explanations"
+    ],
+    "caption": "The same slope can arise from different displacement curves. Their behavior at shorter and longer lags separates the mathematical explanations."
+  }
+}

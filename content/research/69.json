@@ -1,0 +1,94 @@
+{
+  "id": 69,
+  "title": "Marine bioacoustics: why more clicks need not mean more whales",
+  "summary": "How calling behavior, listening area and false detections shape estimates of marine mammal density from underwater sound recordings.",
+  "tags": [
+    "Marine bioacoustics",
+    "Detection bias",
+    "Cetaceans"
+  ],
+  "sections": [
+    {
+      "heading": "What does a busy recording count?",
+      "paragraphs": [
+        "A hydrophone records a long sequence of clicks, then a quiet interval. The contrast could reflect animals passing through, a change in what nearby animals are doing or a change in which sounds reach the recorder. Even perfect identification of each recorded click would leave a question unanswered: how many animals contributed to the sequence?",
+        "Marques and colleagues describe a way to estimate cetacean density from acoustic cues by accounting for cue production, detection probability and false positives [1]. Each term connects a different pair of units. A sound is an event. An animal can generate many events. Density counts animals per area at a time, while a recording accumulates events over a duration. Preserving the units through the calculation exposes where a seemingly harmless change of denominator can alter the biological interpretation."
+      ]
+    },
+    {
+      "heading": "Start with animal time",
+      "paragraphs": [
+        "Consider a fixed region and a recording interval. If one animal remains throughout, it contributes the same animal time as two animals that each spend half the interval there. At identical cue rates and detection probabilities their expected counts agree. The number of distinct visitors differs. A density averaged over the interval can be identifiable under assumptions that still cannot recover the total number of visitors.",
+        "Suppose density and average production rate are uniform over the region and constant in expectation during listening. A cue produced farther away may have a different probability of being counted. Weight each small patch by that probability and add the weighted areas. The result is an effective area: the area that would yield the same expected count under perfect detection. It need not have a sharp physical boundary."
+      ],
+      "explanation": "The domain $\\mathcal A$ contains all contributing locations, $dx$ denotes area, and $p(x)$ is the probability that a real cue at $x$ is counted once. Density $D$ times listening duration $T$ times cue rate $r$ per animal per time times effective area gives expected true detections. $B$ is the expected number of false records in count $N$. This simplified accounting follows the quantities in [1].",
+      "equation": "A_{\\rm eff}=\\int_{\\mathcal A}p(x)\\,dx,\\qquad E[N]=D T r A_{\\rm eff}+B"
+    },
+    {
+      "heading": "Silence belongs in the rate",
+      "paragraphs": [
+        "A rate per minute of active clicking is conditional on sound production. An hour of listening also includes the time animals remain quiet. Suppose a whale spends a fraction of its time in a vocal state and generates no clicks otherwise. Its full-time rate is the vocal fraction times the active rate. Dividing the observed count by the higher active rate alone estimates the animal time spent vocalizing, not all animal time present.",
+        "This distinction can even change the apparent geographic pattern. Warren and colleagues found spatial variation in Blainville's beaked whale click rates during vocal periods but did not detect spatial or temporal variation when averaging over dive cycles that included silence. For Cuvier's beaked whales they reported spatial and temporal variation under both definitions [2]. Agreement under one definition cannot be assumed under another, and a failure to detect variation is not proof of a universal rate."
+      ],
+      "explanation": "Here $f$ is the fraction of animal time spent vocalizing and $r_v$ is the rate per vocal animal time. The equality assumes a common effective area for emitted cues and $r_v>0$. With heterogeneous animals the active rate must be weighted by vocal time; an unweighted mean across individuals need not give this identity.",
+      "equation": "r=f r_v,\\qquad \\frac{E[N]-B}{T r_v A_{\\rm eff}}=fD"
+    },
+    {
+      "heading": "When behavior changes what is audible",
+      "paragraphs": [
+        "Nuuttila and colleagues compared acoustic records of bottlenose dolphins with visual sightings. Minutes involving feeding had higher acoustic detection rates and a larger average effective detection radius than travel minutes. The study also reported differences between single dolphins and groups [3]. A minute with at least one acoustic detection is a different outcome from the number of individual clicks. The distinction prevents treating a minute-level detection probability as a per-click correction.",
+        "Imagine that an animal produces several cues during a minute and that each independently has the same chance of being recorded. The probability of missing the entire minute is the product of the individual miss probabilities. It can become small even when many individual cues go undetected. Once nearly every minute is positive, doubling the number of cues makes little difference to the fraction of positive minutes. The count and the presence index have different ranges of sensitivity.",
+        "The independence assumption is deliberately strong. Cues from one individual can share distance, orientation and background conditions. The calculation explains why the two probabilities need not agree even in the simplest case. It does not convert the sighting results of [3] into a whale cue probability."
+      ]
+    },
+    {
+      "heading": "Why separate averages can give the wrong correction",
+      "paragraphs": [
+        "Let animals alternate between behavioral states, each with its own rate and effective listening area. At uniform spatial density within each state, the expected signal per animal is proportional to the average of rate times area. If periods of intense sound production also have greater effective area, those periods receive disproportionate weight. Multiplying the two separately averaged quantities loses that association.",
+        "For two states, the size and direction of the discrepancy can be written without specifying any field values. Label the states one and two and let the first account for a fraction $u$ of animal time. Expanding the product of the two weighted means leaves a cross term. It vanishes if either rate or area is constant, or if only one state occurs."
+      ],
+      "explanation": "Expectations here use animal-time weights, $r_i$ is the full rate within state $i$, and $A_i$ is its effective area per cue. A positive right side means that dividing by the product of separate means would overestimate density. The dolphin evidence motivates attention to behavior [3]; the sign for any particular whale population requires its own evidence.",
+      "equation": "E[rA]-E[r]E[A]=u(1-u)(r_1-r_2)(A_1-A_2)"
+    },
+    {
+      "heading": "The area hidden in a radius",
+      "paragraphs": [
+        "An effective radius is sometimes easier to picture than a weighted area [3]. Define it as the radius of a disk with the same area as the effective listening region. This geometric convention implies that two effective radii in a ratio of three to two correspond to areas in a ratio of nine to four. Treating a change in radius as the same proportional change in area would understate its effect on the expected count.",
+        "The equivalent disk need not describe the actual directions from which sounds arrive. If animals concentrate along one edge of the listening region, moving sensitivity toward that edge can increase counts even while the integrated effective area stays constant. The uniform density assumption is doing real work here."
+      ]
+    },
+    {
+      "heading": "What survives a comparison between recordings?",
+      "paragraphs": [
+        "An additive error behaves differently from a multiplicative one. A fixed number of false records matters most when the true signal is weak. In the Bahamas analysis of Blainville's beaked whales, different false-positive assumptions yielded different density estimates from the same study [1]. Extending the recording does not automatically remove this problem if false records accumulate with listening time.",
+        "For a comparison of two periods, equal effort and a common correction for false detections still leave a ratio of true counts proportional to the density ratio times the ratio of effective cue yields. A doubling of yield at constant density and a doubling of density at constant yield have identical expected counts. Precision about the count cannot resolve that ambiguity. If independent information bounds the yield ratio, dividing the observed signal ratio by its upper and lower bounds gives corresponding lower and upper bounds for the density ratio.",
+        "A defensible reading of a busy recording therefore starts with the event actually counted and the time over which its production was averaged. Where behavior, effective area and false records are constrained, acoustic cues can support density estimates. Where they are uncertain, a change in detected acoustic activity remains a meaningful observation, with a more limited biological interpretation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Estimating cetacean population density using fixed passive acoustic sensors: an example with Blainville's beaked whales",
+      "url": "https://europepmc.org/article/MED/19354374",
+      "locator": "Marques TA et al. (2009), abstract: Conversion of acoustic cue counts to density and sensitivity to false positives in the Bahamas case study."
+    },
+    {
+      "title": "Spatio-temporal variation in click production rates of beaked whales: Implications for passive acoustic density estimation",
+      "url": "https://europepmc.org/article/MED/28372060",
+      "locator": "Warren VE et al. (2017), abstract: Comparison of vocal-period and full dive-cycle click rates in two beaked whale species."
+    },
+    {
+      "title": "Acoustic detection probability of bottlenose dolphins, Tursiops truncatus, with static acoustic dataloggers in Cardigan Bay, Wales",
+      "url": "https://europepmc.org/article/MED/23968057",
+      "locator": "Nuuttila HK et al. (2013), abstract: Visually validated dolphin detections, differences between feeding and travel and effects of group size."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Animal time",
+      "Emitted cues",
+      "Recorded detections"
+    ],
+    "caption": "Time spent in the area generates a variable number of sounds, only some of which are recorded and classified correctly."
+  }
+}

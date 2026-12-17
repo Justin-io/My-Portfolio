@@ -1,0 +1,96 @@
+{
+  "id": 85,
+  "title": "DNA linking number and the partition between twist and writhe",
+  "summary": "Closed DNA conserves a sum while its shape changes. A constrained energy model shows why topology alone cannot predict how the sum is shared.",
+  "tags": [
+    "DNA topology",
+    "Twist and writhe",
+    "Supercoiling"
+  ],
+  "sections": [
+    {
+      "heading": "How can an integer accommodate a continuous deformation?",
+      "paragraphs": [
+        "Picture a narrow ribbon with its ends joined and a stripe painted along one edge. The ribbon can arch out of its original plane as the stripe changes how rapidly it rotates around the centerline. During this motion two closed edges can stay disjoint throughout. What, then, is conserved, and how much of the apparent coiling should be attributed to the stripe rather than the path it follows?",
+        "For closed duplex DNA the ribbon is a geometric description. It distinguishes a chosen axis from a direction attached to the duplex. White and colleagues describe the relationship between linking, twist and writhe for closed circular DNA and examine how the curves used in geometric calculations matter [1]. The distinction between an invariant and its geometric components resolves the integer puzzle. A separate question remains: which of the many compatible shapes is most probable?"
+      ]
+    },
+    {
+      "heading": "The frame carries information the axis lacks",
+      "paragraphs": [
+        "Let $\\mathbf t(s)$ be the unit tangent of a smooth closed centerline and $\\mathbf u(s)$ a continuous unit vector perpendicular to it that points toward a marked nearby edge. The frame must return to itself after a circuit. Twist records how rapidly this material direction rotates about the tangent. Rotating the whole ribbon rigidly in space changes neither that rate nor its integral.",
+        "Now imagine two narrow ribbons following the same planar circle. One has a constant normal direction perpendicular to the plane. In the other, the material direction rotates once around the tangent over the course of the circle. Both axes have identical curvature and vanishing writhe. The second ribbon nevertheless has one additional signed turn of twist for a positive rotation. The axis alone cannot supply this information."
+      ],
+      "equation": "Tw=\\frac{1}{2\\pi}\\oint (\\mathbf t\\times\\mathbf u)\\cdot\\frac{d\\mathbf u}{ds}\\,ds",
+      "explanation": "The scalar product extracts rotation about the tangent, and division by $2\\pi$ expresses the integrated angle in turns. This is the narrow framed-ribbon convention. A consistent choice of axis and correspondence is essential when relating such quantities to DNA curves [1]."
+    },
+    {
+      "heading": "Writhe belongs to the whole curve",
+      "paragraphs": [
+        "Writhe describes the signed spatial coiling of the centerline. One geometric interpretation averages the signed self-crossing count of a projection over viewing directions. A crossing visible from one direction may disappear from another. For a simple planar circle almost every projection has none, so writhe vanishes. In general the average need not be an integer even though the signed counts in individual generic projections are integers.",
+        "Linking number instead describes the mutual winding of two disjoint oriented closed curves. It cannot vary continuously from one integer to another during a deformation that keeps those curves disjoint. For a regular closed ribbon, twist and writhe sum to precisely this integer [1]. Each can change by a fraction of a turn provided the other changes by the opposite fraction.",
+        "An open fragment requires care. The orientation at an end may change, and different imagined paths closing the same open curve can pass on different sides of the rest of the curve. A linking number assigned after closure is a statement about that completed geometry. It is not an automatic invariant of the visible open portion."
+      ],
+      "equation": "Lk=Tw+Wr,\\qquad \\delta Tw=-\\delta Wr\\quad(\\delta Lk=0)",
+      "explanation": "Here $Lk$ denotes linking number and $Wr$ centerline writhe. The second relation compares configurations of the same closed ribbon in one linking sector. It says nothing about how far either quantity will move [1]."
+    },
+    {
+      "heading": "Excess turns require a reference",
+      "paragraphs": [
+        "The absolute twist of a duplex contains its ordinary helical winding. For the energetics of departures from a preferred state it is clearer to subtract a preferred twist $Tw_0$ and take a planar centerline as the zero of writhe. Write $x=Tw-Tw_0$, $w=Wr$ and $D=Lk-Tw_0$. The line of compatible pairs is then $x+w=D$.",
+        "The preferred twist might be defined by a relaxed rotation rate multiplied by contour length. There is no mathematical reason that product, measured in turns, must be an integer. Thus the excess relative to this preference need not itself be an integer. This differs from subtracting the linking numbers of two actual closed ribbons, which always gives an integer. Confusing the references makes a fractional mismatch look like a violation of topology.",
+        "At $D=0$ the sum of the excess terms vanishes. It does not follow that each term vanishes in every shape. A positive writhe fluctuation accompanied by equal negative excess twist satisfies exactly the same constraint. This limit is also where statements about a percentage of excess linking become undefined."
+      ]
+    },
+    {
+      "heading": "A deliberately simple partition law",
+      "paragraphs": [
+        "Suppose the effective free energy near a reference shape is quadratic in excess twist and writhe, with positive coefficients $A$ and $B$ respectively and no cross term. Substituting $x=D-w$ leaves a one-variable problem. Differentiation gives $-A(D-w)+Bw=0$. The second derivative is $A+B$, so the stationary point is a minimum.",
+        "If twist is expensive compared with writhe, most excess goes into writhe. If leaving the plane is very costly, the reverse holds. Equal sharing arises for equal coefficients, a special energetic condition rather than a geometrical rule. Because writhe describes the entire curve, $B$ is an effective cost summarizing accessible spatial shapes. It is not simply the local bending rigidity of the rod."
+      ],
+      "equation": "F(w)=\\tfrac12 A(D-w)^2+\\tfrac12 Bw^2,\\qquad w_* =\\frac{A D}{A+B},\\quad x_* =\\frac{B D}{A+B}",
+      "explanation": "The coefficients have units of energy per squared turn. Stars denote minima under the constraint. The derivation assumes a smooth quadratic free energy over the relevant range, without a competing shape branch. It is an illustrative reduction, not a fit to the minicircle results [3]."
+    },
+    {
+      "heading": "Closure alone creates statistical dependence",
+      "paragraphs": [
+        "There is a stronger prediction that requires none of the quadratic assumptions. Across configurations with exactly the same $D$, subtract the mean from both sides of $x=D-w$. Every excess twist deviation is the negative of the writhe deviation. Consequently the two variances agree and the covariance is negative whenever writhe fluctuates. Observing that anticorrelation would not establish an additional microscopic interaction.",
+        "Pooling different linking sectors changes the logic. The covariance then gains a term from the association of $D$ with $w$. In a population dominated by differences in the minima of the quadratic model, both preferred components rise together as $D$ rises. Positive association across sectors can coexist with perfect negative association inside each fluctuating sector."
+      ],
+      "equation": "\\operatorname{Cov}(x,w)=\\operatorname{Cov}(D,w)-\\operatorname{Var}(w)",
+      "explanation": "All quantities use the same reference convention. At fixed $D$ the first covariance is zero. This algebra clarifies why closure can matter even when local twist and bend energies are written separately, as discussed for short loops in [2]."
+    },
+    {
+      "heading": "Where the quadratic picture runs out",
+      "paragraphs": [
+        "Medalion and colleagues report that for sufficiently short DNA the writhe distribution of their closed twistable rods differed from that obtained with bending energy alone [2]. Sayar and colleagues found a nontrivial dependence of the partition on chain length and excess linking, including an asymmetric transition in their coarse-grained model [3]. A pair of constant coefficients predicts a fixed fraction and exact sign symmetry. Those model findings therefore call for more structure than this simplest quadratic expression contains.",
+        "The distinction is consequential. A failure of constant sharing need not challenge the closed-ribbon identity at all. That identity specifies which changes can coexist. The cost of curvature, the preferred twist and the multiplicity of shapes decide which compatible changes are favored. Linking number is an exact account of the total precisely because it leaves those physical choices open."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Calculation of the twist and the writhe for representative models of DNA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/3746909/",
+      "locator": "White JH and Bauer WR (1986), abstract: Closed DNA identity and dependence of geometric calculations on the chosen curves and correspondence."
+    },
+    {
+      "title": "Coupling of twist and writhe in short DNA loops",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20113067/",
+      "locator": "Medalion S et al. (2010), abstract: Closure-induced coupling and comparison to a bending-only writhe distribution."
+    },
+    {
+      "title": "Twist-writhe partitioning in a coarse-grained DNA minicircle model",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20481762/",
+      "locator": "Sayar M et al. (2010), abstract: Dependence of partition on length and excess linking in a coarse-grained model."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Fixed linking number",
+      "Allowed shape changes",
+      "Energetic preference"
+    ],
+    "caption": "Closure restricts twist and writhe to a line of possible pairs; elasticity and the number of accessible shapes weight the points along it."
+  }
+}

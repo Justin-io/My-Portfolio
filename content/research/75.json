@@ -1,0 +1,106 @@
+{
+  "id": 75,
+  "title": "Stochastic thermodynamics of molecular motors at stall",
+  "summary": "A molecular motor can stop moving on average while still dissipating energy. Cycle currents explain when stall implies equilibrium and when it does not.",
+  "tags": [
+    "Molecular motors",
+    "Stochastic thermodynamics",
+    "Entropy production"
+  ],
+  "sections": [
+    {
+      "heading": "What stops at stall?",
+      "paragraphs": [
+        "An opposing load brings the mean velocity of a molecular motor to zero. Three interpretations sound plausible: the motor has stopped making transitions, forward and backward motion balance, or the entire system has reached equilibrium. Only the statement about net motion follows directly. Even the balance of step counts requires that opposite steps have the same magnitude.",
+        "Stochastic thermodynamics assigns work, heat and entropy changes to fluctuating histories, then relates their statistics to macroscopic balances. Seifert reviews the role of local detailed balance and cycle currents in making this connection for molecular machines [1]. The distinction that matters at stall is between the displacement recorded by an observer and all the exchanges that a completed cycle makes with its surroundings.",
+        "Consider a stationary motor coupled to one temperature bath and maintained chemical reservoirs. Stationarity refers to internal populations, or equivalently to populations within a repeating unit of a track. The motor can move along the track without its internal distribution changing. Nothing in that condition requires the forward and reverse flows on each link to match."
+      ]
+    },
+    {
+      "heading": "Count transitions in both directions",
+      "paragraphs": [
+        "Model the internal changes as memoryless jumps between discrete states. A transition channel has a reverse partner and each pair is counted once with an arbitrary positive orientation. Two channels between identical states must remain separate if they exchange different quantities with the reservoirs. Otherwise a cancellation in the state counts could hide a chemical exchange before the calculation even begins.",
+        "The sum of the two directional flows measures activity. Their difference is a current. An edge with equal positive flows can be busy while contributing zero current. For a thermodynamically consistent stationary description the mean entropy production is a sum of currents times log flow ratios [1]. Its sign follows directly from monotonicity of the logarithm."
+      ],
+      "equation": "\\dot S_{\\rm tot}=k_B\\sum_e(a_e-b_e)\\ln\\frac{a_e}{b_e}\\geq0",
+      "explanation": "For channel $e$ from $i$ to $j$, $a_e=p_i k_e^+$ and $b_e=p_j k_e^-$ are positive stationary flows. The $p$ values are probabilities, the $k$ values are rates and $k_B$ is Boltzmann’s constant. Each term vanishes only at equal flows."
+    },
+    {
+      "heading": "What a closed cycle remembers",
+      "paragraphs": [
+        "Follow a sequence of transitions that returns the internal state to its starting point, possibly one spatial period farther along. In the product of forward to reverse flow ratios the population factors telescope. Internal free energy changes cancel for the same reason. Under local detailed balance the remaining logarithm records the net exchanges with the reservoirs and mechanical load [1].",
+        "Take the positive direction to consume chemical free energy and do work against a load. A positive cycle affinity favors the forward history relative to its reversal. It does not forbid an individual reverse history. Multiplying both rates of a link by the same positive factor preserves that link’s rate ratio but changes waiting times. Thermodynamic bias alone therefore cannot specify speed."
+      ],
+      "equation": "\\mathcal A=\\ln\\prod_{e\\in C}\\frac{k_e^+}{k_e^-}=\\frac{n\\Delta\\mu-Fd}{k_BT}",
+      "explanation": "$C$ is an oriented cycle, $n$ the net number of chemical turnovers, $\\Delta\\mu$ the free energy available per turnover, $F$ the opposing force and $d$ the signed displacement. For rotation, torque times angular displacement replaces $Fd$."
+    },
+    {
+      "heading": "The exceptional clarity of a single cycle",
+      "paragraphs": [
+        "On one ring of internal states, conservation of probability forces the same steady current through every edge. Otherwise probability would accumulate between neighboring edges. If each cycle advances by a nonzero distance and there is no other way to move, stall requires zero cycle current. All edge flows then balance. With finite positive rates the cycle affinity vanishes and the stall load follows from energy balance.",
+        "The converse also holds here. If the affinity vanishes, a positive current would require every forward flow to exceed its reverse, contradicting a product of ratios equal to one. A negative current gives the opposite contradiction. The deduction uses the topology of the ring as well as thermodynamics."
+      ],
+      "equation": "v=dJ,\\qquad \\dot S_{\\rm tot}=k_BJ\\mathcal A,\\qquad F_{\\rm stall}=n\\Delta\\mu/d",
+      "explanation": "$J$ is the signed number of completed cycles per time and $v$ is mean speed with sign. The stall expression presumes one finite, reversible cycle and fixed chemical driving."
+    },
+    {
+      "heading": "A second cycle changes the conclusion",
+      "paragraphs": [
+        "Allow another route that consumes one unit of chemical free energy and returns to the same position. For a transparent counterexample take the two cycles as independent coordinates of a joint Markov process. The second coordinate can circulate even when the first is exactly balanced. This construction respects the same temperature and chemical driving and has a stationary distribution on the product of the internal rings.",
+        "At the stall load of the first cycle, its affinity vanishes. The second retains positive affinity and hence positive current by the ring argument. The observed velocity is zero in both the one-ring and two-ring models. Even the whole displacement history has the same distribution if the second coordinate is independent. More accurate observation of that coordinate of motion cannot recover a statistically independent current."
+      ],
+      "equation": "v=dJ_1,\\qquad T\\dot S_{\\rm tot}=J_1(n\\Delta\\mu-Fd)+J_2\\Delta\\mu",
+      "explanation": "$J_1$ is the moving cycle current, $J_2$ the stationary-position cycle current. The right side has units of power. At mechanical stall it reduces to $J_2\\Delta\\mu$."
+    },
+    {
+      "heading": "Why near-stall efficiency needs a qualifier",
+      "paragraphs": [
+        "For forward operation of the single cycle the mechanical output power is $F d J$ and the chemical input power is $n\\Delta\\mu J$. Their ratio approaches one as the load approaches reversible stall. Both powers simultaneously approach zero. At stall itself cancellation of the current would divide zero by zero, so the limit should never be mistaken for an operating efficiency at finite output.",
+        "Gerritsma and colleagues discuss a tight-coupling regime in a rotary motor model and efficiencies approaching thermodynamic limits near stalling torque [2]. The two-ring example clarifies the importance of that regime. With a persistent second current, output still disappears but chemical input remains positive. The efficiency now tends to zero. A small unwanted current can dominate this limit however unimportant it appeared far from stall."
+      ],
+      "equation": "\\eta=\\frac{FdJ_1}{\\Delta\\mu(nJ_1+J_2)}",
+      "explanation": "$\\eta$ denotes conversion of chemical input into mechanical output for positive input and forward operation. The formula assumes no other work reservoirs and no net storage of internal energy."
+    },
+    {
+      "heading": "Why averaging opposite routes loses entropy",
+      "paragraphs": [
+        "There is a quantitative version of the loss that occurs when channels are combined. Let $A$ and $B$ be the sums of forward and reverse flows over channels between the same observed states. Compare the entropy contribution of the resolved channels with that of a single combined link. Applying the log-sum inequality separately to the forward and reverse terms bounds the latter from above by the former.",
+        "Equality requires every channel to have the same forward to reverse flow ratio. When one route carries a net forward flow and another carries an equal net reverse flow, the combined link reports perfect balance. Both resolved terms remain positive. This argument concerns stationary fluxes; it does not require that the time series of observed states itself be a memoryless jump process."
+      ],
+      "equation": "\\sum_e(a_e-b_e)\\ln(a_e/b_e)\\geq(A-B)\\ln(A/B)",
+      "explanation": "Here $A=\\sum_e a_e$ and $B=\\sum_e b_e$ for the selected parallel channels. Multiplication by $k_B$ restores entropy per time. The inequality illustrates one source of the missing terms discussed in [3]."
+    },
+    {
+      "heading": "What an unresolved state can conceal",
+      "paragraphs": [
+        "Esposito distinguishes coarse descriptions whose unresolved states rapidly equilibrate from ones in which those states retain nonequilibrium dynamics and contribute additional entropy terms [3]. The independent ring illustrates the latter case particularly sharply. The hidden variable is stationary, but it is continually circulating. Treating stationarity as internal equilibrium would erase its entire entropy production.",
+        "Stall therefore answers a mechanical question exactly and a thermodynamic question conditionally. A single tightly coupled cycle links displacement, chemical consumption and dissipation closely enough for one zero to imply the others. Without that link, equilibrium requires a stronger statement: balance of all resolved physical channels, including those carrying no displacement at all."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Stochastic thermodynamics, fluctuation theorems and molecular machines",
+      "url": "https://doi.org/10.1088/0034-4885/75/12/126001",
+      "locator": "Udo Seifert (2012), abstract: local detailed balance, fluctuating trajectories and cycle decomposition"
+    },
+    {
+      "title": "CHEMOMECHANICAL COUPLING AND STOCHASTIC THERMODYNAMICS OF THE F₁-ATPase MOLECULAR MOTOR WITH AN APPLIED EXTERNAL TORQUE",
+      "url": "https://doi.org/10.1142/s1793048010001214",
+      "locator": "E. Gerritsma (2010), abstract: tight coupling and near-stall efficiency in a rotary motor model"
+    },
+    {
+      "title": "Stochastic thermodynamics under coarse graining",
+      "url": "https://doi.org/10.1103/physreve.85.041125",
+      "locator": "Massimiliano Esposito (2012), abstract: additional entropy terms from unresolved states away from equilibrium"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Cycle currents",
+      "Net displacement",
+      "Hidden dissipation"
+    ],
+    "caption": "Different currents can cancel in the displacement sum while consuming free energy, leaving a stalled motor out of equilibrium."
+  }
+}

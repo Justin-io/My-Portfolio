@@ -42,7 +42,19 @@ export function renderBlog(
     image = preview(page),
     description = page.summary;
   const crumbs = [{ name: 'Home', item: origin + '/' }];
-  if (post)
+  if (
+    post?.series ||
+    (listing &&
+      listing.path.startsWith('/topics/') &&
+      listing.posts.every((p) => p.series))
+  ) {
+    crumbs.push({ name: 'Life sciences', item: origin + '/life-sciences' });
+    if (post)
+      crumbs.push({
+        name: post.category,
+        item: origin + topicPath(post.category),
+      });
+  } else if (post)
     crumbs.push({
       name: preprint ? 'Research notes' : 'Engineering blog',
       item: origin + '/' + post.collection,

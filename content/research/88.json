@@ -1,0 +1,97 @@
+{
+  "id": 88,
+  "title": "Chromosome territories: radial position versus spatial overlap",
+  "summary": "Two chromosome territories can favor the same nuclear shell yet rarely overlap. A geometric null model separates radial preference from pair association.",
+  "tags": [
+    "Chromosome territories",
+    "Nuclear organization",
+    "Spatial statistics"
+  ],
+  "sections": [
+    {
+      "heading": "Can two chromosomes prefer the same neighborhood without meeting?",
+      "paragraphs": [
+        "Suppose two chromosome territories both tend to lie near the nuclear periphery. One might expect them to overlap frequently because they occupy the same radial band. Yet two points on the surface of a sphere can be as far apart as its diameter. Knowing that both are peripheral eliminates some locations while leaving almost every relative direction available.",
+        "The distinction matters when bringing together two kinds of published observation. Tanabe and colleagues discuss differing radial preferences of chromosome territories, including the tendency of human chromosome 19 to lie more centrally than chromosome 18 in the cell types they describe [1]. Branco and Pombo report substantial intermingling of territories and differences between chromosome pairs in human cells [3]. A radial preference concerns one territory relative to the nucleus. Intermingling concerns two spatially extended objects relative to each other.",
+        "The central statistical question is how much overlap would arise from the radial distributions alone. Answering it requires additional assumptions even in a spherical nucleus. A simple geometric calculation exposes exactly where those assumptions enter and why a pair can seem unusually close against one reference distribution but unremarkable against another."
+      ]
+    },
+    {
+      "heading": "Equal shell thickness does not mean equal opportunity",
+      "paragraphs": [
+        "Take a spherical nucleus of radius $R$ and describe a territory by the distance $r$ of its centroid from the center. Define the normalized radius $u=r/R$. For a point uniformly distributed throughout the volume, the probability of lying inside radius $uR$ equals the fraction of total volume enclosed. Differentiating this fraction gives a density that increases toward the outside.",
+        "The outer half of the radial range contains seven eighths of the volume. A histogram with more points in that half therefore need not indicate an attraction to the edge. Conversely, a histogram flat in normalized radius would imply enrichment toward the center relative to uniform volume. Plotting the volume coordinate $u^3$ would make the ideal uniform-volume distribution flat.",
+        "This reference applies to points. A spherical territory of radius $a$ required to fit entirely inside the nucleus has its centroid restricted to $r\\le R-a$. Larger territories lose more of the available outer shell. Irregular nuclear shapes and territories that change shape pose further difficulties. A uniform point distribution is an instructive baseline precisely because its limitations can be stated."
+      ],
+      "equation": "\\Pr(U\\le u)=u^3,\\qquad f_U(u)=3u^2,\\quad 0\\le u\\le1",
+      "explanation": "Here $U$ is the random normalized radius and $f_U$ its density under uniform three-dimensional volume sampling. This is a geometric null model, not a fitted distribution for the chromosomes discussed in [1] [2]."
+    },
+    {
+      "heading": "One angle that the radial profiles discard",
+      "paragraphs": [
+        "Let the centroid radii be $r_1$ and $r_2$. Their separation $d$ depends also on the angle $\\theta$ between the two outward directions. The shortest possible separation is the absolute radial difference. The longest is the sum of the radii. If both radii are large and nearly equal, the permitted interval is particularly wide.",
+        "Consider two ideal populations. In each, the first centroid direction is isotropic. In one population the second direction is always opposite the first; in the other it is always at a small fixed angle with random azimuth around the first. Both second directions are individually isotropic by rotational symmetry. Both populations can have identical fixed radii. Even the full distribution of each centroid considered separately is identical, yet the pair distances differ sharply.",
+        "This counterexample goes beyond the failure of mean radius. Perfect knowledge of both individual spatial distributions still leaves the joint distribution undetermined. An association statistic must retain information about which two positions occurred in the same nucleus."
+      ],
+      "equation": "d^2=r_1^2+r_2^2-2r_1r_2\\cos\\theta",
+      "explanation": "The cosine rule assumes a common origin in Euclidean space. If either centroid lies at the origin, the angle drops out and the separation equals the other radius. Away from that limit, the angular distribution is essential."
+    },
+    {
+      "heading": "An explicit chance of overlap under independent directions",
+      "paragraphs": [
+        "Approximate each territory by a ball with radius $a_i$. Positive shared volume requires $d<s$, where $s=a_1+a_2$. Suppose that conditional on the two centroid radii, the directions are independent and isotropic. With the first direction as a polar axis, the surface area of a spherical band is proportional to the change in cosine of polar angle. Consequently $\\cos\\theta$ is uniform between minus one and one.",
+        "Inserting the distance criterion into the cosine rule gives a spherical cap of allowed directions. If the radial difference is already at least $s$, overlap is impossible. If the sum of the radii is below $s$, overlap is certain. Between these extremes the fraction of the sphere occupied by the cap gives the probability below. The clipping operation handles the two extremes for nonzero radii."
+      ],
+      "equation": "\\Pr(d<s\\mid r_1,r_2)=\\min\\!\\left(1,\\max\\!\\left(0,\\frac{s^2-(r_1-r_2)^2}{4r_1r_2}\\right)\\right)",
+      "explanation": "For $r_1,r_2>0$, the expression is the fraction of independent directions meeting the overlap criterion. For equal centroid radii $r$ and $s<2r$ it reduces to $s^2/(4r^2)$. Thus equal radial preferences near the edge can still imply little overlap for small territories."
+    },
+    {
+      "heading": "A radial preference can also hide a shared shift",
+      "paragraphs": [
+        "Suppose each territory lies equally often at either of two radii separated by more than $s$. If both choose the same radius in every nucleus, then the radial difference never rules out overlap. If they always choose opposite bands, overlap is impossible. The two individual histograms are unchanged. Even under independent angular directions, radial pairing alone can thus change the prediction. This is a different ambiguity from the one created by changing the angle at fixed radii."
+      ]
+    },
+    {
+      "heading": "Which overlap statistic answers the question?",
+      "paragraphs": [
+        "An event probability gives a grazing encounter the same weight as extensive shared volume. Let $A$ and $B$ instead denote spatial regions assigned to the two territories at a specified resolution. A symmetric measure divides the volume of their intersection by that of their union. A directional measure divides by the volume of just one territory. These measures can tell strikingly different stories in the same nucleus.",
+        "If a small region lies wholly inside a much larger one, the smaller territory has complete directional overlap. The larger territory has only a small fraction shared, and the symmetric score is likewise small. Changing the spatial resolution can also smooth narrow gaps and affect what counts as shared volume. Overlap of assigned regions does not mean that two physical molecules occupy the same mathematical point.",
+        "The intermingling described by Branco and Pombo [3] concerns spatial organization of extended territories. The ball model above deliberately discards irregular protrusions and boundary structure. A small expected overlap of ideal balls cannot by itself quantify the amount of intermingling of actual chromatin."
+      ],
+      "equation": "J(A,B)=\\frac{V(A\\cap B)}{V(A\\cup B)},\\qquad Q_{A\\mid B}=\\frac{V(A\\cap B)}{V(A)}",
+      "explanation": "Here $V$ denotes volume, $J$ is symmetric and $Q_{A\\mid B}$ is the share of $A$ inside $B$. Denominators must be positive. Averaging these ratios across nuclei weights nuclei equally; dividing pooled volumes weights larger denominators more heavily."
+    },
+    {
+      "heading": "What remains after conditioning on radius?",
+      "paragraphs": [
+        "Kreth and colleagues compared different assumptions about chromosome positioning in a nuclear model and reported better agreement for a probabilistic starting distribution in their comparison [2]. A successful account of radial distributions is meaningful even if it leaves pair associations unresolved. To average the cap probability one needs the joint distribution of the two radii, not just their separate histograms. Shared variation in nuclear size or organization can correlate those radii.",
+        "A difference from the independent-direction prediction could reflect angular association, crowding by other territories, shape variation or the nuclear boundary. It does not identify an attractive interaction. The calculation instead specifies what has been learned: radial preferences restrict where encounters are possible, and a residual pair statistic describes structure beyond the chosen reference. The distinction lets radial organization and substantial intermingling coexist without forcing either observation to explain the other."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Non-random radial arrangements of interphase chromosome territories: evolutionary considerations and functional implications",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12106644/",
+      "locator": "Tanabe H et al. (2002), abstract: Radial preferences of human chromosome territories 18 and 19 in specified cell types and comparative context."
+    },
+    {
+      "title": "Radial arrangement of chromosome territories in human cell nuclei: a computer model approach based on gene density indicates a probabilistic global positioning code",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15111398/",
+      "locator": "Kreth G et al. (2004), abstract: Comparison of statistical, deterministic and probabilistic starting distributions in a nuclear model."
+    },
+    {
+      "title": "Intermingling of chromosome territories in interphase suggests role in translocations and transcription-dependent associations",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16623600/",
+      "locator": "Branco MR and Pombo A (2006), abstract: Intermingling between chromosome territories and variation among chromosome pairs in human cells."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Radial distributions",
+      "Relative orientation",
+      "Shared volume"
+    ],
+    "caption": "Radial positions restrict possible separations, relative angles select a separation, and the shapes of the two territories determine overlap."
+  }
+}

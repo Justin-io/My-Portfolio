@@ -79,6 +79,15 @@ write(
   '/sitemap-images.xml',
   sitemap(urls.filter((url) => url.includes('<image:image>'))),
 );
+write(
+  '/sitemap-life-sciences.xml',
+  sitemap(
+    urls.filter((_, i) => {
+      const page = pages[i];
+      return 'key' in page ? !!page.series : page.posts.every((p) => p.series);
+    }),
+  ),
+);
 const items = posts
   .slice()
   .sort((a, b) => b.published.localeCompare(a.published))

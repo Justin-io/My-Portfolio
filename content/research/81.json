@@ -1,0 +1,105 @@
+{
+  "id": 81,
+  "title": "Fluorescence lifetime and the mathematics of competing decay channels",
+  "summary": "Lifetime measures the total rate of excited-state loss. Quantum yield and decay shape reveal different parts of the competition between exit channels.",
+  "tags": [
+    "Fluorescence lifetime",
+    "Quantum yield",
+    "Competing risks"
+  ],
+  "sections": [
+    {
+      "heading": "Does a shorter lifetime mean fewer photons?",
+      "paragraphs": [
+        "An excited molecule can emit a fluorescence photon or leave the excited state by another route. If it leaves sooner, does that mean fluorescence has become less likely? A faster nonradiative route would have that effect. A faster radiative route would do the opposite. Both changes shorten the time spent excited.",
+        "The distinction matters whenever a lifetime is taken as a direct readout of a particular molecular interaction. Shcheslavskiy and colleagues emphasize the wider information in the fluorescence decay function and its dependence on the molecular environment [1]. To understand what can be inferred, it helps to separate three questions: how long excitation survives, how frequently a photon results, and when those photons that do appear are emitted.",
+        "Begin with an ideal population in a single excited state at time zero. Each excitation ends once, with no return, delayed feeding or further excitation. Every exit has a constant probability per unit time conditional on survival. The model is intentionally simple enough that the distinction between time and probability can be derived exactly."
+      ]
+    },
+    {
+      "heading": "The first exit wins",
+      "paragraphs": [
+        "During a short interval the chance of leaving by a given channel is its rate times the interval to first order. Distinct exits are mutually exclusive for a single excitation, so their probabilities add. Multiplying the resulting loss probability by the surviving population gives a first-order differential equation. Its solution is an exponential whose rate is the sum of all exit rates.",
+        "The integral of survival over time gives the expected waiting time to the first exit. This follows by writing each lifetime as the area under an indicator that remains one until exit, then averaging those indicators. In the exponential case this mean is also the time at which survival has fallen to the reciprocal of the base of natural logarithms."
+      ],
+      "equation": "K=k_r+\\sum_j k_j,\\qquad S(t)=e^{-Kt},\\qquad \\tau=\\int_0^\\infty S(t)\\,dt=\\frac1K",
+      "explanation": "$k_r$ is the fluorescence rate, $k_j$ are competing loss rates and $K>0$ is their total including fluorescence. $S(t)$ is the surviving fraction and $\\tau$ has units of time."
+    },
+    {
+      "heading": "Photon probability is an area",
+      "paragraphs": [
+        "The probability density of emission at a given time is the surviving fraction multiplied by the radiative rate. Its integral is the fluorescence quantum yield in this one-photon model. The area can be less than one because some excitations end without a fluorescence photon. A curve normalized to unit area has already discarded that information.",
+        "There is a useful surprise. Divide the emission density by the probability of emission, conditioning on a photon actually appearing. The resulting time density is exactly the density of the first exit through any channel. Under constant competing rates, exit time and exit identity are independent. Photons form a selected subset of events but their timing still reports the total rate of loss."
+      ],
+      "equation": "\\Phi=\\int_0^\\infty k_r S(t)\\,dt=\\frac{k_r}{K},\\qquad f(t\\mid\\text{photon})=K e^{-Kt}",
+      "explanation": "$\\Phi$ is the dimensionless probability of a fluorescence photon per initial excitation. The conditional density requires $k_r>0$. A completely dark population can have a finite excited-state lifetime without a fluorescence timing distribution."
+    },
+    {
+      "heading": "Two changes with the same effect on lifetime",
+      "paragraphs": [
+        "Let the initial radiative and combined nonradiative rates both equal a positive rate $k$. The lifetime is $1/(2k)$ and the yield is one half. Double the radiative rate alone and the lifetime falls to $1/(3k)$ while the yield rises to two thirds. Double the nonradiative rate alone and the lifetime is identical but the yield falls to one third.",
+        "These illustrative cases produce the same normalized photon timing curve. They differ in the probability mass removed during normalization. A claim about brightness would additionally require a common number of initial excitations and a common probability of registering an emitted photon. Those factors are absent from the waiting-time distribution.",
+        "Knowing both yield and lifetime fixes two aggregate rates in this model. If there are several nonradiative channels, the data still give only their sum. Splitting that sum in any proportions preserves both observations. Thus even a precisely determined total loss rate cannot by itself name the competing processes."
+      ],
+      "equation": "k_r=\\frac{\\Phi}{\\tau},\\qquad k_{\\rm nr}=\\frac{1-\\Phi}{\\tau}",
+      "explanation": "$k_{\\rm nr}=\\sum_j k_j$ combines all nonfluorescent exits. Nonnegative rates require $0\\leq\\Phi\\leq1$. The inversion assumes one homogeneous exponential population."
+    },
+    {
+      "heading": "When yield tracks lifetime",
+      "paragraphs": [
+        "Zhang and colleagues reported a nearly fixed radiative rate inferred from yield divided by lifetime across the fluorescein derivatives they compared, alongside variation in nonradiative rates [2]. This is a case in which a relationship between shorter lifetime and lower yield has a specific physical justification. With fixed $k_r$, the identity $\\Phi=k_r\\tau$ is a straight line.",
+        "There is no universal requirement for the radiative rate to remain fixed. Multiplying every exit rate by the same factor rescales time while preserving all branching probabilities. At the opposite limit, transferring rate from a nonradiative channel to the radiative channel with the total held fixed changes yield without changing lifetime. The two counterexamples isolate the empirical assumption that gave the comparison in [2] its interpretive force."
+      ]
+    },
+    {
+      "heading": "A mixture has more than one mean",
+      "paragraphs": [
+        "Now suppose independent populations have different lifetimes. Their photon rates add. For each population the initial amplitude is proportional to its initial excited count times its radiative rate, assuming equal collection. Its contribution to the total photon count is that amplitude multiplied by its lifetime. Molecule fractions, initial amplitude fractions and integrated photon fractions are therefore distinct weights.",
+        "The area divided by initial intensity gives an amplitude-weighted mean lifetime. The first time moment divided by area gives the average arrival time of an emitted photon relative to excitation. Longer-lived components receive extra weight in the latter. Writing the second moment of lifetimes as variance plus squared mean shows that the two answers differ by the amplitude-weighted variance divided by the amplitude-weighted mean."
+      ],
+      "equation": "I(t)=\\sum_i A_i e^{-t/\\tau_i},\\qquad \\tau_A=\\frac{\\sum_i A_i\\tau_i}{\\sum_i A_i},\\qquad \\tau_P=\\frac{\\sum_i A_i\\tau_i^2}{\\sum_i A_i\\tau_i}",
+      "explanation": "$A_i$ are positive initial intensities, $\\tau_i$ component lifetimes, $\\tau_A$ the amplitude mean and $\\tau_P$ the photon mean. They coincide for a single lifetime. The formulas concern ideal emission times before propagation effects."
+    },
+    {
+      "heading": "Where a curved decay comes from",
+      "paragraphs": [
+        "The instantaneous negative logarithmic slope of the mixture is an average of component rates weighted by their remaining intensities. Faster terms disappear sooner, so their weights fall. Differentiating the normalized weights shows that the slope’s rate of change is minus the current weighted variance of rates. A flattening decay on a semilogarithmic plot therefore needs no change in the microscopic rates of any individual molecule.",
+        "Kuwana and Sevick-Muraca compared several kinetic descriptions and found that agreement in one optical setting did not ensure equivalent predictions in a scattering setting [3]. This illustrates another boundary: the mathematical emission function and the signal after propagation are separate objects. Similar descriptions of a limited signal need not imply the same distribution of intrinsic lifetimes."
+      ],
+      "equation": "h(t)=-\\frac{d\\ln I}{dt}=\\sum_i w_i(t)K_i,\\qquad h'(t)=-\\operatorname{Var}_{w(t)}(K_i)",
+      "explanation": "$K_i=1/\\tau_i$ and $w_i(t)=A_i e^{-K_it}/I(t)$. The sign follows for positive mixtures with no interconversion. The limit at late times for a finite mixture is the smallest contributing rate."
+    },
+    {
+      "heading": "What the clock can settle",
+      "paragraphs": [
+        "A single exponential supplies one total rate. Yield supplies a branching probability. Together they identify the radiative and aggregate nonradiative rates under the competing-exit assumptions. For a mixture, even the phrase mean lifetime needs a stated weighting, and inserting a photon mean into the single-population inversion generally has no such interpretation.",
+        "The original question therefore has a conditional answer. A shorter lifetime predicts fewer emitted photons per excitation when radiative rate is fixed in a homogeneous population. Without that restriction the same shortening is compatible with more photons, fewer photons or no change in their probability."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Fluorescence Lifetime Imaging Techniques-A Review on Principles, Applications and Clinical Relevance",
+      "url": "https://doi.org/10.1002/jbio.202400450",
+      "locator": "Shcheslavskiy VI (2025), abstract: distinction between a single lifetime and the fluorescence decay function"
+    },
+    {
+      "title": "Fluorescence properties of twenty fluorescein derivatives: lifetime, quantum yield, absorption and emission spectra",
+      "url": "https://doi.org/10.1007/s10895-014-1356-5",
+      "locator": "Zhang XF (2014), abstract: yield-to-lifetime ratio and nonradiative variation across fluorescein derivatives"
+    },
+    {
+      "title": "Fluorescence lifetime spectroscopy in multiply scattering media with dyes exhibiting multiexponential decay kinetics",
+      "url": "https://doi.org/10.1016/s0006-3495(02)75240-5",
+      "locator": "Kuwana E (2002), abstract: comparison of multiexponential, averaged and stretched descriptions in different optical settings"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Competing rates",
+      "Survival time",
+      "Photon probability"
+    ],
+    "caption": "All exit rates shorten survival. Integrating the radiative share of the surviving population gives the probability of a fluorescence photon."
+  }
+}

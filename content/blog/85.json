@@ -1,0 +1,87 @@
+{
+  "id": 85,
+  "title": "DNA topology: how twist and writhe share a linking number",
+  "summary": "A closed DNA ring can change shape while its strands stay linked the same way. Ribbon geometry explains which quantities can vary and which must stay fixed.",
+  "tags": [
+    "DNA topology",
+    "Supercoiling",
+    "Geometry"
+  ],
+  "sections": [
+    {
+      "heading": "Two kinds of winding in one ring",
+      "paragraphs": [
+        "A drawing of a circular DNA molecule can be misleadingly simple. A plain circle describes the route of the double helix around the page. It leaves out the many turns that the two strands make around each other along the way. A second drawing might show the whole circle buckled into a figure eight. Which ring is more twisted?",
+        "The outlines alone cannot answer that question. In the geometry of DNA, twist describes rotation around the axis of the duplex, while writhe describes the way the axis itself coils in space. A closed molecule connects these two kinds of winding through a third quantity, the linking number [1] [2] [3]."
+      ]
+    },
+    {
+      "heading": "What closing the ribbon changes",
+      "paragraphs": [
+        "The mathematical picture is a narrow ribbon. Its two long edges stand for the two DNA strands. A line halfway between them traces the axis of the duplex. A short arrow pointing across the ribbon marks the orientation of the pair of edges at each point, information that disappears when the duplex is drawn as a single line [1] [3].",
+        "Suppose that each edge is a separate closed curve and that neither passes through the other. Their linking number is an integer describing their signed interlinking. It is topological: a smooth change in shape that keeps the curves closed and disjoint cannot change it. The curves can move closer, stretch apart or take on surprisingly elaborate shapes within that restriction [1] [2].",
+        "Closure matters. Two loose ends can turn relative to each other, so the same argument does not give an arbitrary open stretch of DNA a conserved integer. Any extension of this bookkeeping to a segment needs extra information about its ends or how the curves are to be closed [1] [3]."
+      ]
+    },
+    {
+      "heading": "Twist follows the ribbon across its width",
+      "paragraphs": [
+        "Imagine traveling along the ribbon’s centerline, always facing forward. The crosswise arrow can rotate about the direction of travel. Twist adds up that local rotation over the whole journey, expressed in turns. This is a different motion from the change in heading that accompanies travel around a bend [1].",
+        "A flat annular strip illustrates the difference. Its centerline turns through a full circle, but the strip can remain flat throughout. The crosswise arrow then points radially outward everywhere. Although its compass direction changes, it never rolls around the tangent to the path. The strip has bending without ribbon twist. A duplex whose axis follows the same circle can have many turns of twist because the strands wind around that axis [1] [2]."
+      ]
+    },
+    {
+      "heading": "Writhe needs more than one viewing angle",
+      "paragraphs": [
+        "Writhe belongs to the centerline. One interpretation is the signed count of its apparent self-crossings averaged over all viewing directions. Each crossing contributes according to its handedness, so opposite contributions can cancel. A crossing in one drawing need not persist in another view [1].",
+        "This definition gives a useful check on the flat circle. Almost every projection is an ellipse with no crossing. The exceptional edge-on view does not affect the average, so the circle has zero writhe. The same reasoning works for any simple flat loop, however unevenly bent. A high curvature at one point is therefore no guarantee of substantial writhe [1].",
+        "An axis that coils out of the plane can have a nonzero average. The average need not be an integer, even though every ordinary view supplies a whole number of signed crossings. That difference is what makes a continuous exchange between writhe and twist possible [1] [2]."
+      ]
+    },
+    {
+      "heading": "An exact sum with many possible shares",
+      "paragraphs": [
+        "For a closed, oriented ribbon with distinct edges, the relation is $Lk = Tw + Wr$. Here $Lk$ is the linking number of the edges, $Tw$ the total twist and $Wr$ the writhe of the axis. The signs follow a consistent convention for handedness. The equation is a geometric identity, independent of the particular elastic properties of DNA [1].",
+        "For example, consider two shapes of the same closed ribbon. If the second has half a turn more writhe, it must have half a turn less twist, provided the linking number has stayed fixed. Neither term has to change in whole steps. The integer belongs to their sum. This also explains why counting the visible lobes in a single drawing gives the wrong kind of information [1] [2]."
+      ]
+    },
+    {
+      "heading": "What topology cannot predict",
+      "paragraphs": [
+        "The identity places a constraint on possible shapes. It does not rank their likelihood. Two shapes with the same sum can distribute their bends and local rotations very differently. Even a specified amount of writhe is a single number standing in for an entire spatial curve [1] [2].",
+        "Irobalieva and colleagues found a striking example in small closed DNA circles. Each topoisomer, a form distinguished here by its linking number, displayed a broad distribution of three-dimensional shapes. This diversity occurred for both positive and negative supercoiling [4].",
+        "The two drawings at the start therefore need a more precise question. If the rings have the same linking number and their writhe is known, their total twists can be compared exactly. If all we know is that one looks more tangled from our seat, the answer remains open. Topology preserves a sum, while geometry gives the molecule many ways to pay it [1] [4]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Geometry of Calugareanu's theorem",
+      "url": "https://arxiv.org/abs/math-ph/0503012",
+      "locator": "Dennis and Hannay, 2005, abstract: integer linking number, ribbon twist and signed crossings averaged over viewing directions."
+    },
+    {
+      "title": "The Writhing Number of a Space Curve",
+      "url": "https://doi.org/10.1073/pnas.68.4.815",
+      "locator": "F. Brock Fuller 1971, abstract: Geometric meaning of writhe for a twisted cord and its connection to closed DNA rings."
+    },
+    {
+      "title": "Decomposition of the linking number of a closed ribbon: A problem from molecular biology",
+      "url": "https://doi.org/10.1073/pnas.75.8.3557",
+      "locator": "F. Brock Fuller 1978, abstract: Closed duplex DNA as a ribbon and comparison with a reference ribbon."
+    },
+    {
+      "title": "Structural diversity of supercoiled DNA",
+      "url": "https://doi.org/10.1038/ncomms9440",
+      "locator": "Rossitza N. Irobalieva 2015, abstract: Broad three-dimensional shape distributions within individual minicircle topoisomers."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Strand linking",
+      "Twist around the axis",
+      "Writhe of the axis"
+    ],
+    "caption": "The fixed linking of two closed ribbon edges is shared between rotation around the centerline and coiling of the centerline itself."
+  }
+}

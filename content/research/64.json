@@ -1,0 +1,109 @@
+{
+  "id": 64,
+  "title": "Sensory feedback, information and prosthetic hand embodiment",
+  "summary": "Feedback can reveal what a prosthetic hand is touching without settling whether the hand feels like part of the body. Information theory separates the claims.",
+  "tags": [
+    "Hand prostheses",
+    "Sensory feedback",
+    "Embodiment"
+  ],
+  "sections": [
+    {
+      "heading": "Is knowing what the hand touches the same as feeling it is yours?",
+      "paragraphs": [
+        "A person may know with considerable certainty that a prosthetic hand holds an object. That certainty could come from vision, a sound, a sensation associated with contact or a prediction based on the movement just made. The experience of the hand as part of one's body raises a separate question. Does information that supports a correct judgment also account for embodiment?",
+        "Segil and colleagues distinguish ownership, body representation and agency in their review of prosthesis embodiment measures [1]. Studies of hand prostheses report outcomes as varied as detecting an object, judging force, rating a sensation and describing where a limb seems to be [2] [3] [4]. Collapsing these into one measure of feedback quality would obscure what changed.",
+        "Information theory offers a narrow but useful contribution. It can describe how much uncertainty about a chosen event remains after a cue becomes available. By specifying the event and the other available cues, it also shows why a change in task performance need not have a fixed relationship to an experience of ownership."
+      ]
+    },
+    {
+      "heading": "First define the uncertain event",
+      "paragraphs": [
+        "Let $X$ indicate whether an object is present in the hand. Before observing feedback, suppose the probability of presence is $p$. The entropy of this binary event measures uncertainty in bits. It reaches one bit when both states are equally likely and falls toward zero when either state becomes nearly certain.",
+        "This dependence on the prior matters for comparisons. If an object is almost always present, an observer who always says yes can be highly accurate while receiving no evidence at all about the current event. Conversely, the same percentage correct on a balanced set of alternatives can indicate a useful distinction. Accuracy needs the base rates and the distribution of mistakes to have an informational interpretation."
+      ],
+      "equation": "H(X)=h_2(p)=-p\\log_2 p-(1-p)\\log_2(1-p)",
+      "explanation": "Use the continuous convention $0\\log_2 0=0$. The uncertainty is about one binary label. It excludes force, position, timing, texture and the subjective qualities of touch. A one-bit ceiling for this event places no corresponding ceiling on the information in a complete sensory experience."
+    },
+    {
+      "heading": "What does the feedback add to vision?",
+      "paragraphs": [
+        "Write $V$ for visual evidence already available and $F$ for a feedback percept. The average reduction in uncertainty about $X$ after adding $F$ to $V$ is conditional mutual information. It compares two states of knowledge about the same event. It does not require vision and feedback to be independent.",
+        "If vision already identifies contact perfectly, the remaining uncertainty is zero. Feedback can then identify contact perfectly on its own and still contribute no further information about that binary event. In another setting, the view might leave contact ambiguous. The same feedback could now resolve the ambiguity. A difference in incremental value need not imply that the sensory signal itself changed."
+      ],
+      "equation": "I(X;F\\mid V)=H(X\\mid V)-H(X\\mid V,F)",
+      "explanation": "Conditional entropy averages uncertainty over the observed cue values. For discrete variables the reduction lies between zero and $H(X\\mid V)$. The expression describes an ideal observer with access to the joint distribution. It does not assume that a participant learns or uses every statistical regularity."
+    },
+    {
+      "heading": "When a similar score hides a different source of evidence",
+      "paragraphs": [
+        "Schiefer and colleagues describe two people with upper limb loss. With feedback, blindfolded performance on wooden-block and magnetic-block tasks was similar to sighted performance. A broader hand assessment showed similar performance with and without feedback, while a survey indicated improved integration of the prosthesis into body image [2]. The outcomes did not all move together.",
+        "One interpretation is that feedback can substitute for some evidence otherwise supplied by sight. But similar performance in separate conditions is not enough to calculate the conditional information above. Knowing how well a person performs with each cue separately does not tell us whether the cues fail on the same occasions. It is their joint pattern of errors that determines how much one can add to the other.",
+        "For example, suppose two binary cues make exactly the same errors and always agree. Observing the second after the first changes nothing. Alternatively, each cue could have the same individual error probability as before but make errors independently given the true state. Agreement between them can then increase confidence, while disagreement can identify uncertain cases. Separate accuracy summaries cannot distinguish these possibilities."
+      ]
+    },
+    {
+      "heading": "Why an information gain can leave accuracy unchanged",
+      "paragraphs": [
+        "Consider the second case more closely. Assume equally likely contact states and two conditionally independent binary cues, each wrong with the same symmetric probability $e$ between zero and one half. When they agree, the posterior probability that both are wrong is $e^2/((1-e)^2+e^2)$. When they disagree, the two states are equally probable.",
+        "An observer minimizing the number of wrong answers follows agreement and breaks ties at random. Both wrong cues cause an error; disagreement causes an error half the time. The total error rate is exactly the error rate of one cue. Yet posterior confidence now varies across occasions, and the second cue adds information because it changes the posterior probabilities."
+      ],
+      "equation": "P(\\mathrm{error})=e^2+\\tfrac12\\,2e(1-e)=e",
+      "explanation": "The equality depends on balanced states, equal symmetric reliability, conditional independence and a forced binary choice. It is a counterexample to interpreting unchanged percent correct as zero added information. It is not a fitted explanation for the assessment results in [2]."
+    },
+    {
+      "heading": "Naturalness and discrimination can part company",
+      "paragraphs": [
+        "Valle and colleagues report that one feedback condition was perceived as more natural while another supported finer force identification. Their combined strategy also showed benefits in manual dexterity and changes in perceived phantom limb shortening [3]. A rating of naturalness and a judgment of force therefore need not order the same alternatives in the same way.",
+        "There is a mathematical reason that information alone cannot resolve this distinction. Imagine a one-to-one relabeling $g$ of the possible feedback sensations. An observer who knows the mapping can invert it, so no statistical information about contact is lost. The relation between the new labels and a person's prior sensory experience, however, need not be the same."
+      ],
+      "equation": "I(X;g(F)\\mid V)=I(X;F\\mid V)",
+      "explanation": "The equality holds for an invertible mapping on the support of $F$, because conditioning on either representation partitions the possibilities identically. A person may find one mapping easier to interpret than the other. The equation neither predicts a naturalness rating nor claims that the conditions in [3] were invertible transformations."
+    },
+    {
+      "heading": "Ownership, agency and the location of the hand",
+      "paragraphs": [
+        "Agency concerns the experience of causing an action. Ownership concerns whether the hand feels like part of oneself. Body representation includes spatial properties such as where the hand seems to be. Segil and colleagues review measures of these dimensions and distinguish behavioral and physiological approaches [1]. A shift in perceived position and a survey answer need not measure the same quantity on different scales.",
+        "Page and colleagues report one participant's responses under motor control alone, sensation alone and combined control with sensory feedback. Their survey and proprioceptive drift measures indicated embodiment across conditions, without a significant additional improvement for the combined condition over the separate conditions [4]. This is a result about one person and those measures. It does not establish equivalence or show that feedback is generally redundant.",
+        "The contact model cannot explain that result by itself. It contains no variable for an intention, an attribution of control or a perceived body boundary. Even perfect knowledge of $P(X,F,V)$ would leave those experiences unspecified. Any claim linking a change in information to a change in ownership needs additional evidence about that link."
+      ]
+    },
+    {
+      "heading": "What the evidence permits",
+      "paragraphs": [
+        "The studies illustrate several separations: object judgments can improve without matching changes on a broader functional score [2], naturalness and discrimination can favor different cues [3], and combined feedback need not produce a detectable extra change in every embodiment measure [4]. The small participant counts in [2] and [4] especially limit generalization.",
+        "The information question is best stated as a reduction in uncertainty about a named event given the evidence already available. The embodiment question requires a named dimension and a measure that speaks to it [1]. Keeping both questions visible allows a result that would otherwise seem paradoxical: a cue can change what someone knows, leave the chosen action unchanged and still tell us very little about whether the hand feels like their own."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Measuring embodiment: A review of methods for prosthetic devices",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36590084/",
+      "locator": "Segil JL (2022), abstract: ownership, body representation, agency and classes of embodiment measures"
+    },
+    {
+      "title": "Sensory feedback by peripheral nerve stimulation improves task performance in individuals with upper limb loss using a myoelectric prosthesis",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26643802/",
+      "locator": "Schiefer M (2016), abstract: object tasks, mechanical function and embodiment reports in two prosthesis users"
+    },
+    {
+      "title": "Biomimetic Intraneural Sensory Feedback Enhances Sensation Naturalness, Tactile Sensitivity, and Manual Dexterity in a Bidirectional Prosthesis",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30244887/",
+      "locator": "Valle G (2018), abstract: naturalness, force identification, dexterity and phantom limb perception"
+    },
+    {
+      "title": "Motor Control and Sensory Feedback Enhance Prosthesis Embodiment and Reduce Phantom Pain After Long-Term Hand Amputation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30319374/",
+      "locator": "Page DM (2018), abstract: motor, sensory and combined conditions, survey responses and proprioceptive drift in one participant"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Contact uncertainty",
+      "Added sensory evidence",
+      "Reported experience"
+    ],
+    "caption": "Feedback can reduce uncertainty about contact. The separate question of how the hand feels to its user requires evidence about ownership, control and body representation."
+  }
+}

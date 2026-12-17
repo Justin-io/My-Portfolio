@@ -1,0 +1,96 @@
+{
+  "id": 84,
+  "title": "DNA elasticity across scales: what persistence length measures",
+  "summary": "The wormlike chain connects local bending to global size. Its limiting cases explain why a good fit can coexist with directional DNA mechanics.",
+  "tags": [
+    "DNA elasticity",
+    "Wormlike chain",
+    "Persistence length"
+  ],
+  "sections": [
+    {
+      "heading": "Can one length describe both a bend and a coil?",
+      "paragraphs": [
+        "A short piece of a long coil can look almost straight. That simple fact makes it surprisingly hard to interpret a statement that DNA looks stiffer at one length than another. Does the cost of a bend actually change, or has the comparison switched from a local angle to the accumulated result of many small rotations?",
+        "The wormlike chain offers an unusually clean baseline because the same constant controls two rather different predictions: how quickly a direction is forgotten and how far apart the ends tend to lie. Even with precisely constant elasticity, the dependence of size on length crosses between two distinct powers. A change of slope, by itself, is weak evidence for a change of material.",
+        "More subtle evidence comes from comparing kinds of averaging. Mazur describes directional heterogeneity alongside close agreement with wormlike-chain angular distributions [1]. Nomidis and colleagues show how coupling between twist and bend can survive in the values of effective stiffnesses even when the long-scale theory looks uncoupled [3]. To understand how both statements can be true, it helps to derive the predictions of the simplest chain explicitly."
+      ]
+    },
+    {
+      "heading": "Curvature is a local price",
+      "paragraphs": [
+        "Represent the DNA axis by an inextensible space curve parameterized by contour distance $s$. Its unit tangent $\\mathbf t$ is the derivative of position with respect to that distance. The rate at which the tangent changes is curvature. An isotropic rod with no preferred bend assigns the same cost to bending in any direction and, in the harmonic approximation, a quadratic cost to curvature [1] [2].",
+        "Consider a planar turn through a fixed angle $\\theta$ spread uniformly over a length $b$. The curvature is $\\theta/b$, so the dimensionless cost becomes $\\ell_p\\theta^2/(2b)$. Halving the available length doubles the cost even though the total angle stays fixed. For a specified planar signed turning angle, uniform curvature gives the smallest quadratic cost: any variation adds the integral of a squared deviation from the mean."
+      ],
+      "equation": "\\frac{E_b}{k_B T}=\\frac{\\ell_p}{2}\\int_0^L\\left\\lVert\\frac{d\\mathbf t}{ds}\\right\\rVert^2 ds",
+      "explanation": "Here $L$ is contour length, $k_B T$ thermal energy and $\\ell_p$ bending rigidity divided by thermal energy. Squared curvature integrated over length has units of inverse length. The model omits stretching, interactions between distant segments, intrinsic bends and explicit twist [3]."
+    },
+    {
+      "heading": "From small rotations to lost direction",
+      "paragraphs": [
+        "Divide the ideal three-dimensional chain into short intervals of length $b$. In the small-angle limit the tangent has two perpendicular directions in which to turn. The quadratic cost gives each angular component a Gaussian variance of $b/\\ell_p$. The total mean squared angle is twice that value. Expanding the cosine to second order then gives a mean projection of $1-b/\\ell_p$ onto the previous direction, to leading order.",
+        "Rotational symmetry makes the conditional mean new tangent parallel to the old one. Successive steps therefore multiply that projection factor. Taking the continuous limit at fixed separation $u$ yields the exponential below. The factor of two from the available directions matters: a tangent confined to a plane has only one angular component. Applying the same correlation formula to both geometries would give different apparent stiffnesses for the same bending penalty."
+      ],
+      "equation": "C(u)=\\langle\\mathbf t(s)\\cdot\\mathbf t(s+u)\\rangle=\\lim_{b\\to0}(1-b/\\ell_p)^{u/b}=e^{-u/\\ell_p}",
+      "explanation": "Angle brackets indicate equilibrium averaging for a homogeneous free chain in three dimensions. The limit uses independent local increments in a frame following the tangent. At one persistence length the mean projection is $1/e$, not zero. A single molecule need not follow that average trajectory."
+    },
+    {
+      "heading": "An integral with two scaling laws",
+      "paragraphs": [
+        "The displacement between ends is the integral of all tangents. Squaring it brings in a pair of contour positions. For separation $u$ there is a length $L-u$ of possible starting positions, and either member of the pair can come first. That counting explains the weight in the integral below. Global size is consequently a weighted summary of directional memory, with no special emphasis on the rarest sharp bends.",
+        "For $L\\ll\\ell_p$, expansion gives $L^2-L^3/(3\\ell_p)$ through the first correction. The root mean square span is nearly the full length. In the opposite limit the leading term is $2\\ell_p L$, so the root mean square grows only as the square root of length. These statements describe one ideal chain with one constant. Long-range self-avoidance or confinement would invalidate extrapolation to arbitrarily large physical molecules."
+      ],
+      "equation": "\\langle R^2\\rangle=2\\int_0^L (L-u)C(u)\\,du=2\\ell_p L-2\\ell_p^2(1-e^{-L/\\ell_p})",
+      "explanation": "Here $R$ is the magnitude of end displacement. The result concerns its second moment, not the square of the mean magnitude. In the long ideal limit, independent straight steps of length $2\\ell_p$ give the same leading second moment at fixed contour length, without reproducing local smoothness."
+    },
+    {
+      "heading": "Can a family of spans recover local memory?",
+      "paragraphs": [
+        "There is a useful exception to the idea that global size erases local information. Suppose the mean squared span were known as an exact smooth function of every possible segment length in the same homogeneous chain. Differentiating the weighted integral once removes the linear weight. Differentiating again picks out the correlation at the upper limit. The full length dependence contains more information than a single long-chain slope.",
+        "The qualification about the same chain matters. If changing length also changes the statistics of a bend at a fixed separation, derivatives act on the correlation itself as well as on the limits. The simple inversion then fails. Even when it holds mathematically, estimating a second derivative from imprecise values can magnify small errors."
+      ],
+      "equation": "\\frac{d^2\\langle R^2\\rangle}{dL^2}=2C(L)",
+      "explanation": "This follows for continuous, translation-invariant tangent correlations independent of total length. At zero separation $C(0)=1$ because the tangent is a unit vector, recovering the initial quadratic growth of squared span."
+    },
+    {
+      "heading": "When fitting a single constant hides structure",
+      "paragraphs": [
+        "Imagine a population with two persistent subgroups. Each follows the simple law but with different lengths $a$ and $b$. With equal statistical weight the correlation is the average of two exponentials. Its initial negative slope is the mean of the inverse lengths, while its integral over all positive separations is the arithmetic mean of the lengths. An analyst matching the initial slope would infer the harmonic mean; one matching the long-chain size would infer the arithmetic mean.",
+        "These means agree only when the lengths coincide. This counterexample needs neither a failure of quadratic bending within either subgroup nor a length-dependent microscopic force. It demonstrates a failure of replacing an average of functions by the same function of an average. It does not establish that actual DNA consists of two subgroups.",
+        "There is a different route to hidden structure within one molecule. In the regime analyzed by Nomidis and colleagues, averaging fluctuations produces an effective long-wavelength model with shifted bending and twisting rigidities [3]. Its simple form need not expose the original coupling. The authors also note deviations in predicted torsional stiffness, a reminder that the reduced description has a limited domain [3]."
+      ]
+    },
+    {
+      "heading": "What counts as a demanding comparison?",
+      "paragraphs": [
+        "Mazur found that molecular-model angular distributions could agree closely with the wormlike chain while individual bending motions were anisotropic and structurally heterogeneous [1]. Schöpflin and colleagues examined a different distinction: a sharply bent loop associated with buckling made their harmonic and particular linear subelastic descriptions predict markedly different behavior. In their comparison the harmonic model better reproduced the reported transition [2]. That finding distinguishes the tested laws in a curvature-sensitive setting. It cannot exclude every alternative law at every scale.",
+        "The most informative statement about DNA persistence length therefore names the statistic it predicts. A value inferred from global span constrains an integral. A tangent correlation tests its dependence on separation. A distribution of large angles tests how expensive unusual shapes are. Agreement across these questions gives the constant a broader meaning; disagreement identifies which averaging step needs explanation before it warrants a new law of elasticity."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Wormlike chain theory and bending of short DNA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17677812/",
+      "locator": "Mazur AK (2007), abstract: Angular statistics, directional anisotropy and heterogeneity in molecular models of short DNA."
+    },
+    {
+      "title": "Probing the elasticity of DNA on short length scales by modeling supercoiling under tension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22853910/",
+      "locator": "Schöpflin R et al. (2012), abstract: Comparison of harmonic and linear subelastic bending laws through modeled buckling."
+    },
+    {
+      "title": "Twist-bend coupling and the statistical mechanics of the twistable wormlike-chain model of DNA: Perturbation theory and beyond",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30999490/",
+      "locator": "Nomidis SK et al. (2019), abstract: Long-wavelength effective stiffnesses and limits of a twist-bend coupling model."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Local curvature",
+      "Directional memory",
+      "End-to-end size"
+    ],
+    "caption": "A bending penalty sets the decay of tangent correlations, whose integral determines the mean squared span of a free chain."
+  }
+}

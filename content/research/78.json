@@ -1,0 +1,103 @@
+{
+  "id": 78,
+  "title": "What ensemble averages mean for intrinsically disordered proteins",
+  "summary": "An average distance can hide distinct populations of protein shapes. Linear algebra shows which additional claims follow from an ensemble average.",
+  "tags": [
+    "Intrinsically disordered proteins",
+    "Ensemble averages",
+    "Inverse problems"
+  ],
+  "sections": [
+    {
+      "heading": "Where is the average molecule?",
+      "paragraphs": [
+        "Imagine a flexible chain whose ends can be quite close together or far apart. The mean end separation lies between those alternatives. Does that make an intermediate separation the best picture of the chain? Even a perfectly known mean could fall in a region that the chain never visits. The gap between a representative number and a representative conformation is central to interpreting intrinsically disordered proteins.",
+        "Fisher and Stultz describe the structural problem in terms of collections of conformations and their relative stabilities, with validation of the collection an important question in its own right [1]. Such a collection has two logically distinct ingredients. The shapes specify what can happen together in one molecule. The weights specify how frequently those combinations occur. A picture of all the shapes without the weights loses essential information.",
+        "The inverse question is more tractable if asked one prediction at a time. Given averages of a few properties, can one infer another property even when the weights remain unknown? Sometimes the answer is exact. A small example will distinguish what is unknown about individual conformations from what is knowable about their collective behavior."
+      ]
+    },
+    {
+      "heading": "Apply the observable before taking the mean",
+      "paragraphs": [
+        "Consider a discrete description in which each index denotes a conformation or a class of conformations. For a class, the relevant value is the mean signal conditional on membership, including unresolved variation within the class. An equilibrium interpretation could assign probabilities by free energy, but the rule for combining expectations requires only a probability distribution and additive sampling across molecules.",
+        "If the detector or physical process preferentially represents some conformations, its sampling weights may differ from population probabilities. Fold that preference into a stated observation model before interpreting the average. Otherwise a rare but strongly represented class might look common. The equations below assume that this distinction has already been settled."
+      ],
+      "equation": "\\langle f\\rangle=\\sum_{i=1}^{N}w_i f_i,\\qquad w_i\\geq0,\\qquad\\sum_i w_i=1",
+      "explanation": "$N$ counts classes, $w_i$ is the probability of class $i$ and $f_i$ its conditional observable. Linearity in weights holds even when the physical response is nonlinear in distance."
+    },
+    {
+      "heading": "A size is already a choice of average",
+      "paragraphs": [
+        "For equal point masses, the squared radius of gyration is the average squared distance from the center of mass. Expand the square and collect the cross terms. The result is a sum over every pair of points, with the center disappearing. That identity explains how a local change can coexist with little change in an overall dimension: contributions of many other pairs enter the same sum.",
+        "Taking an ensemble mean preserves this identity because the sum is linear. Taking a square root first changes the question. The difference between the mean squared radius and the square of the mean radius is the variance of the radius. Consequently a root mean square size exceeds the mean size unless every conformation shares a radius. Two papers using different size conventions could therefore disagree even for identical ensembles."
+      ],
+      "equation": "R_g^2=\\frac{1}{2m^2}\\sum_{a,b=1}^{m}\\lVert\\mathbf r_a-\\mathbf r_b\\rVert^2",
+      "explanation": "$m$ counts equally weighted points and $\\mathbf r_a$ denotes the position of point $a$ in one conformation. Ordered pairs occur twice. For unequal masses the pair contributions require mass weights."
+    },
+    {
+      "heading": "A three-distance counterexample",
+      "paragraphs": [
+        "Take an abstract separation $r$ in units of a positive length $b$. One ensemble always has separation $2b$. Another splits evenly between $b$ and $3b$. Their means coincide, yet their second moments are $4b^2$ and $5b^2$. A statement about the frequency of separations below $1.5b$ differs even more visibly: the first assigns zero probability and the second assigns one half.",
+        "For an illustration of nonlinear averaging, suppose a signal decreases with distance according to the function below. At the shared mean distance its value is one half. In the second ensemble the two contributions before averaging are $64/65$ and $64/793$. Their mean exceeds one half. Inverting that mean as though it came from one separation therefore returns a distance smaller than $2b$.",
+        "This is an algebraic example, not a fitted distance distribution. The direction of the discrepancy cannot be exported to all distributions. Near zero the function bends downward, while far away it bends upward. Narrow distributions confined to those two regions give opposite comparisons between the average response and the response at the average."
+      ],
+      "equation": "f(r)=\\frac{1}{1+(r/2b)^6},\\qquad \\langle f(r)\\rangle\\ne f(\\langle r\\rangle)\\ \\text{in general}",
+      "explanation": "$f$ is a dimensionless illustrative response. Its boundedness limits the influence of the distant tail, whereas the second moment gives increasingly large weight to that tail."
+    },
+    {
+      "heading": "Which predictions survive a redistribution?",
+      "paragraphs": [
+        "Place the values of each known property across classes in a row of a matrix. Include a row of ones to enforce normalization. If two sets of weights agree with the known averages, their difference is a vector killed by the matrix. A new property has a unique average whenever its row is a linear combination of the rows already present.",
+        "The converse holds if at least one solution has strictly positive weights throughout. Any invisible direction can then be followed a small distance in either direction without producing a negative probability. A property outside the row space has a nonzero projection on at least one such direction. Its predicted average changes, despite exact agreement on every input. At a boundary, zero weights can prevent that motion and sharpen the conclusion."
+      ],
+      "equation": "Aw=y,\\qquad Av=0,\\qquad g^T(w+\\epsilon v)-g^Tw=\\epsilon g^Tv",
+      "explanation": "$A$ is the observable matrix, $y$ the known averages, $v$ a redistribution and $g$ the new property as a column. The scalar $\\epsilon$ must preserve nonnegative weights. This argument assumes a fixed set of possible classes."
+    },
+    {
+      "heading": "A joint property can escape two exact means",
+      "paragraphs": [
+        "Consider two distant regions, each classified as compact or extended. In one ensemble both are compact together half the time and both are extended otherwise. In another, exactly one is compact at any instant, with equal probability for either region. Both ensembles assign each region the same compact fraction of one half. Even perfect knowledge of the two separate fractions leaves simultaneous compaction anywhere between zero and one half.",
+        "This example explains why the observable matrix needs columns representing whole conformations. Combining independently inferred local properties into a single picture silently chooses a correlation structure. Multiplying the two marginal probabilities would give one quarter for simultaneous compaction, an answer justified only by an additional independence assumption."
+      ]
+    },
+    {
+      "heading": "What protein evidence adds to the algebra",
+      "paragraphs": [
+        "Müller-Späth and colleagues describe contrasting changes in chain dimensions associated with net charge and charge balance [2]. A global dimension is therefore a meaningful physical constraint. The pair identity clarifies its reach: evidence for expansion in one global measure would not require every segment pair to move farther apart, or every molecule to expand by a common factor.",
+        "Rauscher and colleagues found that different physical models produced substantial differences in dimensions, hydrogen bonding and secondary structure, beyond the sampling uncertainty they reported [3]. This is a separate ambiguity from the weight problem. The candidate shapes themselves and the associations between global and local properties can depend on the model. A precise answer conditional on a single matrix need not be stable across plausible matrices."
+      ]
+    },
+    {
+      "heading": "The useful result can be a range",
+      "paragraphs": [
+        "For the three-distance example, let the probabilities of the two outer distances both equal $q$. Normalization fixes the middle weight at $1-2q$, and the mean remains $2b$ for every $q$ between zero and one half. The probability of a short separation is therefore bounded even though it is not determined. Knowing the second moment would fix $q$ in this restricted family, since that moment equals $(4+2q)b^2$.",
+        "An ensemble interpretation earns its specificity through such constraints. A mean may decisively establish a difference in size while leaving contact frequency open. The defensible conclusion identifies the property that all compatible ensembles share, the range for properties on which they differ, and the assumptions about possible conformations that make those bounds meaningful [1]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Constructing ensembles for intrinsically disordered proteins",
+      "url": "https://doi.org/10.1016/j.sbi.2011.04.001",
+      "locator": "Fisher CK (2011), abstract: finite ensembles, relative stabilities and validation"
+    },
+    {
+      "title": "Charge interactions can dominate the dimensions of intrinsically disordered proteins",
+      "url": "https://doi.org/10.1073/pnas.1001743107",
+      "locator": "Müller-Späth S (2010), abstract: expansion and collapse associated with different charge balances"
+    },
+    {
+      "title": "Structural Ensembles of Intrinsically Disordered Proteins Depend Strongly on Force Field: A Comparison to Experiment",
+      "url": "https://doi.org/10.1021/acs.jctc.5b00736",
+      "locator": "Rauscher S (2015), abstract: differences in dimensions and local structure across physical models"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Conformation weights",
+      "Average signals",
+      "Allowed predictions"
+    ],
+    "caption": "Many weight distributions can yield the same signals. A new prediction is fixed only if all allowed redistributions leave it unchanged."
+  }
+}

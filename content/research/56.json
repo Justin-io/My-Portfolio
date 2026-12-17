@@ -1,0 +1,101 @@
+{
+  "id": 56,
+  "title": "Diffraction limits and localization precision in microscopy",
+  "summary": "The center of a blurry spot can be known much more precisely than its width. Separating two sources and resolving a structure are harder questions.",
+  "tags": [
+    "Optical imaging",
+    "Localization precision",
+    "Image resolution"
+  ],
+  "sections": [
+    {
+      "heading": "Can a position be sharper than the image?",
+      "paragraphs": [
+        "A point source appears as a spread of light through a diffraction-limited optical system. If a paper reports a position uncertainty much smaller than the width of that spread, is the claim inconsistent with diffraction? The apparent contradiction comes from using one length to answer several questions about an image.",
+        "Thompson and colleagues describe centroid localization of individual fluorescent probes with precision substantially finer than microscope resolution [1]. Ram and colleagues derive statistical bounds for estimating a single position in three dimensions [2]. Nieuwenhuizen and colleagues ask a different question: how much spatial detail is resolved in an entire reconstruction [3]? The distinction helps explain how localization microscopy can reveal detail beyond conventional diffraction limits [4] without every precise coordinate guaranteeing a correspondingly detailed image.",
+        "Consider three unknowns in turn: the location of one point, the separation between two points and the shape of an extended object. They all have units of length. What changes is how the observations respond when the unknown changes."
+      ]
+    },
+    {
+      "heading": "Diffraction sets a width, not a coordinate grid",
+      "paragraphs": [
+        "The point spread function describes the intensity distribution associated with a point source. In a simple shift-invariant picture, moving the source moves the distribution without changing its shape. Diffraction through a finite aperture spreads the light, but it does not force the center of that distribution to occupy one of a discrete set of optical positions.",
+        "Classical two-point resolution criteria concern how neighboring point images overlap. A position estimate for one isolated source starts with stronger knowledge: there is one distribution and its location is unknown. A broad distribution can carry substantial information about a shift because observations on both sides of its center change their relative likelihood as the center moves.",
+        "It is important to specify what width means. A standard deviation, a full width at half maximum and the separation associated with a two-point criterion are different quantities. The following model uses a finite-variance approximation in one coordinate. Its width is not a universal conversion from a diffraction criterion."
+      ]
+    },
+    {
+      "heading": "Where the square root comes from",
+      "paragraphs": [
+        "Write a detected position as $X_i=\\theta+E_i$, where $\\theta$ is a fixed center and $E_i$ is an independent displacement with zero mean and finite variance $s^2$. For a fixed count $N$ of observations, the arithmetic mean is unbiased. Its variance is the sum of the individual variances divided by the square of the count. That is enough to explain why the estimated center can be much less variable than an individual position.",
+        "The ideal result agrees with the shot-noise scaling described in [1]. The same abstract reports a different dependence in a background-limited regime. The simple average here presumes that the observations come from the stated distribution; it contains no unknown background component. Counting every recorded event as an equally informative observation of the source would change the problem."
+      ],
+      "equation": "\\hat\\theta=\\frac{1}{N}\\sum_{i=1}^{N}X_i,\\qquad \\operatorname{sd}(\\hat\\theta)=\\frac{s}{\\sqrt N}",
+      "explanation": "The standard deviation on the right concerns repeated estimates of one center, conditional on the model. The width $s$ of the underlying observations stays fixed. In the limit of many independent observations the uncertainty tends to zero without the point image becoming narrower."
+    },
+    {
+      "heading": "A precision bound has a model attached",
+      "paragraphs": [
+        "Ram and colleagues frame localization using Fisher information and discuss how noise, pixelation and finite detector size affect the bound [2]. In a one-dimensional regular location model, information measures how strongly the log probability of the observations responds to a small change in the center. Independent observations add information because their log likelihoods add and their score fluctuations are uncorrelated.",
+        "For a Gaussian distribution with known width $s$, the derivative of the single-observation log density with respect to the center is $(X-\\theta)/s^2$. Its mean square is $1/s^2$. The familiar centroid result therefore reaches the unbiased bound in this special case. The agreement does not imply that a centroid is optimal for every point spread function or every detector."
+      ],
+      "equation": "\\operatorname{Var}(\\hat\\theta)\\ge\\frac{1}{N\\mathcal I_1(\\theta)},\\qquad \\mathcal I_1(\\theta)=\\mathbb E_\\theta\\!\\left[(\\partial_\\theta\\log p(X\\mid\\theta))^2\\right]",
+      "explanation": "This scalar bound assumes an unbiased estimator, independent identically distributed observations, positive finite information and regularity allowing differentiation under the integral. The density is $p$. With several unknown parameters the corresponding matrix bound matters [2]; a bound treating every other quantity as known may be optimistic."
+    },
+    {
+      "heading": "Two equally bright sources hide their separation",
+      "paragraphs": [
+        "Now suppose a detected position could have come from either of two equally bright sources, with no indication of which one. Put their midpoint at zero and let $d$ be their separation. For a smooth point density $g$, the observed density is the average of two shifted copies. Increasing separation moves one copy left and the other right. The first-order changes cancel at coincidence.",
+        "The midpoint behaves differently. Moving both sources together shifts the entire distribution to first order. A very precise midpoint can therefore coexist with weak evidence about the separation. Neither a narrow confidence interval for the midpoint nor a high count alone answers whether two distinct sources were identified.",
+        "There is a useful check on the coefficient in this expansion. If the original density has variance $s^2$, the mixture has variance $s^2+d^2/4$: the conditional means are at opposite half-separations. An unknown blur width could therefore mimic the same increase in variance. Width alone would not distinguish the explanations."
+      ],
+      "equation": "p_d(x)=\\frac{g(x-d/2)+g(x+d/2)}{2}=g(x)+\\frac{d^2}{8}g''(x)+O(d^4)",
+      "explanation": "This local Taylor expansion assumes bounded fourth derivative near $x$. The leading separation effect is quadratic. For a Gaussian $g$ the score for separation vanishes at $d=0$, where the ordinary positive-information bound cannot simply be invoked. This is an illustrative direct-image model, not an impossibility theorem for all optical measurements."
+    },
+    {
+      "heading": "Precision cannot fill a missing interval",
+      "paragraphs": [
+        "An extended structure introduces another ambiguity. Imagine two candidate curves passing through exactly the same labeled positions. One connects adjacent positions along a straight segment and the other bows away between them. If the observation model depends only on those positions, both curves generate identical data even with vanishing coordinate uncertainty. Choosing the straight segment imports an assumption about shape.",
+        "Nieuwenhuizen and colleagues identify localization uncertainty, density of labels and sample structure as contributors to image resolution. Their Fourier ring correlation approach addresses spatial detail at the image level and can describe heterogeneity and directional differences [3]. Repeatedly localizing the same site can improve knowledge of that site while leaving an unrepresented interval just as ambiguous as before.",
+        "Agreement at the image level also has a boundary. If two reconstructions share the same coordinate offset, they may agree closely while both are displaced relative to an external reference. For an estimator with bias $b$, mean squared error equals variance plus $b^2$. Better repeatability alone cannot drive that error below the squared persistent offset."
+      ]
+    },
+    {
+      "heading": "Which length belongs in the conclusion?",
+      "paragraphs": [
+        "For one isolated source, the relevant length may be a coordinate standard deviation under a stated observation model [1] [2]. For two sources, the relevant uncertainty belongs to their separation under a model that permits two sources. For an extended image, the question includes which parts of the structure contributed observations and what spatial detail is reproducible [3].",
+        "The most revealing limiting case joins the three arguments. The center of a fixed distribution can become arbitrarily precise in the ideal model. The response to an infinitesimal symmetric split still has no linear term at coincidence. An unlabeled gap still admits several shapes. Diffraction, localization precision and structural resolution can therefore support quite different numerical claims about the very same image."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Precise nanometer localization analysis for individual fluorescent probes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11964263/",
+      "locator": "Thompson RE (2002), abstract: centroid precision and distinct photon-count scaling in different noise regimes"
+    },
+    {
+      "title": "How accurately can a single molecule be localized in three dimensions using a fluorescence microscope?",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20448826/",
+      "locator": "Ram S (2005), abstract: Fisher information bounds for unbiased three-dimensional localization and detector effects"
+    },
+    {
+      "title": "Measuring image resolution in optical nanoscopy",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23624665/",
+      "locator": "Nieuwenhuizen RP (2013), abstract: resolution dependence on localization uncertainty, label density and spatial structure"
+    },
+    {
+      "title": "Recent Advances in Single-Molecule Localization Based Super-Resolution Imaging",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41800549/",
+      "locator": "Pak YL (2026), abstract: single-molecule localization microscopy and imaging beyond conventional diffraction limits"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Diffraction blur",
+      "Position uncertainty",
+      "Structural detail"
+    ],
+    "caption": "The width of a point image sets the scale of each observation. Repeated observations constrain a center, while structural detail also depends on which sites are represented."
+  }
+}

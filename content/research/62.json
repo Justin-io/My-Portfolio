@@ -1,0 +1,96 @@
+{
+  "id": 62,
+  "title": "Database annotation provenance and Gene Ontology evidence",
+  "summary": "Counting annotation rows can exaggerate independent support. Evidence types, shared sources and release history each change what the count means.",
+  "tags": [
+    "Gene Ontology",
+    "Evidence provenance",
+    "Database curation"
+  ],
+  "sections": [
+    {
+      "heading": "How many reasons support a database assertion?",
+      "paragraphs": [
+        "A search returns many records linking a gene product to a broad functional category. The tempting interpretation is that the function has been confirmed many times. But a single publication can support several specific statements, and several statements can all answer the same broad query. What number, if any, represents the amount of independent support?",
+        "The Gene Ontology Consortium reports growth separately for annotations, annotated gene products and scientific articles, along with review of older records [1]. The Evidence and Conclusion Ontology, or ECO, describes the kinds of evidence behind assertions and how annotations are made [2] [3]. Read together, those accounts suggest that the basic unit of a database search deserves the same scrutiny as the unit of a statistical analysis.",
+        "This note develops a counting model for a hypothetical query. Its purpose is to distinguish quantities recoverable from records from those requiring assumptions about the underlying observations. It does not estimate duplication or error rates for either resource."
+      ]
+    },
+    {
+      "heading": "Start with the claim, then ask how it was made",
+      "paragraphs": [
+        "A functional assertion has a subject and a meaning. A provenance statement concerns why that assertion appears in the resource. A claim about a product's function and a claim that a curator inferred that function from a publication are different statements. The latter could be recorded accurately even if later findings changed the interpretation of the former.",
+        "Chibucos and colleagues distinguish evidence from computational methods, author statements and curator inferences, among other categories. They also describe representing whether a human or computer made the annotation [2]. Those distinctions matter because the agent making a statement and the basis for the statement answer different questions. Human entry does not logically imply direct observation. A computationally entered record need not represent a new source of evidence.",
+        "Nadendla and colleagues describe how consistent evidence types support provenance tracking and evidence-based retrieval [3]. A type is a category, however, not a unique event identifier. Two assertions can share an evidence type while drawing on different studies. They can also carry different descriptions while relying on a common body of observations. Grouping by type alone cannot distinguish these cases."
+      ]
+    },
+    {
+      "heading": "Three counts in a single result",
+      "paragraphs": [
+        "Fix a database release, a subject and a precise query meaning. Let $A$ be the resulting set of distinct annotation records. Associate each record $a$ with a set $S_a$ of documented source identifiers, after treating alternative identifiers for the same source as equivalent. A source might be a publication; it must have the same definition throughout the count.",
+        "One number describes the size of the record set. A second describes the number of links between records and sources. A third describes the number of distinct sources reached. The distinction becomes especially important when one record cites several sources or one source supports many records.",
+        "Consider what happens if a curator separates one broad record into several narrower records backed by the same paper. A query broad enough to include all the narrower statements now retrieves more records and more source links. The set of papers has not changed. Greater descriptive specificity can look like replication if the unit of counting is left implicit."
+      ],
+      "equation": "R=|A|,\\qquad L=\\sum_{a\\in A}|S_a|,\\qquad U=\\left|\\bigcup_{a\\in A}S_a\\right|",
+      "explanation": "Here $R$ counts records, $L$ counts links and $U$ counts unique documented origins. Always $U\\le L$. Only if every record has exactly one source does $L=R$ follow from that convention. A missing link contributes no documented origin, not proof that no underlying evidence exists."
+    },
+    {
+      "heading": "When the hierarchy creates overlap",
+      "paragraphs": [
+        "ECO permits hierarchical grouping of evidence [2]. Consider a query that accepts either of two evidence categories, including their qualifying descendants. A record may satisfy both filters. Even if their record sets are disjoint, the sources cited by those records can overlap. Deduplicating record identifiers therefore need not deduplicate the evidence behind them.",
+        "Let $U_1$ and $U_2$ now denote sets of sources reached from the two filters. Summing their sizes counts a shared source twice. The simple correction makes clear why a published table of marginal totals can be insufficient for reconstructing the result of a broader search."
+      ],
+      "equation": "|U_1\\cup U_2|=|U_1|+|U_2|-|U_1\\cap U_2|",
+      "explanation": "If only the two marginal counts are available, the union lies between their maximum and their sum. The lower endpoint occurs when the smaller set is contained in the larger, the upper when there is no overlap. These limits require no assumptions about the reliability of the sources."
+    },
+    {
+      "heading": "Distinct papers can still share evidence",
+      "paragraphs": [
+        "Suppose every returned record cites a different article. That resolves one bookkeeping ambiguity but leaves a statistical ambiguity. A later article could reinterpret observations already reported elsewhere. Conversely, a single article could contain several independent lines of evidence. Publication identity is neither a sufficient nor a necessary criterion for independence of observations.",
+        "The effect can be made precise with a deliberately restrictive probability model. Let $H$ be a claim and $E_1,E_2$ two reports. Updating odds with both reports requires the likelihood of the second conditional on the first. Multiplying two marginal likelihood ratios implicitly discards this conditioning. The following decomposition is just the probability chain rule applied once under each hypothesis."
+      ],
+      "equation": "\\frac{P(E_1,E_2\\mid H)}{P(E_1,E_2\\mid\\neg H)}=\\frac{P(E_1\\mid H)}{P(E_1\\mid\\neg H)}\\frac{P(E_2\\mid E_1,H)}{P(E_2\\mid E_1,\\neg H)}",
+      "explanation": "All conditioning events and denominators are assumed to have positive probability. If the second report simply repeats the first with certainty under both hypotheses, the second factor is one. Conditional independence under both hypotheses would instead justify using a separate marginal ratio. Neither condition follows from different record identifiers."
+    },
+    {
+      "heading": "Why an evidence code is not a probability",
+      "paragraphs": [
+        "The likelihood ratio exposes a missing ingredient in attempts to turn an ontology into a confidence scale. A category identifies the kind of support, while a likelihood ratio requires probabilities of seeing the report both when a particular claim holds and when it fails. Those probabilities depend on the claim, the reporting process and any selection of records into the query. The categorical descriptions in [2] and [3] do not supply them.",
+        "Even an ordering of categories by presumed strength would not determine how multiple records combine. A repeated high-ranked statement could add no information after the first copy. A less direct observation could be informative precisely because it has a different origin. The chain rule permits both possibilities without assigning an invented numerical weight to any ECO term."
+      ]
+    },
+    {
+      "heading": "A new release changes more than the numerator",
+      "paragraphs": [
+        "The Consortium's update reports a 10 percent increase in annotations and a 25 percent increase in annotated gene products, alongside review of older annotations and an archive of historical releases [1]. For comparable definitions and the same reporting period, these rounded changes imply a ratio of new to old mean annotations per annotated product of approximately $1.10/1.25=0.88$. A growing collection can have a falling average record count per covered product.",
+        "That arithmetic does not show any product losing support. If many newly covered products have fewer records than previously covered ones, the average can fall even when every previously covered product retains its records. Changes in the meaning of a query or in how records are grouped can further complicate comparisons. The archive matters because the set of annotations and the ontology interpreting them both belong to a particular release [1].",
+        "For the opening question, a defensible answer distinguishes records, links and documented origins, names the release and states what overlap could be resolved. Independent support is a further inference about the observations behind those origins. Provenance makes that inference open to scrutiny; it cannot replace it with a larger count."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The Gene Ontology resource: enriching a GOld mine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33290552/",
+      "locator": "Gene Ontology Consortium (2021), abstract: changes in annotations, covered products, reviewed records and historical archives"
+    },
+    {
+      "title": "The Evidence and Conclusion Ontology (ECO): Supporting GO Annotations",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27812948/",
+      "locator": "Chibucos MC (2017), abstract: categories of evidence, human versus computer assertion and hierarchical grouping"
+    },
+    {
+      "title": "ECO: the Evidence and Conclusion Ontology, an update for 2022",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34986598/",
+      "locator": "Nadendla S (2022), abstract: evidence-type capture, provenance tracking and evidence-based retrieval"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Annotation records",
+      "Shared origins",
+      "Distinct support"
+    ],
+    "caption": "Trace each record back to its supporting sources, then distinguish the number of origins from the stronger claim that those origins are independent."
+  }
+}

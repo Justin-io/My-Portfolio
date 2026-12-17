@@ -1,0 +1,87 @@
+{
+  "id": 89,
+  "title": "How to read a chromatin contact map",
+  "summary": "Both axes of a chromatin contact map follow the genome. Squares, dots and broad patterns tell different stories about which regions tend to meet.",
+  "tags": [
+    "Chromatin contacts",
+    "Genome organization",
+    "Hi-C"
+  ],
+  "sections": [
+    {
+      "heading": "Why a map of space has no spatial axes",
+      "paragraphs": [
+        "A dark spot on a conventional map might tell us where a town lies. A prominent spot on a chromatin contact map tells us something about a pair of places. The horizontal coordinate names one stretch of the genome, and the vertical coordinate names another. Neither coordinate says where anything sits inside the nucleus [1] [2].",
+        "The closest familiar equivalent is a table of distances between cities, with the same list of cities across the top and down the side. There is one crucial difference. A contact map typically summarizes how often two regions are reported near each other, or how enriched those contacts are relative to a comparison. The entries are not distances in units of length [1] [3]."
+      ]
+    },
+    {
+      "heading": "The diagonal is a line of addresses",
+      "paragraphs": [
+        "Consider a square map covering part of one chromosome. Each successive row represents the next interval along the DNA. The columns repeat that same ordered list. Where a row meets its matching column, the two addresses coincide. Those entries form the main diagonal. Immediately beside it are pairs of neighboring intervals. Far from it are pairs separated by a long journey along the genome [1] [2].",
+        "Distance from this diagonal measures separation along the molecule, given equal genomic intervals on both axes. It says nothing directly about separation in space. Indeed, some of the most informative spots lie far from the diagonal precisely because two stretches distant along the chromosome often come close in the nucleus [1] [2].",
+        "The city table explains another feature. A contact between two regions is the same pair whichever region comes first. A full symmetric map therefore shows mirror images across its diagonal. A triangular display can carry the same pairwise information. A spot and its reflection are one observation represented twice."
+      ]
+    },
+    {
+      "heading": "Why a neighborhood looks square",
+      "paragraphs": [
+        "Suppose a run of consecutive intervals tends to have more contacts internally than with the stretches on either side. Every pair within the run has both its row and its column inside the same range. The set of possible entries fills a square on the diagonal, or a triangle if only half the map is shown. This is the visual logic behind a contact domain [2] [4].",
+        "The straight edges come from the coordinate system. A domain need not have straight sides in the nucleus. Its boundary describes a change in the pattern of contacts across a genomic position. Even a very conspicuous boundary can have contacts crossing it. An enrichment on one side of a line does not require a zero on the other [2] [4].",
+        "An isolated spot has a narrower meaning. If a particular pair stands out from comparable nearby pairs, the signal may reflect a favored association between two loop anchors. Rao and colleagues reported that these anchors often occurred at domain boundaries. A spot at the corner of a square and the broad interior of that square describe different relationships [2]."
+      ]
+    },
+    {
+      "heading": "How a pattern can skip across the map",
+      "paragraphs": [
+        "Now consider intervals scattered along a chromosome that share similar contact preferences. They may repeatedly favor one set of regions over another. In a map showing enrichment, the combinations of favored partners produce a patchwork that can extend far beyond any individual square. The regions need not be consecutive along the genome to have similar neighbors [1] [2].",
+        "Lieberman-Aiden and colleagues described two broad compartments associated with open and closed chromatin. Rao and colleagues later distinguished finer subcompartments. The difference between a compartment and a local domain is easier to see in terms of membership: one can group distant regions by their contact preferences, while the other describes enhanced interaction within a continuous interval [1] [2]."
+      ]
+    },
+    {
+      "heading": "Why three spots do not make a triangle in space",
+      "paragraphs": [
+        "Imagine that the same interval frequently contacts a second interval and also frequently contacts a third. One possible account is that all three meet together. Another is that the first meets the second in some cells and the third in others. A table containing only the two pairwise frequencies lacks the information needed to distinguish these stories [3].",
+        "This ambiguity matters even when the map looks sharply defined. Nagano and colleagues found substantial variation in large-scale chromosome arrangements between individual cells alongside more consistent domain organization. A population pattern can be reproducible even if no single nucleus has the entire collection of favored contacts drawn on the page [3].",
+        "There is a related ambiguity in time. A domain can arise in a physical model from a changing collection of loops. Its outline in a pooled map does not specify the lifetime of any one loop or require a permanent attachment between its outermost points [4]."
+      ]
+    },
+    {
+      "heading": "What a bright spot can support",
+      "paragraphs": [
+        "The color key determines whether brightness means more contacts, fewer contacts or a difference from an expected background. Once that meaning is clear, the most useful question is how far the signal extends. A specific pair, a continuous neighborhood and a dispersed group of preferred partners imply different kinds of organization [1] [2].",
+        "Even an association with gene activity needs careful wording. Rao and colleagues reported loops linking promoters and enhancers and a correlation with gene activation. A contact value alone gives neither the direction of influence nor the fraction of time a particular gene spends active. The map’s strength lies in specifying which pairs stand out and how their relationships fit into a larger pattern [2] [3]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Comprehensive mapping of long-range interactions reveals folding principles of the human genome",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19815776/",
+      "locator": "Lieberman-Aiden 2009, abstract: Spatial proximity maps of the human genome and segregation into two broad compartments."
+    },
+    {
+      "title": "A 3D map of the human genome at kilobase resolution reveals principles of chromatin looping",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25497547/",
+      "locator": "Rao 2014, abstract: Contact domains, subcompartments, loop anchors and associations with gene activation."
+    },
+    {
+      "title": "Single-cell Hi-C reveals cell-to-cell variability in chromosome structure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24067610/",
+      "locator": "Nagano 2013, abstract: Averaging across nuclei versus variable large-scale structure in individual cells."
+    },
+    {
+      "title": "Formation of Chromosomal Domains by Loop Extrusion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27210764/",
+      "locator": "Fudenberg 2016, abstract: Dynamic loops as a model for the emergence of contact domains."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Two genomic positions",
+      "One contact value",
+      "Patterns across pairs"
+    ],
+    "caption": "A row and column specify two genomic intervals, their intersection summarizes contact, and neighboring entries reveal whether the association extends across a region."
+  }
+}

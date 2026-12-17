@@ -1,0 +1,95 @@
+{
+  "id": 90,
+  "title": "Loop extrusion and the limits of inference from chromosome maps",
+  "summary": "Different physical mechanisms can predict similar contacts. A simple kinetic model separates evidence for loop growth from evidence for a unique mechanism.",
+  "tags": [
+    "Loop extrusion",
+    "Chromosome folding",
+    "Model identifiability"
+  ],
+  "sections": [
+    {
+      "heading": "What exactly has a successful map prediction established?",
+      "paragraphs": [
+        "A square of enriched contacts along the diagonal of a chromosome map invites a simple drawing: two boundaries with a loop between them. The drawing might represent a permanent connection, the largest member of a fluctuating family of loops or a region in which many smaller loops appear in different combinations. A map averaged over configurations need not distinguish these pictures.",
+        "Fudenberg and colleagues proposed that factors progressively enlarge loops and stall at boundaries, producing domains and finer features of interphase contact maps in their polymer model [1]. The domains in that account emerge from multiple dynamic loops. The success of the model raises two separate questions. Can a physical process generate the pattern? If it can, how much of that process can be inferred from the pattern alone?",
+        "The second question concerns identifiability. A parameter is identifiable from a specified observation if different values cannot yield the same prediction after the other unknowns are allowed to vary. A mechanism faces a related test against competing mechanisms. These are properties of a model together with a chosen observable. An average loop span, a full contact map and a time-dependent trajectory discard different information."
+      ]
+    },
+    {
+      "heading": "The speed and lifetime ambiguity",
+      "paragraphs": [
+        "Consider a deliberately stripped-down process. A loop begins with negligible span and grows at constant total rate $v$ along the chromosome contour. It stops growing when the associated factor leaves. Its lifetime $T$ is exponentially distributed with mean $\\tau$. For the moment there are no boundaries, encounters with other factors or changes of speed. The completed span is the random variable $S=vT$.",
+        "The probability of reaching a span greater than $s$ equals the probability of surviving longer than $s/v$. This converts the exponential survival law in time into an exponential survival law in contour length. Every statistic of the completed span depends only on the product of speed and mean lifetime. Even the entire span distribution therefore lacks enough information to separate the two.",
+        "Doubling the speed and halving the mean lifetime leaves all those predictions unchanged. The two processes have different clocks, but no clock appears in the observation. This is an exact degeneracy of the simplified model. A polymer whose rearrangement takes time, or a population whose abundance depends on residence time, could break it. The derivation does not assert that a contact map is literally a histogram of completed spans."
+      ],
+      "equation": "\\Pr(S>s)=e^{-s/(v\\tau)},\\qquad \\mathbb E[S]=v\\tau",
+      "explanation": "Here $s\\ge0$ is contour separation, $v>0$ has units of contour per time, and $\\tau>0$ is a time. The product is a characteristic run length. This illustrative limit isolates one ambiguity within the broader growth picture of [1]."
+    },
+    {
+      "heading": "What changes when there is a boundary?",
+      "paragraphs": [
+        "Place a perfectly stopping boundary at maximum permitted span $B$. Suppose the loop remains at the boundary until release. The final span is now $Y=\\min(S,B)$. Every trajectory that would have traveled farther contributes to a concentration of probability exactly at $B$. This creates a preferred size even though the departure process contains no preferred time beyond its exponential scale.",
+        "When $B$ is small compared with the run length, almost every trajectory reaches the same limit and the mean approaches $B$. When $B$ is large, the mean approaches the unrestricted run length. In the first regime the boundary can make an impressive pattern while carrying little information about the underlying growth rate. In neither regime does that boundary alone separate speed and lifetime.",
+        "Boundary-associated patterns still matter. The interphase account in [1] links stalling to boundary proteins and discusses orientation preferences. Such positional information tests more than a pooled distribution of spans. A model able to reproduce average distances along the contour may fail to place its strongest features at the appropriate locations."
+      ],
+      "equation": "\\Pr(Y=B)=e^{-B/(v\\tau)},\\qquad \\mathbb E[Y]=v\\tau\\bigl(1-e^{-B/(v\\tau)}\\bigr)",
+      "explanation": "For a positive fixed $B$, the expectation follows by integrating the unrestricted survival probability from zero to $B$. This is a final-span calculation for a hard stop. Passing a boundary with finite probability or changing the release rate there would require a different law."
+    },
+    {
+      "heading": "The midpoint remembers what the span forgets",
+      "paragraphs": [
+        "Two ends can move outward at equal rates, move outward at unequal rates or leave one end stationary. At fixed total rate, these possibilities produce identical span growth before obstacles intervene. They do not produce the same movement of the midpoint relative to where the loop began. This gives a concrete example of how changing the observable changes identifiability.",
+        "Let a loop start at contour coordinate $x_0$. At time $t$ its ends are at $x_0-v_Lt$ and $x_0+v_Rt$. Subtracting gives the span; averaging gives the midpoint. Symmetric two-sided motion keeps the midpoint fixed. One-sided motion displaces it by half the span. Unequal but positive rates on both sides occupy intermediate cases. If the starting position itself is unknown, the interpretation becomes less direct."
+      ],
+      "equation": "S(t)=(v_L+v_R)t,\\qquad M(t)-x_0=\\tfrac12(v_R-v_L)t",
+      "explanation": "The rates $v_L,v_R$ are nonnegative outward speeds and $M$ is the contour midpoint, not a three-dimensional center of mass. The sum and difference together distinguish the ideal motions. The distinction between two-sided and symmetric motion is important in the modeling literature [2] [3]."
+    },
+    {
+      "heading": "An isolated loop is not a chromosome",
+      "paragraphs": [
+        "At chromosome scale, loops can leave gaps, encounter neighbors or stop at different boundaries. Banigan and colleagues found limitations of a simple one-sided model across several organizational problems, while variants could recover features that the simplest rule missed [2]. The single-loop sum-of-speeds argument therefore does not imply that one-sided and two-sided populations are interchangeable. Relative motion affects how neighboring loops occupy the contour.",
+        "In a separate theoretical study of mixtures, Banigan and colleagues found that strong compaction could occur with a small fraction of long-resident two-sided factors, without requiring symmetric speeds [3]. A population average over individual motions can thus mislead about collective organization. A minority class that persists can contribute disproportionately to the structures present at a given instant.",
+        "Even without interactions there is a statistical reason for this distinction. Under steady arrivals, a class with twice the mean lifetime contributes twice as much total occupied time per arrival. A census of present factors weights classes by both arrival frequency and duration. A census of beginnings weights only arrivals. Equating the two can make an apparent disagreement about mechanisms out of a difference in sampling."
+      ]
+    },
+    {
+      "heading": "Competing mechanisms can share a contact curve",
+      "paragraphs": [
+        "Gerguri and colleagues compared loop extrusion with diffusion capture in a model of mitotic chromosome formation in fission yeast [4]. In the latter account spatially approaching chromatin segments become associated rather than being brought together by continuous loop growth. Both models could produce contact probability distributions resembling those in the biological system. Their predictions differed for axis shortening, compaction, motion and clustering, with several comparisons favoring diffusion capture in that setting [4].",
+        "This result concerns a particular mitotic system and a particular set of comparisons. It does not transfer wholesale to the interphase domains discussed in [1]. A contact probability averaged over genomic separation also discards the positional detail retained by a full map. Agreement on that curve is weaker than agreement on the positions, orientations and strengths of individual features.",
+        "The strongest inference names the alternatives that the evidence actually separates. A domain pattern can support dynamic loop formation; a run length can constrain a product of rates and times; collective compaction can disfavor a particular rule for moving loop ends. None alone supplies a unique account of every microscopic step. The value of the competing models lies in locating where their agreement ends."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Formation of Chromosomal Domains by Loop Extrusion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27210764/",
+      "locator": "Fudenberg G et al. (2016), abstract: Dynamic loops, boundary stalling and domain patterns in an interphase polymer model."
+    },
+    {
+      "title": "Chromosome organization by one-sided and two-sided loop extrusion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32250245/",
+      "locator": "Banigan EJ et al. (2020), abstract: Comparison of one-sided and two-sided extrusion and of variants that recover organizational features."
+    },
+    {
+      "title": "The interplay between asymmetric and symmetric DNA loop extrusion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33295869/",
+      "locator": "Banigan EJ and Mirny LA (2020), abstract: Compaction in mixtures and the distinction between symmetric and two-sided extrusion."
+    },
+    {
+      "title": "Comparison of loop extrusion and diffusion capture as mitotic chromosome formation pathways in fission yeast",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33434270/",
+      "locator": "Gerguri T et al. (2021), abstract: Similar contact probability distributions but different predictions for shortening, motion and clustering in fission yeast models."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Rules for loop growth",
+      "Ensemble of loops",
+      "Averaged contacts"
+    ],
+    "caption": "Kinetic rules generate a distribution of loop spans, and averaging the resulting contacts can conceal differences in lifetimes and motion."
+  }
+}

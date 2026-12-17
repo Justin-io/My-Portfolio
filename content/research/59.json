@@ -1,0 +1,96 @@
+{
+  "id": 59,
+  "title": "Spatial information in visual prostheses beyond pixel count",
+  "summary": "Phosphene repeatability, visual acuity and spatial information describe different aspects of prosthetic vision, even for a fixed array of pixels.",
+  "tags": [
+    "Visual prostheses",
+    "Spatial information",
+    "Phosphenes"
+  ],
+  "sections": [
+    {
+      "heading": "What would it mean for every pixel to count?",
+      "paragraphs": [
+        "A diagram of a retinal prosthesis shows a regular arrangement of addressable locations. It is easy to imagine a matching array of bright dots in the visual field. But a physical location, an apparent patch of light and a correct judgment about a letter are different units. How much spatial information can the diagram establish on its own?",
+        "Nanduri and colleagues describe the shapes of electrically evoked visual percepts, called phosphenes [1]. Luo and colleagues report how reproducible those percepts were within individuals and how much they varied across people [2]. Palanker and colleagues compare visual acuity with an expectation based on pixel pitch in a different retinal prosthesis [3]. Together these studies separate a geometric prediction from the evidence needed to interpret it.",
+        "The following models concern spatial judgments. They do not infer a participant's visual experience from a drawing or assign a universal number of effective pixels to a device."
+      ]
+    },
+    {
+      "heading": "A repeatable patch is not necessarily a point",
+      "paragraphs": [
+        "Nanduri and colleagues report repeatable percept shapes in their single-electrode comparison and changes in size and shape across stimulus levels [1]. A description by center alone would discard exactly those properties. Two patches can have the same center but different elongations, or different centers but extensive overlap. A location map would treat the first pair as identical and the second as distinct even when shape carried the more useful cue.",
+        "Luo and colleagues describe six long-term Argus II users. Under fixed conditions each person reported consistent percept characteristics, while the characteristics varied widely across people. Four placed the percept in the expected quadrant and two in the expected hemifield [2]. Agreement at the level of a hemifield is a coarser spatial statement than agreement within a quadrant.",
+        "The difference matters because repeatability is conditional on what is repeated. A stable but displaced percept can be highly repeatable. Conversely, a percept whose average location matches a geometric prediction can vary substantially from one report to another. Neither mean location nor within-person repeatability alone describes both properties."
+      ]
+    },
+    {
+      "heading": "Where within-person precision goes in a group map",
+      "paragraphs": [
+        "Let $Z$ denote one coordinate of a reported percept relative to a common reference, and $U$ the individual. Suppose reports have comparable coordinate conventions and finite variances. The spread of all reports around a pooled mean includes both variation within people and disagreement among their individual centers.",
+        "In the limiting case where each person always reports exactly the same location, the first contribution vanishes. A group map can still be broad. Treating its width as the uncertainty faced by a single observer would attribute stable differences between people to fluctuations inside a person. This is a mathematical reading of the distinction in [2], not a variance estimate from the six participants."
+      ],
+      "equation": "\\operatorname{Var}(Z)=\\mathbb E[\\operatorname{Var}(Z\\mid U)]+\\operatorname{Var}(\\mathbb E[Z\\mid U])",
+      "explanation": "The first term averages individual repeatability variances, while the second measures the spread of individual means. Both depend on the chosen population weights. Neither term measures how well two different locations are distinguished within the same visual field."
+    },
+    {
+      "heading": "How overlap affects a spatial contrast",
+      "paragraphs": [
+        "Consider an idealized representation in which two locations produce mean patterns $a$ and $b$ in a common vector space. Coordinates might describe brightness over visual regions. Assume for the moment that contributions add linearly and that both patterns have the same nonzero norm $s$. Moving a unit of activity from one location to the other changes the representation by $a-b$.",
+        "The squared size of that change follows by expanding the inner product. If the patterns coincide, exchanging the locations changes nothing. If they are orthogonal, exchanging them produces a much larger change. Both cases can involve two perfectly repeatable patterns. Repeatability does not tell us how much they differ from each other."
+      ],
+      "equation": "\\|a-b\\|^2=2s^2(1-c),\\qquad c=\\frac{a^{\\mathsf T}b}{s^2}",
+      "explanation": "The normalized overlap $c$ is the cosine of the angle between the patterns. This geometric distance is relevant to discrimination under equal isotropic noise. With direction-dependent noise, a large difference along a noisy direction can be less useful than a small difference along a reliable one. The single-location observations in [1] do not establish linear addition of simultaneous percepts."
+    },
+    {
+      "heading": "Pixel pitch makes a specific prediction",
+      "paragraphs": [
+        "For regularly spaced samples of a one-dimensional sinusoidal image, spacing $\\Delta$ in angular units corresponds to a sampling frequency $1/\\Delta$. Frequencies separated by that sampling frequency can produce exactly the same sampled values. An ideal band-limited reconstruction therefore needs a restriction on the spatial frequencies present. This is a property of the assumed sampling model.",
+        "It is not a direct formula for recognizing a letter. The observer may use a particular edge, a global outline or other features. A direction judgment for a single bar and the identification of a gap in a ring need not depend on the same frequencies. A physical pitch in units of length also requires a mapping into visual angle before comparison with angular acuity."
+      ],
+      "equation": "\\cos\\!\\left(2\\pi(f+1/\\Delta)n\\Delta\\right)=\\cos(2\\pi f n\\Delta)",
+      "explanation": "Here $f$ is spatial frequency in cycles per angular unit and $n$ is an integer sample index. The extra phase is an integer multiple of $2\\pi$. The familiar half-sampling-frequency boundary concerns ideal uniform sampling of band-limited signals, not a guarantee about percept shape, noise or recognition."
+    },
+    {
+      "heading": "What the acuity comparison contributes",
+      "paragraphs": [
+        "Palanker and colleagues report five participants in a photovoltaic retinal prosthesis study. Their visual outcomes included mapping light perception, bar orientation, letter recognition and Landolt C acuity. For three participants with the placement described as optimal, reported prosthetic acuities ranged from 20/460 to 20/550, compared with the authors' pitch-based expectation of 20/420. The participant with an off-center implant had a reported acuity of 20/800 [3].",
+        "The denominators require care. At a common numerator, a larger denominator corresponds to a larger minimum angle of resolution and lower decimal acuity. Comparing 20/550 with 20/420 gives a decimal acuity ratio of $420/550$, whereas the ratio of angular thresholds is $550/420$. A percentage decrease in one scale is not the same percentage increase in its reciprocal.",
+        "The proximity of some results to a geometric expectation is evidence that pitch was informative for that task in those participants. It does not show that all physical pixels created independent point percepts. Nor can observations from the Argus II series [2] be assigned directly to the photovoltaic system [3]. The studies concern different devices, participants and outcomes."
+      ]
+    },
+    {
+      "heading": "The information in a response depends on the question",
+      "paragraphs": [
+        "Suppose an observer must distinguish two equally likely orientations. Even a perfect response identifies at most one bit about that binary label. The very same visual representation could support many more distinctions in a richer task. Conversely, a large vocabulary of possible letters does not imply that the response reliably identifies each one.",
+        "For a task with $M$ possible labels, the information about the label in any response is at most $\\log_2 M$ bits. Equality requires equally likely labels and a response that determines the label without ambiguity. That ceiling concerns the questions asked, not the total capacity of the prosthesis. A single acuity threshold does not specify the full pattern of response confusions.",
+        "The most defensible reading therefore keeps three observations together: how repeatably a person perceives a pattern, how distinct neighboring patterns are, and which visual judgment is actually supported. A physical count supplies the layout. The information claim begins when a particular spatial distinction survives that layout and can be read from the response."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Retinal prosthesis phosphene shape analysis",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19163027/",
+      "locator": "Nanduri D (2008), abstract: repeatability and variation of single-electrode phosphene shapes"
+    },
+    {
+      "title": "Long-term Repeatability and Reproducibility of Phosphene Characteristics in Chronically Implanted Argus II Retinal Prosthesis Subjects",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27491695/",
+      "locator": "Luo YH (2016), abstract: within-person consistency and between-person variation in a six-person Argus II series"
+    },
+    {
+      "title": "Photovoltaic Restoration of Central Vision in Atrophic Age-Related Macular Degeneration",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32249038/",
+      "locator": "Palanker D (2020), abstract: visual tasks, participant-level acuity and the comparison with pixel pitch in PRIMA"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Physical locations",
+      "Perceived patterns",
+      "Spatial decisions"
+    ],
+    "caption": "Physical locations can evoke extended or overlapping percepts. What survives that mapping depends on the distinction required by the visual task."
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": 86,
+  "title": "The free energy of DNA wrapping around a nucleosome",
+  "summary": "Why can sharply bent DNA remain wrapped yet occasionally open? A free energy account separates curvature, interactions and the number of available shapes.",
+  "tags": [
+    "Nucleosomes",
+    "Free energy",
+    "DNA bending"
+  ],
+  "sections": [
+    {
+      "heading": "Why does a bent molecule stay wrapped?",
+      "paragraphs": [
+        "DNA following the curved surface of a histone core pays a bending cost. If that cost is large, a wrapped state might seem unlikely. Yet the calculation of a positive bending energy answers only what it costs to impose one shape on a rod. It leaves out what the rod gains by occupying that shape, what the alternatives are and how many of them exist.",
+        "The distinction matters particularly for a nucleosome, where nearly two turns of DNA encircle a histone core [1]. There are many intermediate possibilities between the familiar wrapped geometry and a completely free molecule. Kono and colleagues report multiple conformations and potentially asymmetric pathways in calculations of outer-turn unwrapping [1]. The free energy difference between two such states is a different quantity from the free energy of taking a nucleosome entirely apart.",
+        "Can the tendency of an end to open be read directly from the curvature of the wrapped segment? A useful way to answer is to keep three accounts separate: the mechanical energy of a specified shape, the relative equilibrium weights of sets of shapes and the time needed to move between those sets."
+      ]
+    },
+    {
+      "heading": "First specify the comparison",
+      "paragraphs": [
+        "Let $W$ denote configurations with both ends wrapped under a stated geometric criterion. Let $O$ denote configurations with some outer DNA released while the same core remains associated. The comparison here is internal to the bound complex. There is no separate pool of free cores in the definition of either state. An association free energy involving separated partners would require accounting for their relative translation, orientation and concentration convention.",
+        "For this comparison define the sign by taking open minus wrapped. A positive value favors wrapping. With that convention releasing a strained bend usually makes a negative contribution, while losing a favorable interaction makes a positive one. If the newly released contour can explore more arrangements, that gain in entropy can further favor opening. Other parts of the complex may simultaneously lose freedom."
+      ],
+      "equation": "\\Delta F_{O-W}=\\Delta U_{\\rm bend}+\\Delta U_{\\rm int}+\\Delta U_{\\rm other}-T\\Delta S",
+      "explanation": "The changes are between equilibrium state averages at fixed temperature $T$ and volume. The three internal energy terms partition bending, interactions and everything else without overlap. $S$ is total entropy. If an interaction term already represents an effective free energy, its included entropy must not be charged again."
+    },
+    {
+      "heading": "The curvature bill for a prescribed path",
+      "paragraphs": [
+        "Take an initially straight, isotropic elastic rod with persistence length $\\ell_p$. In the harmonic approximation its bending energy per unit length is proportional to squared curvature [4]. For a circular arc of radius $R$, curvature is constant at $1/R$. Doubling the wrapped contour at the same radius doubles this cost. Halving the radius at the same contour quadruples it.",
+        "The phrase “at the same contour” does important work. If the total turning angle is held fixed instead, the length is $R\\theta$ for angle $\\theta$ in radians. The cost then scales with inverse radius rather than inverse radius squared. A claim about how the cost changes with radius is incomplete until the comparison specifies which quantity stays constant.",
+        "A helical path also advances along its axis. For the ideal curve $(R\\cos t,R\\sin t,ct)$, differentiation gives curvature $R/(R^2+c^2)$, where $c$ is the rise per radian. The circular estimate is recovered at zero rise. Neither curve includes local changes in preferred bend or directional stiffness, so this estimate is a geometric reference rather than a nucleosome binding energy."
+      ],
+      "equation": "\\frac{E_{\\rm arc}}{k_B T}=\\frac{\\ell_p L_w}{2R^2}=\\frac{\\ell_p\\theta}{2R}",
+      "explanation": "Here $L_w$ is the arclength of the circular segment, $k_B T$ is thermal energy and $\\theta=L_w/R$. The formula follows by integrating the harmonic bending density. The reference is the zero-curvature rod, not a fluctuating ensemble of partially exposed DNA [4]."
+    },
+    {
+      "heading": "An overlooked geometric inequality",
+      "paragraphs": [
+        "Even with a known total amount of turning, using the average curvature can understate the bending cost. Write the local curvature as its contour mean plus a deviation. On integrating the square, the cross term vanishes because the deviation has zero mean. The remaining correction is proportional to its variance. Concentrating curvature into short stretches therefore raises the harmonic energy at fixed length and integrated curvature. A mean radius alone misses that correction."
+      ]
+    },
+    {
+      "heading": "Why a uniform adhesion model misses intermediates",
+      "paragraphs": [
+        "Suppose for a moment that each additional unit of wrapped length gains the same favorable free energy $g$ and incurs the same bending cost per length $b$. The resulting free energy is a constant plus $(b-g)L_w$. When $g>b$ its minimum is at full wrapping, and when $g<b$ its minimum is at the smallest allowed wrapped length. Equality makes the entire interval flat. No choice produces an isolated minimum in the interior.",
+        "This is a useful failure. Kono and colleagues report a fully wrapped predicted minimum for their canonical nucleosome but a partially unwrapped predicted minimum for the CENP-A case [2]. A change in the magnitude of a uniform adhesion term alone cannot give both types of minimum in this linear model. Some dependence on position, geometry or state multiplicity is needed. The location of a minimum does not identify which term supplies it.",
+        "The conclusion concerns a reduced free energy. A microscopic contact might be identical at several positions while its effective contribution varies because neighboring contacts constrain the remaining degrees of freedom. Conversely, a smooth profile can conceal discrete molecular interactions if many configurations contribute at each value of the coordinate."
+      ]
+    },
+    {
+      "heading": "Two ends create an entropy of alternatives",
+      "paragraphs": [
+        "Label the amount released on each side by nonnegative integer counts $i$ and $j$ in equal contour units. If only the total $n=i+j$ is recorded, distinct left-right allocations are grouped together. When neither end has reached its limit there are $n+1$ possible allocations. Even if each had the same conditional free energy $f(n)$, combining them would lower the free energy at that total by $k_B T\\ln(n+1)$.",
+        "For unequal weights the most favorable allocation can dominate, yet two equally favorable mirror allocations can also produce an apparently symmetric mean. In that case the mean picture shows both ends partly open while almost no individual configuration resembles it. The asymmetric pathways considered in the outer-turn calculations [1] give a physical reason to distinguish the sum coordinate from a description retaining both ends."
+      ],
+      "equation": "F(n)=-k_B T\\ln\\!\\sum_{i+j=n}e^{-F_{ij}/(k_B T)}+C",
+      "explanation": "Each $F_{ij}$ describes a disjoint set of configurations with the same reference normalization. The additive constant $C$ is immaterial. The logarithm follows from adding statistical weights, not averaging their free energies. At an end limit the number of allowed allocations must be counted again."
+    },
+    {
+      "heading": "An equilibrium preference is not a clock",
+      "paragraphs": [
+        "For two exhaustive states in equilibrium, the ratio of their probabilities is $\\exp[-\\Delta F_{O-W}/(k_B T)]$. In a reversible two-state kinetic approximation this also equals the opening rate divided by the closing rate. Multiplying both rates by a common positive factor leaves that ratio intact while shortening both waiting times. States can therefore have indistinguishable equilibrium occupancy and very different dynamics.",
+        "Donovan and colleagues relate differences in Gal4 occupancy to the unwrapping landscape and distinguish a regime in which unwrapping limits binding in their system [3]. That distinction involves a kinetic comparison. It could not have been obtained simply by evaluating the elastic cost of the visible DNA arc. Nor is occupancy of a binding partner interchangeable with the probability of spontaneous exposure in its absence.",
+        "The answer to the bending puzzle is consequently conditional but substantial. Mechanical elasticity establishes a cost that favorable interactions must compete with. The multiplicity of partially open shapes changes the competition, sometimes enough to invalidate a constant cost per turn. Relative populations describe the resulting preference, while the barriers between configurations govern its timing. Keeping those quantities separate explains how stable wrapping and transient opening can coexist."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Free energy profiles for unwrapping the outer superhelical turn of nucleosomal DNA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29505570/",
+      "locator": "Kono H et al. (2018), abstract: Multiple conformations and asymmetric paths in calculated outer-turn free energy profiles."
+    },
+    {
+      "title": "Free energy profile for unwrapping outer superhelical turn of CENP-A nucleosome",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31984189/",
+      "locator": "Kono H et al. (2019), abstract: Different predicted free energy minima for canonical and CENP-A nucleosomes."
+    },
+    {
+      "title": "The nucleosome unwrapping free energy landscape defines distinct regions of transcription factor accessibility and kinetics",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36688297/",
+      "locator": "Donovan BT et al. (2023), abstract: Dependence of occupancy and kinetic behavior on the unwrapping landscape in the reported Gal4 system."
+    },
+    {
+      "title": "Probing the elasticity of DNA on short length scales by modeling supercoiling under tension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22853910/",
+      "locator": "Schöpflin R et al. (2012), abstract: Harmonic bending as a model for sharply curved DNA and comparison with a softer alternative."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Cost of bending",
+      "Compensating contacts",
+      "State populations"
+    ],
+    "caption": "The bending cost competes with favorable interactions, and summing over possible shapes converts that balance into relative populations."
+  }
+}

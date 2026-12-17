@@ -1,0 +1,102 @@
+{
+  "id": 61,
+  "title": "Viscoelasticity in natural fibers: silk, wool and mechanical memory",
+  "summary": "Silk and wool carry a history of deformation. Relaxation, rate dependence and energy loss explain why one stiffness value cannot capture that history.",
+  "tags": [
+    "Natural fibers",
+    "Viscoelasticity",
+    "Silk mechanics"
+  ],
+  "sections": [
+    {
+      "heading": "Can a fiber have more than one stiffness?",
+      "paragraphs": [
+        "Two natural fibers can show the same stress at the same extension and still behave differently a moment later. One might retain almost all its stress while the other relaxes. Even the same fiber can appear stiffer when a deformation occurs quickly than when the same change unfolds slowly. Which stiffness belongs in a description of the material?",
+        "Vehoff and colleagues report relaxation and hysteresis in spider dragline silk, along with a strong influence of humidity on mechanical properties [1]. Czibula and colleagues describe different rate-dependent responses among wool types [2]. Dubey and colleagues find that changes in stiffness and changes in relaxation time follow different patterns as silk strain increases [3]. Those observations make a single ranking by stiffness difficult to interpret.",
+        "The central question is how much of that difficulty follows from mechanical memory alone. A simple linear model gives an exact relation between time-dependent relaxation and apparent stiffness. Its failures are equally useful: they identify observations that require more than a change in the duration of loading."
+      ]
+    },
+    {
+      "heading": "Stress, strain and a memory of earlier motion",
+      "paragraphs": [
+        "For a uniaxial description, engineering stress $\\sigma$ is force divided by initial cross-sectional area and engineering strain $\\varepsilon$ is extension divided by initial length. Stress has units of pressure; strain is dimensionless. A linearly elastic material obeys $\\sigma=E\\varepsilon$ with a constant modulus $E$. The present strain then determines the present stress completely.",
+        "In linear viscoelasticity, a small increment of strain contributes stress that can decay as the increment ages. Denote its remaining contribution per unit strain after time $t$ by $G(t)$, the tensile relaxation modulus here. If contributions add and the material does not change with calendar time, the current stress is a weighted sum over earlier strain changes."
+      ],
+      "equation": "\\sigma(t)=\\int_0^t G(t-u)\\,\\dot\\varepsilon(u)\\,du",
+      "explanation": "Time $u$ marks an earlier change, $t-u$ is its age and the dot denotes a time derivative. The model assumes a relaxed starting state, a smooth loading history and small changes in a fixed material state. With $G(t)=E$ and zero initial strain, the integral reduces to the elastic law. The history dependence is consistent with the broader discussion in [4]."
+    },
+    {
+      "heading": "A loading curve averages the relaxation modulus",
+      "paragraphs": [
+        "Consider a purely mathematical strain history that increases at a constant rate $r$ until time $T$. The final strain is $rT$. Substitution into the memory integral gives $r$ times the area under the relaxation curve from zero to $T$. Dividing the final stress by the final strain yields a secant modulus, the slope of the line from the origin to the endpoint.",
+        "For a decreasing relaxation modulus, the secant lies between the instantaneous value and the value remaining at time $T$. An unusually useful identity follows by differentiating the accumulated area. The change in apparent stiffness depends on the gap between what remains now and the average of what remained earlier."
+      ],
+      "equation": "E_{\\mathrm{sec}}(T)=\\frac{1}{T}\\int_0^T G(v)\\,dv,\\qquad T E_{\\mathrm{sec}}'(T)=G(T)-E_{\\mathrm{sec}}(T)",
+      "explanation": "Here $v$ is the age of a strain increment and $T>0$. If $G$ decreases, the derivative is nonpositive. At a common final strain, a shorter duration means a faster rate and a larger or equal apparent stiffness. This prediction follows from linear memory without requiring any change in the material's composition."
+    },
+    {
+      "heading": "The meaning of a relaxation time",
+      "paragraphs": [
+        "Take a single exponential relaxation law $G(t)=G_\\infty+\\Delta G\\exp(-t/\\tau)$, with positive time constant $\\tau$ and positive relaxing contribution $\\Delta G$. The long-time modulus is $G_\\infty$. In this case the area average can be evaluated explicitly. Only the ratio between the loading duration and the material time controls the fraction of the relaxing contribution visible in the endpoint slope.",
+        "For a duration much shorter than $\\tau$, the exponential barely falls and the slope approaches $G_\\infty+\\Delta G$. For a duration much longer than $\\tau$, the extra contribution approaches zero. A difference in measured slope can therefore arise from a difference in $\\tau$ even when both limiting moduli are identical."
+      ],
+      "equation": "E_{\\mathrm{sec}}(T)=G_\\infty+\\Delta G\\frac{1-e^{-x}}{x},\\qquad x=T/\\tau",
+      "explanation": "The dimensionless variable $x$ separates a time-scale effect from a modulus effect. In the opposite inference direction, a single endpoint slope cannot determine all three material parameters. Many combinations of limiting moduli and time constant can produce the same average."
+    },
+    {
+      "heading": "Why silk resists a single clock",
+      "paragraphs": [
+        "Vehoff and colleagues describe dragline silk relaxation with a stretched exponential [1]. Krasnov and colleagues discuss a wide range of relaxation times in humid silk and interpret tensile history using a fractional relaxation function [4]. Both accounts give reasons to question a single exponential. They need not imply identical long-time behavior or a unique microscopic explanation.",
+        "For a stretched exponential, define $R(t)$ as the remaining relaxing portion divided by its initial value. The logarithmic rate of decay measures the fraction disappearing per unit time relative to what remains. Unlike a single exponential, this rate need not be constant."
+      ],
+      "equation": "R(t)=e^{-(t/\\tau)^\\beta},\\qquad -\\frac{d\\log R}{dt}=\\frac{\\beta}{\\tau}(t/\\tau)^{\\beta-1}",
+      "explanation": "For $0<\\beta<1$ and $t>0$ the rate declines with time. At $t=\\tau$ the remaining fraction is $1/e$ regardless of $\\beta$. Equal characteristic times therefore need not imply equal relaxation curves. The formal divergence of the rate at zero for $\\beta<1$ cautions against extrapolating this descriptive law to arbitrarily short times."
+    },
+    {
+      "heading": "Where the linear picture breaks down",
+      "paragraphs": [
+        "Dubey and colleagues report initial strain softening followed by stiffening at higher strains in the dragline silk they studied. Relaxation time, by contrast, increased throughout the strain range. They also report stiffening with age [3]. A single kernel depending only on elapsed time cannot change its characteristic time with the strain about which the response is measured. A local linear description might still be meaningful, but its parameters would refer to a particular state.",
+        "The wool results add a different caution. Czibula and colleagues report distinct viscoelastic responses across wool types even within the elastic regime. They discuss differences in mechanical behavior despite similarities in filament spacing or sulfur content [2]. A shared structural descriptor therefore does not establish a shared relaxation function. Nor does the stretched exponential reported for one silk automatically describe wool.",
+        "Humidity is another possible source of apparent disagreement. Vehoff and colleagues suggest that variation in humidity may explain considerable variation in published mechanical properties [1]. Changing the duration in the averaging equation assumes the same underlying $G$. If the material state also changes, the comparison now involves two different functions as well as two different averaging windows."
+      ]
+    },
+    {
+      "heading": "Energy loss asks a different question",
+      "paragraphs": [
+        "Stiffness describes a slope or ratio. Hysteresis describes the difference between the outgoing and returning paths. For a closed stress–strain cycle that returns the material to the same internal state, the net mechanical work per initial volume is the signed loop integral $\\oint\\sigma\\,d\\varepsilon$, positive for net work supplied under the usual loading convention. A purely elastic curve retraced on return encloses zero area.",
+        "Two fibers with the same endpoint slope can have different return paths and therefore different losses. If the internal state has changed permanently, the net work cannot be attributed solely to repeatable viscous dissipation. That qualification matters when comparing hysteresis in silk [1] with descriptions of aging or strain-dependent response [3].",
+        "The answer to the opening question is conditional. A fiber can have a well-defined relaxation response in a specified state and still yield many apparent stiffnesses. The area-average identity explains the part attributable to elapsed time. Strain dependence, aging and differences among natural fibers tell us when the response being averaged has itself changed."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Mechanical properties of spider dragline silk: humidity, hysteresis, and relaxation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17766337/",
+      "locator": "Vehoff T (2007), abstract: humidity dependence, hysteresis and stretched exponential relaxation in dragline silk"
+    },
+    {
+      "title": "Structure and Sulfur: Tuning the Viscoelastic and Surface Properties of Natural Keratin Fibers",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41550900/",
+      "locator": "Czibula C (2026), abstract: rate-dependent responses and differences among natural wool fibers"
+    },
+    {
+      "title": "Strain softening and stiffening responses of spider silk fibers probed using a Micro-Extension Rheometer",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31803881/",
+      "locator": "Dubey S (2020), abstract: strain-dependent stiffness and relaxation times in social spider dragline silk"
+    },
+    {
+      "title": "Fractional dynamics in silk: From molecular picosecond subdiffusion to macroscopic long-time relaxation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25974536/",
+      "locator": "Krasnov I (2015), abstract: fractional relaxation and the dependence of silk mechanics on tensile history"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Deformation history",
+      "Stress relaxation",
+      "Apparent stiffness"
+    ],
+    "caption": "Past changes in strain contribute to present stress with different weights. The time available for relaxation changes the stiffness inferred from a loading curve."
+  }
+}

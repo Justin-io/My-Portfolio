@@ -1,0 +1,93 @@
+{
+  "id": 65,
+  "title": "Spring phenology: separating photoperiod from temperature",
+  "summary": "Earlier leaf-out puts buds in shorter days. A threshold model shows why the calendar can hide how trees respond to warming.",
+  "tags": [
+    "Phenology",
+    "Photoperiod",
+    "Leaf-out"
+  ],
+  "sections": [
+    {
+      "heading": "Which day length belongs in the forecast?",
+      "paragraphs": [
+        "A tree that unfolds its leaves unusually early in a temperate spring does so under shorter days than it would have encountered on its usual date. That observation alone tells us nothing about whether the tree senses day length. A clock that responds exclusively to accumulated warmth would produce exactly the same association. How much of the apparent response to temperature can we attribute to heat when the date on which we read the other clock is itself the outcome?",
+        "There are two different problems here. First, the histories of winter cold, spring warmth and day length often move together, making their separate contributions difficult to infer [1]. Second, even independently measured astronomical day length can encode the answer if evaluated on the observed date of leaf-out. The first problem concerns which combinations nature supplies. The second arises from how we construct the predictor."
+      ]
+    },
+    {
+      "heading": "The calendar can predict itself",
+      "paragraphs": [
+        "Consider one latitude during the part of spring when days lengthen steadily. Write day length on calendar day $t$ as $P(t)$. Within this interval the function has an inverse. Given arbitrarily precise day length at observed leaf-out, one can recover the date by inversion, without knowing the species, the weather or anything about dormancy. A highly accurate fit using this variable could therefore reflect little more than astronomy.",
+        "This argument does not disqualify day length from forecasting. A model can ask on each candidate day whether the requirements for leaf-out have been met. It then knows the day length before deciding whether this is the event day. By contrast, supplying only the realized event day's value to a regression gives the calculation information that would not be available at forecast time.",
+        "Using a fixed calendar date avoids that circularity but introduces a different limitation. Ignoring small astronomical variations, a fixed date at one location supplies essentially the same day length every year. It offers no independent annual contrast with which to estimate a day-length effect. A long time series can sharpen estimates of responses to varying weather while leaving this particular question open."
+      ]
+    },
+    {
+      "heading": "A moving requirement for warmth",
+      "paragraphs": [
+        "Let accumulated spring heat increase through the relevant interval. Suppose the amount required for leaf-out can depend on both day length and prior chilling. An illustrative rule defines the event as the first upward crossing of a balance between heat received and heat required. This is a conceptual way to represent interacting cues of the kind discussed by Flynn and Wolkovich [1], rather than their fitted model.",
+        "Unlike an absolute prohibition on early leaf-out, this rule allows sufficient warmth to overcome a finite short-day penalty. It also makes a distinction between the value of the requirement and how quickly it changes near the crossing. Two trees could unfold leaves on precisely the same day in a reference spring while responding differently to a small warm anomaly."
+      ],
+      "explanation": "Here $w$ indexes a specified warming pattern, $F$ is accumulated forcing, $C$ is a completed winter chilling index, and $H$ is the requirement in the same heat units as $F$. The date $t_*$ solves the continuous approximation to the crossing rule. The seasonal windows are fixed independently of the observed event.",
+      "equation": "G(t,w)=F(t,w)-H(P(t),C(w)),\\qquad G(t_*,w)=0"
+    },
+    {
+      "heading": "Where a weaker response comes from",
+      "paragraphs": [
+        "At a smooth crossing, differentiating the balance tells us how many days of calendar movement would cancel the extra heat. An advance sacrifices some accumulated warmth. If shorter days also increase the heat needed, each day of advance removes more of the initial surplus than a heat-only calculation would suggest. A smaller date shift then restores balance.",
+        "The winter term works differently. If more chilling lowers the requirement and warmer winters supply less chilling, their product in the numerator is positive. It subtracts from the direct forcing benefit. A smaller advance could therefore arise from a winter change even if day length has no influence. An annual temperature coefficient alone cannot distinguish these explanations."
+      ],
+      "explanation": "Subscripts denote partial derivatives at the crossing. The denominator must be positive. With $P'>0$ and $H_P<0$, it exceeds the daily forcing rate $F_t$. For spring warming alone, $C'=0$. If $w$ is measured in degrees, the ratio has units of days per degree. A discontinuous gate or a switch between crossings invalidates this local derivative.",
+      "equation": "\\frac{dt_*}{dw}=-\\frac{F_w-H_C C'(w)}{F_t-H_P P'(t_*)}"
+    },
+    {
+      "heading": "Three kinds of evidence about the clocks",
+      "paragraphs": [
+        "Flynn and Wolkovich report responses to all three cues across the 28 woody species they considered. The relative prominence of the cues differed between budburst and leaf-out, and chilling and forcing appeared able to compensate partly for one another [1]. A record that changes its definition of spring from bud opening to expanded leaves could consequently change its apparent climate sensitivity even if the trees behaved consistently.",
+        "Meng and colleagues used a geographic feature of the northern Alps: differences in day length across latitudes with similar temperature distributions. Their analysis of six deciduous species attributed delays in early leaf-out and advances in late leaf-out to photoperiod [2]. This supplies a contrast missing from a single latitude. Its interpretation still depends on how well other geographically varying influences are separated from day length. Similar temperature distributions need not imply identical winter and spring histories for every tree.",
+        "The comparison of beech and horse chestnut saplings by Fu and colleagues adds a narrower distinction. Short days significantly reduced temperature sensitivity in beech, whereas the authors did not find the corresponding effect in horse chestnut [3]. A response to a cue and a change in the slope of the response to another cue are different quantities. The absence of a detectable slope change does not establish that a species ignores day length under every condition."
+      ]
+    },
+    {
+      "heading": "Why an unusually warm year is informative",
+      "paragraphs": [
+        "Picture two years at the same site that reach the same accumulated forcing on different dates. On the earlier date the day is shorter. If prior chilling is also comparable, a heat-only rule predicts the same readiness in both years, whereas a day-length-dependent requirement permits a difference. Matching only the spring heat totals leaves open the winter explanation identified in the derivative. Matching only the calendar dates leaves no day-length contrast at all.",
+        "This comparison also clarifies what a geographic analysis adds. At two latitudes the same date can supply different day lengths, so the calendar and light cues need not change together. A useful agreement between geographic and annual comparisons would concern differences in readiness at comparable heat and chilling, rather than a simple correlation of earlier dates with shorter days [1] [2]."
+      ]
+    },
+    {
+      "heading": "When two forecasts part company",
+      "paragraphs": [
+        "Imagine instead a strict calendar gate. Leaf-out occurs on the later of the heat-ready date and the first date with sufficient daylight. In cool years heat is limiting, so a model that ignores daylight could predict every observed event correctly. In sufficiently warm years the gate binds and further heat has no effect on timing. At the switch, neither neighboring slope describes both sides.",
+        "A smooth requirement can match those cool years equally well yet allow continued advance into short days. Historical agreement in a range where the models coincide offers little basis for choosing between their projections. Conversely, a flat trend need not establish a strict gate: cancellation between winter and spring effects in the numerator could also produce it. These alternatives matter most precisely where past dates provide the least information.",
+        "The useful conclusion is conditional. A claim about days of advance per degree should identify the event, the seasonal pattern of warming and the range of day lengths through which that event can move. A forecast that follows candidate dates exposes these assumptions. It lets the calendar constrain the tree without quietly letting the tree's observed date supply the forecast."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Temperature and photoperiod drive spring phenology across all species in a temperate forest community",
+      "url": "https://europepmc.org/article/MED/29870050",
+      "locator": "Flynn DFB et al. (2018), abstract: Covarying cues, contrasting budburst and leaf-out responses and partial compensation across 28 woody species."
+    },
+    {
+      "title": "Photoperiod decelerates the advance of spring phenology of six deciduous tree species under climate warming",
+      "url": "https://europepmc.org/article/MED/33651464",
+      "locator": "Meng L et al. (2021), abstract: Northern Alpine contrasts, early versus late leaf-out and projections for six deciduous species."
+    },
+    {
+      "title": "Short photoperiod reduces the temperature sensitivity of leaf-out in saplings of Fagus sylvatica but not in horse chestnut",
+      "url": "https://europepmc.org/article/MED/30779408",
+      "locator": "Fu YH et al. (2019), abstract: Different effects of short days on warming sensitivity in beech and horse chestnut saplings."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Spring heat",
+      "Earlier crossing",
+      "Shorter days"
+    ],
+    "caption": "Faster heat accumulation moves a potential leaf-out date earlier, where shorter days can raise the heat requirement and offset part of the advance."
+  }
+}

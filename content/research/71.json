@@ -1,0 +1,95 @@
+{
+  "id": 71,
+  "title": "Island biogeography: equal species richness, different turnover",
+  "summary": "Island communities can hold the same number of species yet replace them at different rates. A simple model reveals what two surveys miss.",
+  "tags": [
+    "Island biogeography",
+    "Species turnover",
+    "Dynamic equilibrium"
+  ],
+  "sections": [
+    {
+      "heading": "How much can change behind a stable count?",
+      "paragraphs": [
+        "Suppose two surveys of an island list exactly the same number of bird species. Every species might have persisted, or many could have disappeared and been replaced. Even identical lists leave room for losses followed by recolonization. What does an equilibrium in species richness predict about the speed of those changes?",
+        "Diamond's comparison of bird faunas drew on surveys of Karkar in 1914 and 1969 and compared its estimated rates with those of Santa Cruz off California. The islands had similar estimated extinction rates but differed in immigration expressed relative to their mainland pools [1]. The denominator matters. Counting new species, counting opportunities for colonization and counting species present are different ways of describing an island. A minimal probability model makes the distinctions precise."
+      ]
+    },
+    {
+      "heading": "From a regional list to a balance equation",
+      "paragraphs": [
+        "Imagine a fixed pool of species capable of reaching an island. Each species is either present or absent. While absent it has a constant chance per unit time of establishing; while present it has a constant chance per unit time of disappearing locally. Arrival of an additional individual of an established species does not count as a gain. Local disappearance does not imply extinction throughout the species' range.",
+        "For a first approximation give every species the same two rates. As the island fills, fewer absent species remain available to add to the list, and more resident species are exposed to loss. The resulting balance is a statement about the expected number present. Actual lists can fluctuate around it even under time-independent conditions."
+      ],
+      "explanation": "The pool contains $P$ species and $S$ is expected richness. The colonization hazard $c$ per absent species and extinction hazard $e$ per present species are positive inverse times. Setting the expected rate of change to zero gives $S_*$. This is an illustrative homogeneous model of the balance discussed in island studies [1] [2], with no speciation or change in pool membership.",
+      "equation": "\\frac{dS}{dt}=c(P-S)-eS,\\qquad S_*=P\\frac{c}{c+e}"
+    },
+    {
+      "heading": "The same equilibrium on a faster clock",
+      "paragraphs": [
+        "At equilibrium, gains per unit time equal losses per unit time in expectation. Call either one-way rate the replacement flux. Counting every change of state instead would double that figure. Stating the convention is essential: a lost resident and a new colonist can be called one replacement or two list changes without any disagreement about the observations.",
+        "Multiply both hazards by the same positive factor. The equilibrium count stays fixed because the fraction of time spent present stays fixed. The flux increases by that factor. An island with nearly permanent residents and an island with rapidly changing membership can consequently have the same expected richness, even with exactly the same pool. An estimate of the pool and an equilibrium census together constrain a ratio, not a clock."
+      ],
+      "explanation": "The flux $J$ has units of species per time. The second expression solves the balance equation from initial expectation $S(0)$. After a time $1/(c+e)$, about 37 percent of the initial deviation from equilibrium remains, regardless of whether richness began above or below the balance point. Fast return to equilibrium and high flux coincide under common rescaling, but they are different quantities.",
+      "equation": "J=eS_*=\\frac{Pce}{c+e},\\qquad S(t)-S_*=[S(0)-S_*]\\exp[-(c+e)t]"
+    },
+    {
+      "heading": "Two lists are a filter on turnover",
+      "paragraphs": [
+        "Start with one species known to be present. Its probability of still being on the list at a later survey obeys the same balance equation with a pool of one and initial occupancy one. Subtracting that probability from one gives the chance it is absent at the second survey. This counts a net change of state, regardless of how many transitions took place between surveys.",
+        "For a short interval the chance of an observed loss is approximately the extinction hazard times the interval. For a very long interval it approaches the stationary probability of absence. The number of possible observed losses is capped by the initial list, whereas the number of actual extinction events can continue growing as species return and disappear again. Dividing endpoint losses by a long interval can therefore give a small annual figure in a rapidly changing community."
+      ],
+      "explanation": "States one and zero indicate presence and absence, and $\\tau$ is the survey interval. This expression assumes constant memoryless transitions and perfect identification. If recolonization is impossible, the limiting case $c=0$ gives the ordinary probability of at least one loss. With recolonization, that probability exceeds the chance of finding the species absent at the end.",
+      "equation": "\\Pr(0\\text{ at }t+\\tau\\mid 1\\text{ at }t)=\\frac{e}{c+e}\\left(1-\\exp[-(c+e)\\tau]\\right)"
+    },
+    {
+      "heading": "When a second survey can recover a clock",
+      "paragraphs": [
+        "In the ideal model suppose independent evidence gives the stationary occupied fraction $s=S_*/P$. Denote the conditional endpoint loss probability by $q$. Dividing that probability by the equilibrium absent fraction $1-s$ removes the balance term. What remains depends only on elapsed time and the sum of the hazards. Taking a logarithm recovers that sum, which the occupied fraction can then split into its two components.",
+        "There is a practical limit to this inversion. When the endpoint loss probability is close to the equilibrium absent fraction, a small error in either can change the inferred speed dramatically. An estimate beyond that fraction has no finite positive solution under this model. Long separations can be useful for describing the membership of a new community while carrying very little information about how quickly the old one was replaced."
+      ],
+      "explanation": "This rearrangement requires $0<s<1$ and $0<q<1-s$. Multiplication by $s$ gives $c$ and multiplication by $1-s$ gives $e$. The inversion assumes reliable population probabilities rather than exact knowledge from two small lists.",
+      "equation": "c+e=-\\frac{1}{\\tau}\\ln\\left(1-\\frac{q}{1-s}\\right)"
+    },
+    {
+      "heading": "Why the occupants are not interchangeable",
+      "paragraphs": [
+        "Diamond associated higher extinction probability with rarity and discussed several reasons for rarity, including narrow habitat requirements and recent colonization [1]. In a heterogeneous model each species has its own stationary occupancy. The sum of these probabilities determines expected richness, while the sum of occupancy times extinction hazard determines the loss flux. Species that are nearly always present can dominate the first sum and contribute little to the second.",
+        "A survey that begins with a list of residents also selects species in proportion to how often they occupy the island. A species that frequently colonizes but usually disappears quickly may spend little time on the list. Averaging hazards equally across the mainland pool would then describe a different collection from the average hazard facing today's residents. This selection remains even if observers never miss a bird."
+      ]
+    },
+    {
+      "heading": "What an area curve cannot settle",
+      "paragraphs": [
+        "If large islands have higher richness, the balance equation permits several explanations. A larger pool, higher establishment rates or lower loss rates can each raise the expected count. Lassen reported steeper species-area relationships for freshwater snails in oligotrophic lakes than in eutrophic lakes and interpreted the difference in terms of higher extinction probability with the same total pool [3]. That interpretation links an observed slope to a proposed process. The slope alone does not algebraically determine the process.",
+        "Brown and Dinsmore found a species-area relationship and nonzero turnover among marsh birds but did not find higher extinction rates on smaller habitat islands. They also emphasized annual complete extinction in the system [2]. A seasonal reset violates the picture of constant hazards through the year. Repeated surveys at the same seasonal stage could yield stable average counts because recolonization follows a recurring schedule, even if no population persists year-round.",
+        "Equilibrium is most informative when used to distinguish questions. Richness asks how many species occupy an island. Flux asks how often membership changes. A pair of surveys asks which changes remain visible at a chosen interval. Agreement on the first quantity is compatible with sharp differences in the others, and the interval between lists determines how much of that difference survives observation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Comparison of faunal equilibrium turnover rates on a tropical island and a temperate island",
+      "url": "https://europepmc.org/article/MED/16591954",
+      "locator": "Diamond JM (1971), abstract: Bird surveys on Karkar and comparison with Santa Cruz, including pool-relative immigration and rarity."
+    },
+    {
+      "title": "Habitat islands and the equilibrium theory of island biogeography: testing some predictions",
+      "url": "https://europepmc.org/article/MED/28312692",
+      "locator": "Brown M et al. (1988), abstract: Five predictions assessed for marsh birds, annual local extinction and limits of the species-area relationship."
+    },
+    {
+      "title": "The diversity of freshwater snails in view of the equilibrium theory of island biogeography",
+      "url": "https://europepmc.org/article/MED/28308826",
+      "locator": "Lassen HH (1975), abstract: Lake snail diversity, contrasting species-area slopes and interpretation in terms of extinction probability."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Regional species pool",
+      "Local gains and losses",
+      "Surveyed richness"
+    ],
+    "caption": "Gains from the pool can balance local losses, keeping expected richness steady even as the membership recorded at successive surveys changes."
+  }
+}

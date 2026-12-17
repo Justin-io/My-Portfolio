@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import legacy from '../../content/legacy.json';
+import science from '../../content/life-sciences.json';
 import routes from '../../content/research-routes.json';
 import covers from '../../content/covers.json';
 import { origin, author } from '../seo/identity';
@@ -23,6 +24,7 @@ export type Manuscript = {
   figure: { labels: string[]; caption: string };
 };
 export type Entry = {
+  series?: 'Life sciences';
   id: number;
   key: string;
   title: string;
@@ -88,13 +90,16 @@ function load(collection: Entry['collection']): Entry[] {
         collection === 'blog'
           ? legacy.find((p) => Number(p.id) === id)
           : undefined;
-      const category = original?.category ?? topic(id);
-      const path = original
-        ? `/blog/${original.slug}`
-        : routes[key as keyof typeof routes];
+      const pair = science[String(id) as keyof typeof science];
+      const category = pair?.[0] ?? original?.category ?? topic(id);
+      const path = pair
+        ? `/${collection}/${pair[collection === 'blog' ? 1 : 2]}`
+        : original
+          ? `/blog/${original.slug}`
+          : routes[key as keyof typeof routes];
       if (!path || !covers[key as keyof typeof covers])
         throw Error(`Missing permalink or cover description: ${key}`);
-      if (collection === 'blog' && !original)
+      if (collection === 'blog' && !original && !pair)
         throw Error(`Missing original date for ${key}`);
       const published = original?.published ?? edition;
       const words = [
@@ -113,6 +118,7 @@ function load(collection: Entry['collection']): Entry[] {
       const equations = data.sections.filter((s) => s.equation).length;
       bodies.set(path, data);
       return {
+        ...(pair ? { series: 'Life sciences' as const } : {}),
         id,
         key,
         title,
@@ -135,7 +141,9 @@ function load(collection: Entry['collection']): Entry[] {
       };
     });
 }
-const research = load('research');
+const research = load('research').sort(
+  (a, b) => Number(!!b.series) - Number(!!a.series),
+);
 const blogs = load('blog').sort((a, b) =>
   b.published.localeCompare(a.published),
 );
@@ -150,12 +158,24 @@ export function body(p: Entry) {
   return bodies.get(p.path)!;
 }
 export const canonical = (p: Entry | Listing) => origin + p.path;
-export const preview = (p: Entry | Listing) =>
-  origin + ('image' in p ? p.image + '.jpg' : '/images/social/blog.jpg');
+export function preview(p: Entry | Listing) {
+  if ('image' in p) return origin + p.image + '.jpg';
+  if (p.posts.length && p.posts.every((entry) => entry.series))
+    return origin + '/images/social/' + p.path.split('/').pop() + '.jpg';
+  return origin + '/images/social/blog.jpg';
+}
 export const topicPath = (s: string) => '/topics/' + slug(s);
 export const coverAlt = (post: Entry) =>
   covers[post.key as keyof typeof covers];
 const descriptions: Record<string, string> = {
+  Biotechnology:
+    'From cochlear implants to bioplastics, examine how sensing, materials and evidence shape the claims made about biotechnology.',
+  Biology:
+    'Explore the changing colors of leaves, the movement of water in trees and the ways geography and time shape the diversity of life.',
+  'Molecular biology':
+    'Investigate protein folding, membrane dynamics, molecular motors and circadian clocks through physical models and their limits.',
+  'DNA folding':
+    'Follow DNA from the double helix to chromosomes. Explore bending, supercoiling, nucleosomes and the limits of what contact maps can reveal.',
   'AI Systems':
     'From choosing when an AI agent should stop to evaluating RAG answers, these articles examine the decisions behind machine learning systems.',
   Cybersecurity:
@@ -186,17 +206,24 @@ const descriptions: Record<string, string> = {
 export const topics = [...new Set(posts.map((p) => p.category))].sort();
 export const listings: Listing[] = [
   {
+    path: '/life-sciences',
+    title: 'Life sciences',
+    summary:
+      'Explore biotechnology, biology, molecular biology and DNA folding. Each introductory article is paired with a deeper, source-cited research draft.',
+    posts: posts.filter((p) => p.series),
+  },
+  {
     path: '/blog',
     title: 'Engineering blog',
     summary:
-      'Technical articles and project notes on data, software, electronics and the physical principles behind them.',
+      'Articles on biotechnology, biology, data, software and electronics, with project notes and explanations of the physical principles behind them.',
     posts: posts.filter((p) => p.collection === 'blog'),
   },
   {
     path: '/research',
     title: 'Research notes',
     summary:
-      'Independent working manuscripts on quantum computing, cryptography, trustworthy systems, robotics and soft machines. AI-assisted drafts, not peer-reviewed papers.',
+      'Explore research notes on life sciences, quantum computing, cryptography, robotics and soft machines. AI-assisted drafts, not peer-reviewed papers.',
     posts: posts.filter((p) => p.collection === 'research'),
   },
   {
@@ -259,6 +286,9 @@ const readingPaths = [
 export function relatedReading(post: Entry) {
   const groups = readingPaths.filter((group) => group.includes(post.key));
   function score(other: Entry) {
+    if (post.series && other.series && other.id === post.id) return 100;
+    if (post.series && other.category === post.category)
+      return 15 - Math.abs(post.id - other.id);
     const shared = groups.filter((group) => group.includes(other.key));
     const overlap = other.tags.filter((tag) => post.tags.includes(tag)).length;
     return (

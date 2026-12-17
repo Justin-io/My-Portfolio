@@ -1,0 +1,107 @@
+{
+  "id": 80,
+  "title": "Circadian rhythms: limit cycles, damped oscillators and lost synchrony",
+  "summary": "A population rhythm can fade while every cell keeps oscillating. Amplitude dynamics and phase cancellation explain what a declining signal can establish.",
+  "tags": [
+    "Circadian rhythms",
+    "Limit cycles",
+    "Phase coherence"
+  ],
+  "sections": [
+    {
+      "heading": "Which clock is fading?",
+      "paragraphs": [
+        "A daily signal starts with a prominent crest, returns a little weaker, then gradually disappears into its baseline. One explanation is mechanical in spirit: like a swinging pendulum losing energy, each contributing oscillator approaches rest. Another explanation requires no loss of amplitude whatsoever. The crests of some cells gradually arrive where others have troughs.",
+        "Welsh and colleagues reported persistent, independently phased rhythms in individual fibroblasts alongside a loss of population synchrony [1]. Their observations give biological weight to a mathematical ambiguity. If all that survives is the population record, can its envelope distinguish a stable resting state from a population of stable oscillations?",
+        "Three meanings of stability matter here. A resting state can attract nearby trajectories. A periodic orbit can attract nearby trajectories without selecting a unique phase. A population can also maintain a stable phase relationship among its members. The first two describe the dynamics of a unit; the last describes a relationship. A single declining trace mixes these levels."
+      ]
+    },
+    {
+      "heading": "A spiral approaching a resting state",
+      "paragraphs": [
+        "Represent two internal coordinates by a complex number. Its real part is the observed deviation from baseline and its imaginary part supplies a second coordinate, allowing the state to return through the same observed value while moving in a different direction. A linear stable focus rotates the state while shrinking its radius at a constant fractional rate.",
+        "Successive peaks in the real coordinate may look convincingly periodic. Yet there is no nonzero repeating trajectory, since every rotation reduces the radius by the same factor. If the decay rate is small relative to frequency, many cycles can occur before the loss becomes obvious. A long sequence of crests establishes a characteristic time but need not establish a periodic attractor."
+      ],
+      "equation": "\\dot z=(-\\gamma+i\\omega)z,\\qquad z(t)=z(0)e^{-\\gamma t}e^{i\\omega t}",
+      "explanation": "$z$ is the complex state, $i^2=-1$, $\\gamma>0$ is a decay rate and $\\omega>0$ is angular frequency. The radius after one period is multiplied by $e^{-2\\pi\\gamma/\\omega}$."
+    },
+    {
+      "heading": "A rhythm that restores its own amplitude",
+      "paragraphs": [
+        "Contrast that spiral with a simple nonlinear oscillator. Near zero, a positive linear growth rate amplifies small deviations. At larger amplitude a cubic term counteracts the growth. Where they balance, the radius remains constant while the phase continues moving. This is an attracting limit cycle: neighboring nonzero trajectories approach the orbit from either side.",
+        "The radial restoring rate follows by differentiating the radial velocity at its positive zero. It is twice the linear growth rate in magnitude. A phase displacement, in contrast, persists in this autonomous model because every point on the orbit is just as valid a time origin. Thus strong recovery of amplitude does not ensure recovery of alignment with other clocks.",
+        "Leloup and colleagues describe sustained limit cycles in theoretical models of circadian regulation and discuss entrainment and damping under different conditions [2]. The radial equation here isolates a geometrical feature of that idea. It is not a reduction established for those particular models."
+      ],
+      "equation": "\\dot r=\\mu r-\\beta r^3,\\qquad \\dot\\theta=\\omega,\\qquad r_*=\\sqrt{\\mu/\\beta}\\quad(\\mu>0)",
+      "explanation": "$r$ and $\\theta$ are polar coordinates, $\\beta>0$ limits growth and $\\mu$ controls stability at zero. At the nonzero radius $r_*$ the radial derivative is $-2\\mu$. For $\\mu<0$ all radii decay."
+    },
+    {
+      "heading": "A boundary case with no exponential envelope",
+      "paragraphs": [
+        "Exactly at $\\mu=0$ the cubic term alone shrinks the radius. Separating variables gives the expression below. Decay eventually follows an inverse square root, much slower than an exponential. Such an envelope has no constant decay time, even though the state approaches the origin and the phase continues at fixed speed.",
+        "This boundary is the critical point of the illustrative supercritical Hopf normal form. Close to it, amplitude relaxation can be slow on either side. Leise and colleagues discuss a near-Hopf interpretation from stochastic modeling of long fibroblast records [3]. Their interpretation involves fluctuations; it does not establish that the deterministic parameter in this simplified equation is exactly zero."
+      ],
+      "equation": "r(t)=\\frac{r_0}{\\sqrt{1+2\\beta r_0^2t}}",
+      "explanation": "$r_0$ is the initial radius at the boundary. Differentiating $1/r^2$ gives $2\\beta$, which makes the algebraic decay explicit for $r_0>0$."
+    },
+    {
+      "heading": "Two persistent clocks can disappear together",
+      "paragraphs": [
+        "Suppose two clocks have the same constant amplitude and begin in phase. Their frequencies lie equally far on either side of a common value. A trigonometric identity factors their average into a rapid oscillation and a slowly varying envelope. At the first zero of that envelope the two clocks point in opposite directions. Later the population rhythm returns without either clock ever having stopped.",
+        "For many equal-amplitude clocks the corresponding envelope is the length of the average unit vector. It ranges from zero for complete cancellation to one for perfect alignment. If amplitudes vary, each vector must also carry its own length. Multiplying mean amplitude by unweighted coherence is then generally incorrect because the strongest oscillators may occupy particular phases."
+      ],
+      "equation": "\\frac{A}{2}\\left[\\cos((\\omega+\\delta)t)+\\cos((\\omega-\\delta)t)\\right]=A\\cos(\\delta t)\\cos(\\omega t)",
+      "explanation": "$A$ is individual amplitude and $\\delta$ the frequency offset. The envelope magnitude is $A|\\cos(\\delta t)|$. Its first zero at $\\pi/(2\\delta)$ for positive $\\delta$ reflects cancellation."
+    },
+    {
+      "heading": "An exact imitation of exponential damping",
+      "paragraphs": [
+        "One might hope that the return of the two-clock signal always distinguishes phase cancellation from intrinsic damping. A continuum example defeats that inference. Let every oscillator have fixed amplitude and a common angular drift. Add an independent random phase displacement whose distribution at time $t$ is Gaussian with zero mean and variance $2Dt$. All phases begin aligned.",
+        "The mean of the complex exponential of a centered Gaussian is the exponential of minus half its variance, obtained by the Gaussian Fourier integral. The resulting mean signal is identical at every time to the real part of the linear spiral with $\\gamma=D$. Even noiseless knowledge of that mean for arbitrarily long times cannot distinguish the two mechanisms."
+      ],
+      "equation": "\\mathbb E[A\\cos(\\omega t+\\phi_t)]=A e^{-Dt}\\cos(\\omega t)",
+      "explanation": "$\\phi_t$ is the random phase displacement and $D$ the phase diffusion constant. This ensemble expectation describes an ideal population, not the exact sum of a finite number of clocks."
+    },
+    {
+      "heading": "A second moment separates the idealized examples",
+      "paragraphs": [
+        "In the spiral model with identical initial states, the individual squared radius decays at twice the amplitude decay rate. In the phase diffusion model it remains constant. The squared magnitude of the mean complex state, however, decays at exactly the same rate in both examples. Averaging before taking the square has removed the distinction.",
+        "The difference between these two orders of averaging equals the mean squared distance from the population center in the complex plane. It records how far the oscillators spread out as a group. A real scalar record alone does not directly provide both coordinates of each oscillator, so the distinction is a property of the mathematical descriptions rather than a promise that any observed waveform resolves them."
+      ],
+      "equation": "\\mathbb E",
+      "explanation": "z|^2-|\\mathbb E z|^2=\\mathbb E|z-\\mathbb E z|^2|The expectation is across individuals at one time. In the fixed-radius phase diffusion model the right side is $A^2(1-e^{-2Dt})$, whereas identical deterministic spirals give zero."
+    },
+    {
+      "heading": "Residual rhythm and the scale of the claim",
+      "paragraphs": [
+        "With independent uniform phases, the expected squared length of the mean unit vector is $1/N$ for $N$ clocks. Expanding the square produces $N$ unit diagonal terms and cross terms averaging to zero. A residual of order $1/\\sqrt N$ in root mean square coherence therefore needs no persistent preferred phase. Conversely, a weak population signal need not imply weak cellular oscillations.",
+        "The longer records discussed by Leise and colleagues show that apparent rhythmicity can depend on the observation window and that individual amplitudes and periods fluctuate [3]. Together with the phase dispersal reported by Welsh and colleagues [1], this places an important limit on interpretation. A population decay rate describes loss of collective signal. Calling it a cellular relaxation rate requires independent grounds for ruling out phase dispersion, and calling a persistent individual rhythm a deterministic limit cycle requires grounds for excluding sustained stochastic motion."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Bioluminescence imaging of individual fibroblasts reveals persistent, independently phased circadian rhythms of clock gene expression",
+      "url": "https://doi.org/10.1016/j.cub.2004.11.057",
+      "locator": "Welsh DK (2004), abstract: persistent individual fibroblast rhythms and declining population synchrony"
+    },
+    {
+      "title": "Limit cycle models for circadian rhythms based on transcriptional regulation in Drosophila and Neurospora",
+      "url": "https://doi.org/10.1177/074873099129000948",
+      "locator": "Leloup JC (1999), abstract: sustained limit cycles, entrainment and damping in theoretical circadian models"
+    },
+    {
+      "title": "Persistent cell-autonomous circadian oscillations in fibroblasts revealed by six-week single-cell imaging of PER2::LUC bioluminescence",
+      "url": "https://doi.org/10.1371/journal.pone.0033334",
+      "locator": "Leise TL (2012), abstract: long-term single-cell variability, window dependence and stochastic interpretation near a Hopf bifurcation"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Individual rhythms",
+      "Phase alignment",
+      "Population amplitude"
+    ],
+    "caption": "Each oscillator contributes a rotating vector. Its length reflects individual amplitude, but the length of the average also depends on phase alignment."
+  }
+}

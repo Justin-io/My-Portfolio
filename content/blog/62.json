@@ -1,0 +1,87 @@
+{
+  "id": 62,
+  "title": "What an annotated genome browser actually shows",
+  "summary": "A genome browser lines up evidence and interpretations on one coordinate axis. Gene models explain why the same position can carry different labels.",
+  "tags": [
+    "Genome browsers",
+    "Gene annotation",
+    "Data literacy"
+  ],
+  "sections": [
+    {
+      "heading": "Why the rows line up so neatly",
+      "paragraphs": [
+        "A picture from a genome browser can look like a long musical score. Several rows run across the page. Marks appear directly above one another, and a horizontal scale ties the rows together. In a score, vertical alignment tells musicians which notes sound at the same time. In a genome browser, it tells us that records refer to the same stretch of a reference genome [1].",
+        "That difference is easy to overlook. The rows may summarize material from different people, different biological contexts or different kinds of analysis. Some marks represent observations mapped to the reference. Others represent interpretations made by people or software. They can share a horizontal position without ever having been observed together [1] [2] [4]."
+      ]
+    },
+    {
+      "heading": "The reference supplies an address system",
+      "paragraphs": [
+        "A reference assembly is an organized representation of genomic material. It supplies the framework in which a location has an address. A position along a particular chromosome makes sense in relation to that assembly, much as a page number makes sense in relation to an edition of a book. Two editions can contain the same paragraph on different pages.",
+        "The original description of the human genome browser at the University of California, Santa Cruz, included tracks for pieces of the assembly and gaps alongside tracks for gene predictions and other annotations [1]. That arrangement illustrates an important distinction. Information about the reference itself belongs to a different category from a claim about a biological feature located on it.",
+        "An empty stretch in a row about gene predictions says something about that set of predictions. A gap in the underlying assembly says something about the representation on which many rows depend. Both may look like blank space in a simplified illustration. Their implications for what is known are quite different [1]."
+      ]
+    },
+    {
+      "heading": "A gene model is an argument in compact form",
+      "paragraphs": [
+        "A gene annotation describes where a gene lies and can include models of its transcripts, the RNA forms associated with that gene. A transcript model identifies stretches called exons that belong to the represented RNA form. Different forms can share many exons while differing in others. Several overlapping diagrams may therefore describe alternatives associated with one gene [2] [3].",
+        "What gives a diagram authority? The GENCODE consortium describes a combination of expert manual annotation, automated analysis, primary data, public resources and published literature [2]. A tidy diagram compresses those judgments into a form that can be compared with other records. Its clean edges tell us how precisely the model is represented on the page. They do not give a numerical confidence level for the evidence behind each edge.",
+        "There is a subtle consequence for apparent agreement. A model and an evidence track can line up beautifully because the evidence helped inform the model. Counting the two rows as independent confirmations would count some of the same information twice [1] [2]."
+      ]
+    },
+    {
+      "heading": "How one position acquires two descriptions",
+      "paragraphs": [
+        "Imagine a position inside an exon included in one transcript but skipped in another. Relative to the first form, the position lies in material retained in the transcript. Relative to the second, it lies in an intervening region. The address stays fixed. The sentence describing it changes because the implied question is different: retained in which transcript?",
+        "Frankish and colleagues compared versions of two major annotation resources, GENCODE and RefSeq. In their comparison, GENCODE Comprehensive represented more alternative splicing and covered more genomic territory. GENCODE Basic, a smaller selection, more closely resembled RefSeq. Differences in reference transcripts changed the annotations attached to variants, particularly in noncoding transcripts and untranslated regions [3].",
+        "Those results concern the collections compared in that study. They illustrate a lasting distinction between breadth and agreement. A collection that includes more alternatives offers more opportunities for a position to receive a description that is absent from a smaller collection. That difference alone cannot decide which alternative matters in a particular cell."
+      ]
+    },
+    {
+      "heading": "A pile of marks can be a display choice",
+      "paragraphs": [
+        "A browser also decides how to fit dense information into limited space. The UCSC team's twentieth-year report describes a lollipop plot for dense variation data alongside new resources for viewing single-cell expression and additional datasets for comparison across species [4]. These displays represent different quantities, even when they occupy similar rectangles on a screen.",
+        "Imagine a horizontal span crowded with marks for reported differences from a reference. The display could answer where records cluster. It would take additional information about what was counted and who contributed observations to say how common a difference is in a population. Visual density has no built-in population denominator."
+      ]
+    },
+    {
+      "heading": "The strongest claim a vertical line can make",
+      "paragraphs": [
+        "A vertical line through the rows establishes a useful relationship: these records refer to overlapping reference coordinates. Beyond that, the interpretation depends on the kind of record, its source and the transcript or collection to which a label belongs [1] [2] [3].",
+        "The great achievement of an annotated browser is that a disagreement can become visible without either account being erased. The same address can support several descriptions, and the rows preserve enough of their context to explain why. The score analogy has one last use here: the page puts the parts together, but it cannot tell us that they were all played in the same performance."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The human genome browser at UCSC",
+      "url": "https://europepmc.org/article/MED/12045153",
+      "locator": "Kent WJ et al. (2002), abstract: Organization of assembly information, alignments and predictions into aligned tracks"
+    },
+    {
+      "title": "GENCODE reference annotation for the human and mouse genomes",
+      "url": "https://europepmc.org/article/MED/30357393",
+      "locator": "Frankish A et al. (2019), abstract: Evidence sources, expert curation and automated annotation in GENCODE"
+    },
+    {
+      "title": "Comparison of GENCODE and RefSeq gene annotation and the impact of reference geneset on variant effect prediction",
+      "url": "https://europepmc.org/article/MED/26110515",
+      "locator": "Frankish A et al. (2015), abstract: Comparison of transcript sets and consequences for variant annotation"
+    },
+    {
+      "title": "UCSC Genome Browser enters 20th year",
+      "url": "https://europepmc.org/article/MED/31691824",
+      "locator": "Lee CM et al. (2020), abstract: New datasets, single-cell expression display and visual summaries of variation"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Reference address",
+      "Evidence tracks",
+      "Transcript labels"
+    ],
+    "caption": "A shared genomic address aligns records from different sources, while the transcript model determines how that position is described."
+  }
+}

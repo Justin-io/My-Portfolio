@@ -1,0 +1,93 @@
+{
+  "id": 66,
+  "title": "Tree height limits and the hydraulics of widening xylem",
+  "summary": "Wider conduits reduce resistance along a growing stem. A water budget separates that benefit from gravity and the uncertainty of a height ceiling.",
+  "tags": [
+    "Tree hydraulics",
+    "Allometry",
+    "Xylem"
+  ],
+  "sections": [
+    {
+      "heading": "Can a tree outgrow the cost of a longer pipe?",
+      "paragraphs": [
+        "Water traveling from the base of a tall tree to its crown has two distances to contend with. One is the length of the route through conducting tissue. The other is the vertical difference between the endpoints. A winding branch can increase the first without adding to the second. This distinction matters when interpreting the observation that water-conducting channels in stems generally widen with distance from the tip [2].",
+        "Could this widening compensate so effectively for longer routes that water transport ceases to impose a height limit? The question invites a calculation, but the result depends on what counts as compensation. Holding resistance constant, sustaining the same flow and sustaining the same leaf growth are three different achievements. The redwood analysis by Koch and colleagues connects water stress to possible limits on leaf expansion and photosynthesis [1]. A hydraulic calculation can identify where a constraint enters without determining those biological endpoints."
+      ]
+    },
+    {
+      "heading": "An accounting identity for a crown leaf",
+      "paragraphs": [
+        "Consider steady upward flow along a representative pathway. Express the available difference in water potential as a pressure, excluding gravitational potential from both endpoint readings so that elevation is counted separately. Ignore storage and approximate the pathway by a linear resistance at the operating flow. Under those assumptions the pressure difference pays for lifting the water and for dissipation along the route.",
+        "The simplest limiting case is zero flow. The dissipative term disappears, but the pressure at the higher endpoint must still be lower for hydrostatic balance. Conversely, a horizontal branch adds no gravitational cost yet can require a substantial pressure drop while water moves. These limits isolate the two effects invoked in the redwood interpretation [1]."
+      ],
+      "explanation": "The subscripts denote base and leaf. Water density is $\\rho$, gravitational acceleration is $g$, elevation gain is $h$, path length is $L$, and volume flow per time is $Q$. Resistance $R$ has units of pressure divided by volume flow per time. Both terms on the right are pressures; neither is a rate of energy expenditure.",
+      "equation": "\\Psi_b-\\Psi_\\ell=\\rho g h+Q R(L)"
+    },
+    {
+      "heading": "Why an exponent near one fifth matters",
+      "paragraphs": [
+        "Olson and colleagues summarize a diameter relationship approximately proportional to distance from the stem tip raised to a power near 0.2. They discuss adaptive explanations and the assumptions needed to connect a simple capillary calculation with an integrated plant [2]. To see why such a modest exponent could matter, imagine a sequence of short circular tube segments carrying the same flow. For fully developed laminar flow of a Newtonian fluid with no slip, the ideal viscous resistance per length scales as the inverse fourth power of diameter.",
+        "Let distance $x$ increase from the tip toward the base. A pure positive power law would assign zero diameter at the tip, so retain a finite terminal region whose resistance is specified separately. Integrating the remaining segments in series gives a benchmark for adding length at the wide end while leaving the existing profile fixed. This comparison describes a family of geometries, not the growth history of a particular stem."
+      ],
+      "explanation": "Here $D_0$ is diameter at a fixed distance $x_0>0$, $b$ is the widening exponent, $R_{\\rm tip}$ covers the excluded tip and $k$ is resistance per length at $D_0$. The local tube approximation neglects junction losses and assumes gradual changes in diameter. Its fourth-power dependence is a physical idealization, not a measured whole-tree exponent [2].",
+      "equation": "D(x)=D_0(x/x_0)^b,\\qquad R(L)=R_{\\rm tip}+k\\int_{x_0}^{L}(x/x_0)^{-4b}\\,dx"
+    },
+    {
+      "heading": "Three regimes for the added resistance",
+      "paragraphs": [
+        "With no widening, every additional length costs the same resistance. At a widening exponent of one fifth the length-dependent term grows as the fifth root at large length. It keeps increasing, although the marginal cost of another unit of length gets smaller. A tenfold increase in length would multiply the leading power by about 1.58, not multiply total resistance by precisely that factor. The terminal contribution and the lower integration limit prevent that shortcut.",
+        "At one quarter the integral becomes logarithmic. Above one quarter the modeled added resistance approaches a finite limit. Even that striking mathematical result cannot make a vertical tree hydraulically equivalent to a short one. If elevation continues to increase, its pressure cost remains linear. A finite limit on the resistance of a path is compatible with an unbounded pressure requirement at fixed flow."
+      ],
+      "explanation": "This is the integral above for $L\\ge x_0$. Both branches vanish at the lower limit and have the same derivative there. The transition at $b=1/4$ concerns an indefinitely extended ideal profile, not a threshold known to separate living tree species.",
+      "equation": "R(L)-R_{\\rm tip}=kx_0\\begin{cases}\\dfrac{(L/x_0)^{1-4b}-1}{1-4b},&b\\ne1/4,\\\\ \\ln(L/x_0),&b=1/4.\\end{cases}"
+    },
+    {
+      "heading": "Demand can change the conclusion",
+      "paragraphs": [
+        "If the leaf must remain above some minimum acceptable potential, the difference between base potential and that minimum defines a pressure budget. Subtract the gravitational term and divide the remainder by resistance to obtain the maximum steady flow consistent with that endpoint. A nonpositive remainder rules out positive flow under these assumptions, however wide the conduits. Long before that point, the permitted flow could fall below what a particular crown requires.",
+        "Which flow should be held constant? Equal demand per unit leaf area does not imply equal total demand if supported area differs. Parallel channels can lower effective resistance, whereas segments shared by many branches carry their combined flow. A series integral for one route misses both effects. Olson and colleagues also note that extending a simple capillary argument to real xylem requires assumptions about how resistance at pits scales with conduit resistance [2]. A diameter exponent cannot settle these questions on its own."
+      ]
+    },
+    {
+      "heading": "The difference between a height bound and a prediction",
+      "paragraphs": [
+        "Let $B$ denote the available pressure budget, treated temporarily as fixed. The ideal zero-flow height is then $B/(\\rho g)$. At half that elevation exactly half the budget remains for flow, regardless of the route's width. If a minimum flow is required, its pressure cost must fit inside that remainder. Even a large reduction in resistance cannot recover the part already committed to elevation.",
+        "Now allow base water potential to fall while the chosen leaf endpoint stays fixed. The budget shrinks and the zero-flow height falls even though the architecture has not changed. Conversely, a tree with the same budget but a smaller flow requirement can operate closer to the hydrostatic bound. This comparison distinguishes a limit on what a pressure difference can support from a prediction about where height growth will stop in a particular environment [3]."
+      ]
+    },
+    {
+      "heading": "From a vertical gradient to a proposed maximum",
+      "paragraphs": [
+        "Koch and colleagues estimated a limiting height of 122 to 130 metres from gradients in redwood leaf characteristics, conditional on the absence of mechanical damage [1]. That range comes from extrapolating biological relationships. It is not the result of inserting a universal pressure threshold into the hydrostatic equation. Burgess and Dawson found that predicted heights could depend substantially on the chosen endpoint, regression shape, individual tree and environment [3].",
+        "Consider a trait that declines nearly linearly through the sampled crown. Extending the line to a proposed minimum gives a finite height. A curve that follows the same local slope but approaches an asymptote above the minimum never reaches it. Small differences within the measured range can correspond to fundamentally different claims outside it. Moreover, a comparison of leaves within one crown is not automatically a forecast of how its uppermost leaves will change as the tree grows.",
+        "The firmest inference is therefore about costs. Widening can make added path length surprisingly inexpensive in resistance terms, while gravity continues to charge for each metre of elevation. A numerical ceiling requires a second argument about the water supply, demand and leaf function that permit further growth. Keeping that argument visible is what makes an estimated height limit biologically interpretable."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The limits to tree height",
+      "url": "https://europepmc.org/article/MED/15103376",
+      "locator": "Koch GW et al. (2004), abstract: Redwood leaf gradients, estimated limiting heights and the proposed roles of gravity and resistance."
+    },
+    {
+      "title": "Tip-to-base xylem conduit widening as an adaptation: causes, consequences, and empirical priorities",
+      "url": "https://europepmc.org/article/MED/32984967",
+      "locator": "Olson ME et al. (2021), abstract: Tip-to-base diameter scaling, single-capillary reasoning and assumptions about pit resistance."
+    },
+    {
+      "title": "Predicting the limits to tree height using statistical regressions of leaf traits",
+      "url": "https://europepmc.org/article/MED/17447917",
+      "locator": "Burgess SSO et al. (2007), abstract: Sensitivity of extrapolated heights to endpoints, regression shape, individuals and sites."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Conduit widening",
+      "Flow resistance",
+      "Crown water budget"
+    ],
+    "caption": "Wider conduits soften the increase in resistance with path length, leaving the crown to meet a flow cost plus a separate cost of elevation."
+  }
+}

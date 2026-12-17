@@ -52,8 +52,11 @@ export function Reader({ post: p }: { post: Entry }) {
       <progress aria-label="Reading progress" max={1} defaultValue={0} />
       <div className="story-head">
         <div>
-          <a href={'/' + p.collection} className="back-link">
-            ← {research ? 'Research notes' : 'Engineering blog'}
+          <a
+            href={p.series ? '/life-sciences' : '/' + p.collection}
+            className="back-link"
+          >
+            ← {p.series || (research ? 'Research notes' : 'Engineering blog')}
           </a>
           <div className="blog-banner-badge-row">
             <a className="blog-banner-badge" href={topicPath(p.category)}>
@@ -76,7 +79,9 @@ export function Reader({ post: p }: { post: Entry }) {
           <p className="edition">
             {research
               ? 'Working manuscript · AI-assisted draft · Not peer reviewed'
-              : 'Technical blog · AI-assisted revision'}
+              : p.series
+                ? 'Life sciences · AI-assisted article'
+                : 'Technical blog · AI-assisted revision'}
           </p>
         </div>
         <figure className="cover">
@@ -186,6 +191,11 @@ export function Reader({ post: p }: { post: Entry }) {
         <aside className="disclosure">
           {research ? (
             'This is a working synthesis of selected literature and analytical reasoning. It does not report new experiments or claim independent peer review. '
+          ) : p.series ? (
+            <>
+              Part of the <a href="/life-sciences">Life sciences collection</a>
+              .{' '}
+            </>
           ) : (
             <>
               Revised as part of the{' '}
@@ -218,6 +228,9 @@ export function Reader({ post: p }: { post: Entry }) {
             <h2>Related reading</h2>
             {nearby.map((other) => (
               <a key={other.key} href={other.path}>
+                {p.series &&
+                  p.id === other.id &&
+                  (research ? 'Companion article: ' : 'Research companion: ')}
                 {other.title} →
               </a>
             ))}

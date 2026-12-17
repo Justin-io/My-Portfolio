@@ -99,7 +99,7 @@ export function Archive({ listing }: { listing: Listing }) {
                 ? 'Working manuscripts'
                 : 'Publications'}{' '}
             · {posts.length}
-            {listing.path === '/research' && (
+            {['/research', '/life-sciences'].includes(listing.path) && (
               <>
                 {' '}
                 · <time dateTime={edition}>{displayDate(edition)}</time> edition
@@ -108,8 +108,29 @@ export function Archive({ listing }: { listing: Listing }) {
           </span>
           <h1 className="blog-hero-title">{title}.</h1>
         </div>
-        <p className="blog-hero-subtitle">{summary}</p>
+        <p className="blog-hero-subtitle">
+          {summary}
+          {['/publications', '/research', '/blog'].includes(listing.path) && (
+            <a href="/life-sciences" className="series-link">
+              Explore life sciences <ArrowUpRight size={15} />
+            </a>
+          )}
+        </p>
       </section>
+      {listing.path === '/life-sciences' && (
+        <nav className="topic-links" aria-label="Life science topics">
+          {['Biotechnology', 'Biology', 'Molecular biology', 'DNA folding'].map(
+            (name) => (
+              <a
+                key={name}
+                href={'/topics/' + name.toLowerCase().replaceAll(' ', '-')}
+              >
+                {name} ↗
+              </a>
+            ),
+          )}
+        </nav>
+      )}
       <div className="archive-bar">
         <div className="blog-search-box">
           <Search size={17} aria-hidden="true" />
@@ -184,6 +205,10 @@ export function Archive({ listing }: { listing: Listing }) {
                 {p.collection === 'research' ? (
                   <span className="note-number">
                     Research note {noteNumber(p.id)}
+                  </span>
+                ) : p.series ? (
+                  <span className="note-number">
+                    Life sciences · {noteNumber(p.id - 55)}
                   </span>
                 ) : (
                   <time dateTime={p.published}>{p.date}</time>

@@ -43,7 +43,7 @@ export default defineConfig({
           const path = url.pathname.replace(/\/$/, '');
           if (
             path !== '/blog.html' &&
-            !/^\/(blog|research|topics|references|publications)(\/|$)/.test(
+            !/^\/(blog|research|topics|references|publications|life-sciences)(\/|$)/.test(
               path,
             )
           )

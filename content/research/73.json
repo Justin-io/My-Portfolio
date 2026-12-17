@@ -1,0 +1,94 @@
+{
+  "id": 73,
+  "title": "Fossil preservation bias and the Signor–Lipps effect",
+  "summary": "How incomplete sampling spreads a sudden extinction across older rocks, and why changing environments can also create false extinction pulses.",
+  "tags": [
+    "Fossil record",
+    "Signor–Lipps effect",
+    "Mass extinction"
+  ],
+  "sections": [
+    {
+      "heading": "How long before extinction did the last fossil form?",
+      "paragraphs": [
+        "The youngest known fossil of a species establishes that it lived at least that late, provided the specimen belongs to the species and is assigned to its original time of deposition. It rarely establishes that the species died out immediately afterward. The interval between those statements is enough to change the apparent shape of a mass extinction.",
+        "The Signor–Lipps effect describes how incomplete sampling can assign extinctions to times before the actual crisis [1]. If many species disappear together, their last recovered occurrences need not line up. Some may end in much older strata. Yet the opposite visual impression can also be misleading: changes in the environments represented by a rock sequence can concentrate last occurrences into apparently distinct pulses [2]. How can both a gradual decline and a series of abrupt steps arise from the record rather than the extinction history?"
+      ]
+    },
+    {
+      "heading": "Measure the gap backward",
+      "paragraphs": [
+        "Let time increase toward the present, avoiding the reversed order of ages expressed as years before present. Suppose a species survives to time $T$ and its last recovered occurrence is at $L$. The gap is $T-L$. For a proposed gap of at least some duration, the entire interval of that duration immediately before extinction must contain no recovered occurrence. That turns an endpoint question into a probability of an empty interval.",
+        "As a benchmark assume recoveries form a Poisson process at constant rate while the species is present. This means disjoint intervals have independent counts and the expected count is proportional to duration. Recovery here includes all the steps between an organism's existence and an accepted occurrence in the record. It is not a direct estimate of how many organisms were alive."
+      ],
+      "explanation": "Here $G=T-L$, $g\\ge0$ is a proposed gap, $N$ counts recoveries and $\\lambda>0$ is the expected number per unit time. The equality assumes an effectively unlimited earlier record so that a previous occurrence exists. With continuous times an occurrence exactly at the boundary has zero probability. This is a model of the sampling effect in [1], not a fitted fossil recovery law.",
+      "equation": "\\Pr(G>g)=\\Pr\\{N(T-g,T]=0\\}=\\exp(-\\lambda g)"
+    },
+    {
+      "heading": "An apparent decline before a common crisis",
+      "paragraphs": [
+        "The mean gap in this idealization is the area under the exponential survival curve, or the reciprocal of the recovery rate. Halving the rate doubles the expected gap. If two taxa truly disappear together, the one with fewer recovery opportunities is more likely to have an earlier last occurrence, even though the model gives it no earlier biological decline.",
+        "Consider a group of taxa all present throughout a final interval of width $w$. For each, the probability of leaving at least one record in that interval is one minus the probability of an empty interval. Add these probabilities to obtain the expected number whose last occurrences would be assigned to the crisis interval. Independence among taxa is unnecessary for this expectation, though it would matter for uncertainty around it."
+      ],
+      "explanation": "There are $S$ taxa lost at the common endpoint, $\\lambda_i$ is the constant recovery rate for taxon $i$, and $K_w$ counts those represented in the final window. The group is defined independently of recovery in that window. The formula excludes survivors and earlier true losses. Stanley discusses why assigning losses among intervals matters for estimates of extinction magnitude [1].",
+      "equation": "E[K_w]=\\sum_{i=1}^{S}\\left(1-\\exp(-\\lambda_i w)\\right)"
+    },
+    {
+      "heading": "Why better time resolution can shrink a crisis",
+      "paragraphs": [
+        "When the final interval is short compared with the typical gap for a taxon, its contribution to the sum is approximately its rate times the interval width. Narrowing the interval therefore reduces the share of true victims assigned to it. More precise dates on the same fossils locate last occurrences more precisely but do not supply fossils from the intervening gaps. Finer bins and more complete recovery solve different problems.",
+        "Widening the interval recaptures more of a simultaneous event, but in a real assemblage it can also include unrelated earlier losses. Stanley's discussion of marine mass extinctions distinguishes the problem of losses displaced into preceding intervals from the problem of combining separate crises [1]. A wide window can reduce one error while increasing the other.",
+        "The choice of taxa matters too. If inclusion requires a fossil somewhere in a finite preceding record, poorly sampled taxa with no fossil at all disappear from the denominator. For a record of duration $H$ ending at extinction, the probability of a final-window recovery conditional on any recovery is the original probability divided by $1-\\exp(-\\lambda H)$, for $w\\le H$. The final window lies inside the full record, which is why that simple conditional ratio works.",
+        "One further consequence follows by comparing the limits. For very rare recovery, the conditional fraction approaches $w/H$, because both probabilities shrink in proportion to their window lengths. A taxon represented by a lone record somewhere in the sequence has little reason, under uniform recovery, to put that record near its actual extinction. For abundant recovery, the conditional fraction approaches one for any fixed positive final window."
+      ]
+    },
+    {
+      "heading": "When a rock interval offers little opportunity",
+      "paragraphs": [
+        "Allow the recovery rate to vary through time while retaining independent Poisson counts. The probability of an empty interval now depends on its cumulative opportunity for recovery. A long interval with little suitable sediment can carry less information than a short one with abundant remains. If opportunity is zero throughout a particular stretch, extending a proposed survival time across that stretch adds no contradiction from the absence of fossils there.",
+        "This change also affects the shape of a collection of last occurrences. If many species become poorly represented after the same environmental transition, their youngest records can accumulate just before it. A statistical method assuming uniform opportunity may interpret the shared boundary as an extinction pulse. Additional occurrences concentrated on the older side can make the boundary look sharper without resolving survival on the younger side."
+      ],
+      "explanation": "The instantaneous recovery rate $\\lambda(u)$ is nonnegative and may vary with time $u$. The integral is the expected count in the interval. This extension still assumes an earlier record and does not model transport of older remains into younger deposits. Such reworking could invalidate the original ordering of fossil and extinction times if left unrecognized.",
+      "equation": "\\Pr(G>g)=\\exp\\left[-\\int_{T-g}^{T}\\lambda(u)\\,du\\right]"
+    },
+    {
+      "heading": "A record whose supposed victims are still alive",
+      "paragraphs": [
+        "Nawrot and colleagues examined living mollusc species preserved in the Holocene succession of Italy's Po coastal plain. Because the species are extant, the authors could ask how a hypothetical common extinction today would appear in an actual stratigraphic record. Last occurrences clustered around strong shifts in depositional environments and intervals of stratigraphic condensation. Methods assuming uniform recovery falsely supported stepwise extinction [2].",
+        "This example separates local representation from global survival. A habitat moving away from a location can remove a species from its sedimentary record even while the species persists elsewhere. Shared environmental history can affect many species together. The resulting clusters cannot be dismissed as merely the independent random gaps of the constant-rate model, and they need not mark a global biological crisis."
+      ]
+    },
+    {
+      "heading": "How much can another line of evidence repair?",
+      "paragraphs": [
+        "Evolutionary relationships can imply that a lineage existed across a gap, but the inferred relationships bring their own uncertainty. Wagner reports that errors in estimated phylogenies and differences in rates of biological change can affect inferred sampling gaps [3]. Agreement between two reconstructions is most informative when their assumptions and sources of error differ in ways relevant to the missing interval.",
+        "The decisive question for a proposed extinction date is how surprising the missing younger occurrences would be if the taxon had survived. Answering it requires both an explicit recovery model and a reason to believe the younger rocks could represent that taxon. A spread of last occurrences is compatible with sudden extinction, and a sharp cluster is compatible with changing recovery. Neither pattern supplies its own time scale for biological loss."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Estimates of the magnitudes of major marine mass extinctions in earth history",
+      "url": "https://europepmc.org/article/MED/27698119",
+      "locator": "Stanley SM (2016), abstract: Assignment of crisis extinctions to earlier intervals and implications for marine extinction magnitudes."
+    },
+    {
+      "title": "Stratigraphic signatures of mass extinctions: ecological and sedimentary determinants",
+      "url": "https://europepmc.org/article/MED/30209225",
+      "locator": "Nawrot R et al. (2018), abstract: Holocene molluscs of the Po coastal plain, facies shifts, condensation and false stepwise extinction patterns."
+    },
+    {
+      "title": "The quality of the fossil record and the accuracy of phylogenetic inferences about sampling and diversity",
+      "url": "https://europepmc.org/article/MED/12116484",
+      "locator": "Wagner PJ (2000), abstract: Dependence of phylogenetically inferred sampling gaps on tree accuracy and rates of biological change."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "True extinction",
+      "Unsampled interval",
+      "Last fossil"
+    ],
+    "caption": "Looking backward from extinction, a gap without recovered remains shifts the last fossil into older strata by an amount that depends on recovery opportunities."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": 76,
+  "title": "Hemoglobin binding polynomials versus Hill coefficients",
+  "summary": "Oxygen occupancy fluctuations explain the Hill slope of hemoglobin and reveal how different binding polynomials can agree at half saturation.",
+  "tags": [
+    "Hemoglobin",
+    "Cooperativity",
+    "Binding polynomials"
+  ],
+  "sections": [
+    {
+      "heading": "How many sites does a slope count?",
+      "paragraphs": [
+        "Hemoglobin has four oxygen-binding sites in its familiar tetrameric form. Its Hill plot can nevertheless have a slope between one and four. Reading that number as a count of cooperating sites creates a puzzle: what would a fraction of a site mean? The resolution is to ask how broadly oxygen counts are distributed across molecules at a given oxygen activity.",
+        "Structural explanations and statistical descriptions address different questions. Perutz reviews the interpretation of cooperative effects in terms of alternative structures with different affinities [1]. Ackers and colleagues emphasize the configurations of partially ligated tetramers and their association with structural switching [2]. A binding curve averages over such configurations. The mathematical issue is how far one can reverse that averaging.",
+        "Assume equilibrium, a fixed population of tetramers, and constant temperature and activities of all other species. Oxygen activity is the free activity, expressed relative to a standard value. Total oxygen including the bound fraction is a different variable. Derivatives with respect to that total would introduce a mass balance unrelated to the intrinsic slope considered here."
+      ]
+    },
+    {
+      "heading": "One coefficient for each oxygen count",
+      "paragraphs": [
+        "Assign each microscopic state a weight proportional to oxygen activity raised to its number of bound oxygen molecules. This is the equilibrium mass action assumption. Sum the proportionality constants for states with the same count. The resulting coefficient contains their multiplicities as well as their energetics. Dividing by the combined unoccupied weight fixes the arbitrary scale.",
+        "Even at two bound molecules, the occupied sites may be arranged in different ways. Moving weight between arrangements without changing their sum changes no coefficient. This simple invariance explains why the structural distinctions discussed by Ackers and colleagues [2] require information beyond the count distribution. Even exact knowledge of the polynomial leaves some microscopic questions open."
+      ],
+      "equation": "Q(x)=\\sum_{j=0}^4 b_j x^j,\\qquad P(J=j)=\\frac{b_jx^j}{Q(x)},\\qquad b_0=1",
+      "explanation": "$x>0$ is dimensionless oxygen activity, $J$ is the occupied-site count and $b_j$ are nonnegative cumulative weights. $Q$ normalizes the distribution and is positive for positive activity."
+    },
+    {
+      "heading": "Differentiate the weights, then normalize",
+      "paragraphs": [
+        "Differentiation with respect to log activity multiplies each monomial by its count. Consequently the logarithmic derivative of the polynomial is the expected count. Apply the derivative once more. The numerator contributes the second moment, and differentiation of the normalizer subtracts the square of the first moment. The result is the variance, necessarily nonnegative.",
+        "Thus a steep rise in mean occupancy means a wide distribution of counts at that activity. A narrow distribution concentrated around two changes little under a small relative increase in oxygen, because nearly every weight receives a similar multiplier. A mixture of mostly empty and mostly full molecules changes much more: the full weight gains four powers of activity relative to the empty one."
+      ],
+      "equation": "D=x\\frac{d}{dx},\\qquad D\\ln Q=\\langle J\\rangle=4Y,\\qquad D^2\\ln Q=\\operatorname{Var}(J)",
+      "explanation": "$D$ differentiates with respect to $\\ln x$ and $Y$ is fractional saturation. The identities hold even if the four sites have distinct intrinsic affinities."
+    },
+    {
+      "heading": "The reference distribution hidden in a Hill plot",
+      "paragraphs": [
+        "The Hill plot uses the logarithm of occupied to unoccupied site fractions. Its derivative divides the change in saturation by $Y(1-Y)$. Substitution gives a ratio of variances. The denominator is precisely the variance of a binomial count for four independent equivalent sites with the same mean saturation.",
+        "For independent equivalent sites $Q=(1+Kx)^4$ with association factor $K$. The binomial variance gives a slope of one everywhere. At the opposite extreme only the empty and fully occupied states have weight. The slope is then four. The upper bound follows without assuming either model: since $J^2\\leq4J$, subtracting the squared mean bounds the variance by $16Y(1-Y)$.",
+        "At half saturation the denominator becomes one. A midpoint slope therefore equals the numerical variance of the count there. It need not be the maximum slope over the curve, nor the exponent of a global Hill fit. Endrényi and colleagues also emphasize the dependence of slope estimates on assumed saturation [3]. Misstating the top of the curve changes both the odds and the apparent midpoint."
+      ],
+      "equation": "n_H(x)=D\\ln\\frac{Y}{1-Y}=\\frac{\\operatorname{Var}(J)}{4Y(1-Y)}",
+      "explanation": "$n_H$ is a local dimensionless derivative defined for $0<Y<1$. A ratio above one means excess count variance relative to the equivalent independent-site reference."
+    },
+    {
+      "heading": "Heterogeneity can flatten the curve without antagonism",
+      "paragraphs": [
+        "The independent-site baseline needs the word equivalent. Let four independent sites have different occupation probabilities $p_i$ at the same activity. Their variances add, and rearranging the resulting sum gives the expression below. Dispersion of the individual affinities can depress the Hill slope below one even though occupancy at any site has no influence on another.",
+        "For dependent sites there is another contribution: twice the sum of pairwise occupancy covariances. A slope above one requires enough positive covariance to outweigh any heterogeneity penalty. Conversely, a slope of exactly one at a single activity can reflect cancellation between these terms. That value alone cannot prove that four equivalent independent sites generated the curve."
+      ],
+      "equation": "\\operatorname{Var}(J)=4Y(1-Y)-\\sum_{i=1}^4(p_i-Y)^2",
+      "explanation": "For independent binary occupancies, $Y=\\sum_i p_i/4$. The identity follows by expanding $\\sum_i p_i(1-p_i)$ about the mean probability."
+    },
+    {
+      "heading": "Two polynomials with exactly the same midpoint slope",
+      "paragraphs": [
+        "Scale activity so that the midpoint is at one. Consider the two illustrative polynomials below. Both have symmetric coefficients, so at one the expected count is exactly two. In the first case the normalized endpoint probabilities are each one fifth, the adjacent probabilities each one fifth, and the central probability one fifth. The variance is twice the sum of four fifths and one fifth, hence two.",
+        "In the second case the endpoint probabilities are each three thirteenths, the adjacent probabilities each one thirteenth, and the central probability five thirteenths. Its variance is twice the sum of twelve thirteenths and one thirteenth, also two. Yet the probability of exactly two occupied sites has nearly doubled. The examples describe abstract equilibrium distributions rather than estimates for hemoglobin.",
+        "Their low-activity limits differ immediately. The leading saturation is $b_1 x/4$, so the first rises three times as fast in ordinary coordinates. Even perfect agreement on midpoint position and slope does not establish agreement on the wings of the curve."
+      ],
+      "equation": "Q_A=1+x+x^2+x^3+x^4,\\qquad Q_B=1+\\tfrac13x+\\tfrac53x^2+\\tfrac13x^3+x^4",
+      "explanation": "Both polynomials use the same activity scale and unoccupied weight. Their values at one are $5$ and $13/3$ respectively. Normalization is essential before comparing the count probabilities."
+    },
+    {
+      "heading": "Why the tails usually straighten",
+      "paragraphs": [
+        "With nonzero singly occupied weight the low-activity saturation is linear to leading order. At high activity, if both $b_3$ and $b_4$ are positive, the unoccupied fraction approaches $b_3/(4b_4x)$. The logarithmic odds therefore have slope approaching one at both extremes. A constant Hill exponent above one misses those limits even when it describes the middle well.",
+        "The all-or-none polynomial escapes this result because it lacks the intermediate terms used in the expansions. A very small intermediate weight can move the linear regime far out on the activity axis. Absence of a visible tail in a finite range does not establish a zero coefficient."
+      ]
+    },
+    {
+      "heading": "What a complete saturation curve could recover",
+      "paragraphs": [
+        "In the ideal mathematical limit a full equilibrium saturation function contains much more information than its midpoint. Integrating the mean count reconstructs the log polynomial with its normalization fixed. The integrand stays finite near zero for the ordinary four-site case. Within the assumed model the coefficients are then unique, although noisy partial information does not supply that ideal function.",
+        "This separates three levels of interpretation. A local Hill slope quantifies a fluctuation, the polynomial specifies probabilities of counts, and a structural model assigns those counts to configurations. The first can constrain the second and the second can challenge the third. Neither inversion uniquely identifies how the tetramer switches between the structures discussed in the hemoglobin literature [1] [2]."
+      ],
+      "equation": "\\ln Q(x)=4\\int_0^x\\frac{Y(u)}{u}\\,du",
+      "explanation": "Here $u$ is a dummy activity variable. The integration constant is zero because $Q(0)=1$. This inversion presumes the same equilibrium system throughout the activity range."
+    }
+  ],
+  "references": [
+    {
+      "title": "The stereochemical mechanism of the cooperative effects in hemoglobin revisited",
+      "url": "https://doi.org/10.1146/annurev.biophys.27.1.1",
+      "locator": "Max Ferdinand Perutz (1998), abstract: structural interpretation of alternative affinity states in four-subunit hemoglobin"
+    },
+    {
+      "title": "Molecular Code for Cooperativity in Hemoglobin",
+      "url": "https://doi.org/10.1126/science.1553532",
+      "locator": "Gary K. Ackers (1992), abstract: intermediate ligation configurations and proposed coupling between structural levels"
+    },
+    {
+      "title": "Evaluation of Hill Slopes and Hill Coefficients when the Saturation Binding or Velocity is not Known",
+      "url": "https://doi.org/10.1111/j.1432-1033.1975.tb03931.x",
+      "locator": "László Endrényi (1975), abstract: local Hill slopes and sensitivity to assumed saturation"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Occupancy weights",
+      "Count variance",
+      "Local Hill slope"
+    ],
+    "caption": "Normalizing the binding weights gives an oxygen count distribution whose variance, relative to independent sites, sets the local slope."
+  }
+}

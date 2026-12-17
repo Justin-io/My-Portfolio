@@ -1,0 +1,106 @@
+{
+  "id": 79,
+  "title": "Translation as an exclusion process: density, queues and current",
+  "summary": "An abstract traffic model of translation shows why crowded and nearly empty tracks can carry the same current, even when particles occupy several sites.",
+  "tags": [
+    "Translation",
+    "Exclusion processes",
+    "Statistical mechanics"
+  ],
+  "sections": [
+    {
+      "heading": "Can a busy track carry little traffic?",
+      "paragraphs": [
+        "Imagine a one-way track divided into discrete sites. A particle moves forward when space permits, waits when blocked and never passes its neighbor. This abstraction captures a particular aspect of translation: ribosomes occupy space along a shared message. Shaw and colleagues formalized the analogy with a driven lattice gas of extended objects [1]. The abstraction deliberately omits the chemistry of each advance.",
+        "Two natural summaries of such a system are how many particles are present and how many cross a given point per time. The first is a stock, the second a flow. High occupancy can accompany a high flow, but it can equally reflect long waits. Can density alone even distinguish which side of a traffic maximum a system occupies?",
+        "We start with a closed ring because there the combinatorics can be worked out without assigning entry and exit rules. The ring is a mathematical reference, not a claim about the geometry of translation. Its current counts crossings, whereas a completion rate requires an open track. Distinguishing these quantities prevents a useful analogy from becoming a misleading biological identity."
+      ]
+    },
+    {
+      "heading": "Only a particle next to a hole can move",
+      "paragraphs": [
+        "Let each point particle attempt a forward jump at constant rate $p$ in continuous time. Attempts are independent and a move succeeds only if the target is empty. The instantaneous crossing rate of a bond is therefore either zero or $p$. Averaging requires a two-site probability. An occupancy profile alone generally provides only one-site probabilities.",
+        "Expand the average as the product of mean occupancy and mean vacancy minus the covariance of neighboring occupancies. Positive covariance groups similar sites together, reducing the number of particle-hole boundaries. An alternating half-filled configuration has every particle free to move. A single continuous block at the same density has exactly one movable particle. These configurations have the same total occupancy but radically different instantaneous traffic."
+      ],
+      "equation": "J_i=p\\,\\mathbb E[\\eta_i(1-\\eta_{i+1})],\\qquad \\frac{d\\mathbb E[\\eta_i]}{dt}=J_{i-1}-J_i",
+      "explanation": "$\\eta_i$ is one for an occupied site and zero otherwise. $J_i$ is the expected number of crossings per time over the bond leaving site $i$. Conservation gives a common current in a stationary track interior without sources or losses."
+    },
+    {
+      "heading": "Why a product formula works on a uniform ring",
+      "paragraphs": [
+        "For a periodic binary string, the number of occupied-to-empty boundaries equals the number of empty-to-occupied boundaries. One counts possible outgoing jumps, the other possible incoming jumps from predecessor configurations. Equal transition rates therefore make a uniform distribution over configurations of fixed particle number stationary. Individual jumps remain directional: equality of total flows is weaker than pairwise reversibility.",
+        "Given an occupied site, exactly $L-N$ of the remaining $L-1$ sites are vacant. Uniformity makes the next site a uniformly selected member of those remaining sites. Multiplying by the occupancy probability gives the exact finite-ring current. The familiar product of density and vacancy fraction emerges only in the large-system limit at fixed density."
+      ],
+      "equation": "J=p\\frac{N}{L}\\frac{L-N}{L-1}\\ \\longrightarrow\\ p\\rho(1-\\rho),\\qquad \\rho=N/L",
+      "explanation": "$L>1$ is the number of sites and $N$ the number of particles. Finite-size conditioning slightly increases the conditional vacancy probability relative to its unconditional value for an occupied starting site."
+    },
+    {
+      "heading": "Two densities, one current",
+      "paragraphs": [
+        "For a given current strictly between zero and $p/4$, the limiting quadratic has two roots. They sum to one. On the sparse branch there are few particles but most can move; on the crowded branch many particles compete for few holes. At zero current the two extremes are completely empty and completely full. Interpreting low current as a shortage of particles would be exactly wrong at one endpoint.",
+        "The mean speed of a randomly chosen particle is total jumps per time divided by particle number. For positive density it tends to $p(1-\\rho)$ in sites per time. Consequently the two branches share a crossing rate but differ in speed and typical occupancy. Even a known current cannot determine the time spent traversing a given distance without an additional constraint."
+      ],
+      "equation": "\\rho_\\pm=\\frac{1\\pm\\sqrt{1-4J/p}}{2},\\qquad \\frac{dJ}{d\\rho}=p(1-2\\rho)",
+      "explanation": "These relations use the homogeneous infinite-ring limit. At half occupancy the two roots coincide and the derivative vanishes. Near this maximum small current differences correspond to comparatively large density differences."
+    },
+    {
+      "heading": "When one particle covers several sites",
+      "paragraphs": [
+        "Now let each particle occupy $\\ell$ consecutive sites while each jump advances by one. Describe the ring by the gaps of empty sites ahead of the particles. The total number of holes is $H=L-\\ell N$. A jump transfers a hole from the moving particle’s forward gap to its rear gap. Each nonempty gap contributes one possible transition, irrespective of its length.",
+        "In the frame of a labeled particle the stationary gap compositions are uniform: the number of possible incoming transfers equals the number of nonempty recipient gaps, which also counts outgoing transfers. There are $\\binom{H+N-1}{N-1}$ ways to distribute the holes. Requiring a given gap to be positive reserves one hole and leaves $H-1$ to distribute. The ratio gives a movement probability $H/(H+N-1)$ for $H>0$.",
+        "Multiplying by the density of particle fronts gives the large-ring expression below, consistent with the extended-object setting of Shaw and colleagues [1]. Counting covered sites instead of fronts would multiply the density by $\\ell$ and change the interpretation of a crossing."
+      ],
+      "equation": "J=p\\rho\\frac{1-\\ell\\rho}{1-(\\ell-1)\\rho},\\qquad 0\\leq\\rho\\leq1/\\ell",
+      "explanation": "$\\rho=N/L$ counts particles per original site. Coverage is $\\ell\\rho$. At $\\ell=1$ the point-particle law returns. Full coverage leaves no movable gap."
+    },
+    {
+      "heading": "Where the peak moves",
+      "paragraphs": [
+        "Differentiating the extended current gives a numerator proportional to $1-2\\ell\\rho+\\ell(\\ell-1)\\rho^2$. The physical root gives the peak below. The peak particle density decreases with footprint, while the fraction covered at the peak increases. Thus even the direction of a density comparison depends on whether the count concerns particles or occupied sites.",
+        "The distinction has a geometric explanation. The relevant obstruction is the next site beyond a particle’s front. Sites occupied by its own body never enter that particular vacancy test. Treating covered sites as independent point particles would wrongly make a particle compete with itself and would miss the gap constraint."
+      ],
+      "equation": "\\rho_* = \\frac{1}{\\ell+\\sqrt{\\ell}},\\qquad J_* = \\frac{p}{(1+\\sqrt{\\ell})^2}",
+      "explanation": "The star marks the maximum of the uniform ring current. The corresponding occupied fraction is $\\sqrt{\\ell}/(1+\\sqrt{\\ell})$, which equals one half only for a unit footprint."
+    },
+    {
+      "heading": "A queue can travel against the particles",
+      "paragraphs": [
+        "The sign of the current derivative has a second interpretation. Suppose that on a very long uniform track each broad region is approximately stationary at its local density. Conservation then gives a continuum equation relating the time derivative of density to minus the spatial derivative of current. Linearizing about a constant density yields a traveling disturbance with speed equal to the current derivative.",
+        "On the crowded branch this speed is negative. A small density fluctuation travels backward as vacancies work their way through the queue, even though no particle ever jumps backward. This prediction concerns a slowly varying collective profile under a local equilibrium approximation. It does not give a trajectory for any particular particle or an exact law at a sharp boundary."
+      ]
+    },
+    {
+      "heading": "What changes when the track has ends?",
+      "paragraphs": [
+        "Entry and exit break the counting argument for uniform periodic configurations. Local differences in jump rates also destroy its equal-rate premise. Shaw and colleagues distinguish exact closed-system results from their treatment of open and nonuniform systems [1]. A queue near a slow region can coexist with a sparse region elsewhere while conservation keeps their stationary currents equal. Substituting a track-wide mean density into the ring law would discard that spatial organization.",
+        "Ciandrini and colleagues interpreted translation output in terms of both entry and elongation dynamics [2]. Lesnik and colleagues described a conditional limit associated with a slow region under their assumed traffic model [3]. These statements address different regimes. A bottleneck bounds flow only when sufficient traffic reaches it; an almost empty upstream track can leave that bound irrelevant.",
+        "The useful conclusion is a restriction on inference. Occupancy reports where particles spend time. Current counts successful advances. Exclusion connects the two through available gaps, and boundaries determine which configurations occur. The exact ring calculation shows why neither a dense profile nor a single crossing rate reconstructs the underlying traffic on its own."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Totally asymmetric exclusion process with extended objects: a model for protein synthesis",
+      "url": "https://doi.org/10.1103/physreve.68.021910",
+      "locator": "Shaw LB (2003), abstract: exact closed-system results and distinct approximations for open systems with extended particles"
+    },
+    {
+      "title": "Ribosome traffic on mRNAs maps to gene ontology: genome-wide quantification of translation initiation rates and polysome size regulation",
+      "url": "https://doi.org/10.1371/journal.pcbi.1002866",
+      "locator": "Ciandrini L (2013), abstract: joint dependence of inferred output on entry and elongation dynamics"
+    },
+    {
+      "title": "Ribosome traffic in E. coli and regulation of gene expression",
+      "url": "https://doi.org/10.1006/jtbi.1999.1047",
+      "locator": "Lesnik T (2000), abstract: conditional traffic predictions from a model of nonuniform local translation rates"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Occupied sites",
+      "Available gaps",
+      "Particle current"
+    ],
+    "caption": "Occupancy supplies potential movers, but only particles with a forward gap contribute to instantaneous current. The two constraints compete."
+  }
+}

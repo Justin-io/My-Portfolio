@@ -1,0 +1,108 @@
+{
+  "id": 82,
+  "title": "Phase coexistence in cells: what a droplet can and cannot prove",
+  "summary": "Round cellular puncta can arise from different physical mechanisms. Free energy, mass balance and binding models clarify the evidence for phase coexistence.",
+  "tags": [
+    "Phase coexistence",
+    "Biomolecular condensates",
+    "Cell biophysics"
+  ],
+  "sections": [
+    {
+      "heading": "What does a round spot establish?",
+      "paragraphs": [
+        "A small round region in a cell contains more of a visible component than its surroundings. It is natural to call the region a droplet. The word can describe a shape, a material that flows, or a region of one phase coexisting with another. These are three different claims. Which of them follows from the spatial pattern alone?",
+        "Hyman and colleagues review evidence for liquid compartments formed by phase separation in cells [1]. That physical interpretation has consequences beyond appearance. In a simple equilibrium model the two bulk compositions are linked by a free energy condition, and the amounts of each phase are linked by conservation. Neither condition mentions a particular shape.",
+        "There is also a competing explanation. A component may bind preferentially to sites that are already clustered in space. Muzzopappa and colleagues explicitly compared that scenario with phase separation and found that some commonly used indicators failed to distinguish the two [2]. The question is therefore one of physical inference even if the spatial image itself is perfectly accurate."
+      ]
+    },
+    {
+      "heading": "The free energy cost of staying uniform",
+      "paragraphs": [
+        "Start with a binary, incompressible mixture at fixed temperature and volume. A composition $c$ denotes the volume fraction of one component. Let $f(c)$ be the free energy per volume of a constrained homogeneous state. This last qualification matters: the equilibrium system may lower its energy by abandoning homogeneity. We initially neglect the interface between macroscopic regions.",
+        "Consider a fraction $\\lambda$ of the total volume at a high composition and the remainder at a low composition. Conservation fixes their weighted mean. The bulk free energy of that arrangement lies on the chord joining the two points on the homogeneous free energy graph. If the chord lies below the graph at the mean composition, the uniform state has a lower-energy competitor.",
+        "This argument compares possible states. It says nothing about how fast one state can become another. A uniform state may resist all sufficiently small local changes while a large redistribution would lower its free energy. That distinction becomes important when a snapshot shows no visible droplets."
+      ],
+      "equation": "\\bar c=(1-\\lambda)c_a+\\lambda c_b,\\qquad f_{\\rm mix}=(1-\\lambda)f(c_a)+\\lambda f(c_b)",
+      "explanation": "$c_a<c_b$ are candidate bulk compositions, $\\bar c$ is the conserved mean and $f_{\\rm mix}$ excludes surface contributions. All compositions and $\\lambda$ are dimensionless."
+    },
+    {
+      "heading": "Why a tangent must touch twice",
+      "paragraphs": [
+        "Minimize the chord energy while holding the mean fixed. Introduce a multiplier $m$ for conservation. Varying each endpoint separately gives the same derivative $m$ at both endpoints. Varying the volume fraction gives equality of the intercepts of the two tangent lines. The lines therefore coincide. For global equilibrium the common line must support the graph from below, since an even lower allowed state would supersede it.",
+        "For an incompressible binary system with the chosen composition coordinate, the derivative represents an exchange free energy per volume. Equality of slopes removes the bulk drive for exchanging material. Equality of intercepts ensures that reallocating volume between regions is also balanced under the composition constraint. Equal slopes alone would leave the second condition undecided."
+      ],
+      "equation": "f'(c_a)=f'(c_b)=\\frac{f(c_b)-f(c_a)}{c_b-c_a}=m",
+      "explanation": "The common tangent applies to interior compositions with both phases present and differentiable $f$. The bulk approximation neglects curvature effects, external fields and sustained chemical driving."
+    },
+    {
+      "heading": "A shape-free prediction from conservation",
+      "paragraphs": [
+        "Once the endpoints are fixed, changing the total composition along the same coexistence interval changes the volume fraction of dense material. The dilute concentration remains fixed in this ideal model. This is the origin of concentration buffering in the binary equilibrium picture. Extra material changes the allocation of volume rather than shifting the two bulk compositions.",
+        "The volume fraction is not the fraction of all molecules of the component that lie in the dense phase. For positive mean composition the latter is $\\lambda c_b/\\bar c$ in this volume convention. A small dense volume can therefore account for a substantial amount of material. A count of visible spots cannot supply either fraction without information about their volumes and compositions.",
+        "At the dilute endpoint the dense volume tends to zero, although the difference between the two coexistence compositions remains finite away from a critical point. Lack of a conspicuous dense region near that endpoint is entirely consistent with the underlying free energy having a coexistence interval."
+      ],
+      "equation": "\\lambda=\\frac{\\bar c-c_a}{c_b-c_a},\\qquad c_a\\leq\\bar c\\leq c_b",
+      "explanation": "This lever rule follows by solving conservation for $\\lambda$. Outside the interval it would yield an inadmissible fraction. At coincident endpoints the two-phase interpretation of the ratio fails."
+    },
+    {
+      "heading": "A uniform state can be locally stable inside the interval",
+      "paragraphs": [
+        "Consider the illustrative free energy below with two equally deep minima. The horizontal line at zero touches both minima and lies below the curve. Every mean between them admits a two-region state whose bulk free energy is zero. Yet the curvature is positive close to each minimum, including points strictly inside the coexistence interval.",
+        "For an equal-volume composition fluctuation of size $\\delta$ in opposite directions, the average change in energy density begins with $f''(c)\\delta^2/2$. Positive curvature penalizes that small fluctuation. Negative curvature favors it in the bulk approximation. Thus the range where small fluctuations lower the free energy is narrower than the range where a macroscopic split is favorable. The two boundaries answer different questions."
+      ],
+      "equation": "f(c)=B[(c-c_0)^2-a^2]^2,\\qquad f''(c)=4B[3(c-c_0)^2-a^2]",
+      "explanation": "$B>0$ sets the energy density scale and $c_0\\pm a$ are distinct minima inside the physical interval, with $a>0$. Negative curvature occurs only for $|c-c_0|<a/\\sqrt3$."
+    },
+    {
+      "heading": "A round enrichment without a phase transition",
+      "paragraphs": [
+        "Suppose instead that freely dispersed molecules have uniform concentration $u$ and encounter independent binding sites with a spatially varying local capacity $s(\\mathbf x)$. Under equilibrium single-site binding the occupied fraction is $u/(K+u)$. A circular patch of sites therefore produces a circular patch of enrichment even if the free molecules have no tendency to demix.",
+        "In the dilute limit the ratio of total local to free concentration approaches $1+s/K$. It can be large and nearly independent of concentration. At high free concentration the bound contribution approaches the fixed capacity, so the contrast relative to the background eventually declines. The entire response is smooth for positive $K$. There is no pair of compositions selected by a common tangent in this model.",
+        "Even exchange of molecules with the surroundings is compatible with reversible binding. This explains conceptually why apparent mobility and enrichment can coexist without establishing phase separation, consistent with the alternative examined in [2]."
+      ],
+      "equation": "c_{\\rm tot}(\\mathbf x)=u+s(\\mathbf x)\\frac{u}{K+u}",
+      "explanation": "Here $c_{\\rm tot}$, $u$, $s$ and the dissociation constant $K$ use concentration units rather than volume fractions. The site pattern is imposed, and bound and free contributions are assumed equally visible."
+    },
+    {
+      "heading": "Why real droplets need not follow the binary rule",
+      "paragraphs": [
+        "Positive isotropic interfacial tension favors small area at fixed volume. A sphere minimizes area for an isolated domain in three dimensions, but confinement or contact with another surface changes the geometry. Moreover surface energy per volume for a sphere is $3\\gamma/R$ for tension $\\gamma$ and radius $R$. As radius decreases, neglecting the interface becomes progressively less justified.",
+        "Composition adds a second complication. Espinosa and colleagues describe a multicomponent model in which network connectivity affects both stability and condensate composition [3]. With multiple independent composition coordinates, coexistence pairs can vary across a family of lines joining different endpoints. A change in overall composition can move between those lines. The concentration of one component in the dilute phase need not remain constant even at equilibrium.",
+        "The binary lever rule is consequently a precise conditional prediction, not a universal definition of a cellular droplet. Its failure could reflect changing partners, surface terms or a system maintained away from equilibrium. Its apparent success over a narrow range does not by itself eliminate alternative mechanisms."
+      ]
+    },
+    {
+      "heading": "Three claims worth keeping separate",
+      "paragraphs": [
+        "Spatial enrichment concerns where a component is found. Liquid behavior concerns how material rearranges. Phase coexistence concerns which bulk states can share material and volume at equilibrium. A round outline can be consistent with all three, but the binding counterexample shows why it cannot establish the third. Conversely, the common tangent construction does not require any particular outline.",
+        "The strongest reading of a droplet observation therefore depends on which relationships the evidence supports. A spatial pattern can motivate a thermodynamic explanation. The additional content of that explanation lies in linked compositions, conservation and the free energy comparison, with explicit limits on applying an equilibrium binary model to a finite cell."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Liquid-Liquid Phase Separation in Biology",
+      "url": "https://doi.org/10.1146/annurev-cellbio-100913-013325",
+      "locator": "Anthony A. Hyman (2014), abstract: physical interpretation of liquid compartments without surrounding membranes"
+    },
+    {
+      "title": "Detecting and quantifying liquid–liquid phase separation in living cells by model-free calibrated half-bleaching",
+      "url": "https://doi.org/10.1038/s41467-022-35430-y",
+      "locator": "Fernando Muzzopappa (2022), abstract: comparison of phase separation with binding to clustered sites"
+    },
+    {
+      "title": "Liquid network connectivity regulates the stability and composition of biomolecular condensates with many components",
+      "url": "https://doi.org/10.1073/pnas.1917569117",
+      "locator": "Jorge Rene Espinosa (2020), abstract: dependence of stability and composition on connectivity in a multicomponent model"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Spatial enrichment",
+      "Bulk compositions",
+      "Coexistence test"
+    ],
+    "caption": "A bright region indicates local enrichment under a suitable signal model. Coexistence additionally constrains the compositions and relative volumes of both regions."
+  }
+}

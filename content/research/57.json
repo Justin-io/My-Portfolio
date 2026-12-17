@@ -1,0 +1,102 @@
+{
+  "id": 57,
+  "title": "Wearable heart rate bias and limits of agreement",
+  "summary": "Repeated readings can make a wearable comparison look precise. The relevant uncertainty depends on whether the target is a moment, a person or an average.",
+  "tags": [
+    "Wearable sensors",
+    "Bland–Altman analysis",
+    "Repeated measures"
+  ],
+  "sections": [
+    {
+      "heading": "Which reading does an agreement claim cover?",
+      "paragraphs": [
+        "A wrist monitor and a chest monitor can trace nearly identical rises and falls while disagreeing on the heart rate at every moment. Conversely, two monitors can agree closely at rest yet show little correlation there because the observed rates occupy a narrow range. What would justify treating a reading from one as a substitute for the other?",
+        "Bland and Altman explain why correlation is misleading for that comparison [1]. Their later work distinguishes repeated observations of a changing underlying quantity from repeated measurements of a stable one [2]. Heart rate traces bring those issues together: the value changes, some people contribute many more observations than others, and agreement can depend on the phase of activity [3] [4].",
+        "The mathematical question here is what distribution a published pair of limits could describe. An individual reading from a new wearer, the average of a session and a further reading from someone whose typical discrepancy is already known are three different predictions. Confusing them can make a precisely estimated interval answer the wrong question."
+      ]
+    },
+    {
+      "heading": "Why tracking is easy to mistake for agreement",
+      "paragraphs": [
+        "Let $W$ be the wrist reading and $R$ the reference reading, in beats per minute at a corresponding time. Define $D=W-R$, so positive differences mean the wrist reading is higher. If $W=R+c$ for a fixed offset $c$, the Pearson correlation is one whenever $R$ has positive finite variance. Yet every substitution incurs the offset. A positive change of scale can likewise preserve perfect correlation while making the discrepancy grow with the rate.",
+        "An even more revealing case has no systematic offset. Suppose each reading equals a shared true value plus an independent, centered error. Assume the errors are independent of the true value. Then the covariance of the readings equals the variance of the true value. The shared signal vanishes on subtraction."
+      ],
+      "equation": "\\rho_{WR}=\\frac{v}{\\sqrt{(v+a)(v+b)}},\\qquad \\operatorname{Var}(D)=a+b",
+      "explanation": "Here $v$ is the variance of true rates and $a,b$ are the error variances of the two devices. For fixed positive error variances, increasing $v$ drives the correlation toward one without narrowing the difference distribution. This is an illustrative decomposition of the concern in [1], not a model fitted to a particular device."
+    },
+    {
+      "heading": "Bias is the middle of the story",
+      "paragraphs": [
+        "Mean bias is the expected signed difference. Opposite errors can cancel: a distribution equally split between $-c$ and $c$ has zero bias and an absolute error of $c$ on every occasion for positive $c$. A difference plot against the paired average can reveal whether the middle or the spread changes over the range. Neither device has to be declared error-free to construct that plot.",
+        "For an approximately normal, stable distribution of independent paired differences, the familiar limits estimate a central range for individual differences. Their distance from the center is proportional to the standard deviation of differences. The standard error of the estimated center answers a different question.",
+        "Even the horizontal axis of a difference plot deserves care. For the paired average $M=(W+R)/2$, expanding the covariance gives $\\operatorname{Cov}(D,M)=(\\operatorname{Var}(W)-\\operatorname{Var}(R))/2$. Unequal error variances in the preceding model can thus induce a trend against the average even when neither device has a rate-dependent mean error. A visible slope invites interpretation; it does not uniquely identify a calibration problem in the wrist device."
+      ],
+      "equation": "\\widehat L_{\\pm}=\\bar D\\pm1.96s_D,\\qquad \\operatorname{SE}(\\bar D)\\approx\\frac{s_D}{\\sqrt n}",
+      "explanation": "Here $n$ counts independent pairs, $\\bar D$ is their mean and $s_D$ their sample standard deviation. The limits estimate the population's central 95 percent range under normality. They have sampling uncertainty of their own. The standard error on the right describes uncertainty about mean bias, not the width of that range [1] [2]."
+    },
+    {
+      "heading": "The wearer remains in a session average",
+      "paragraphs": [
+        "To see why repeated pairs change the calculation, write $D_{ij}=\\mu+B_i+E_{ij}$ for person $i$ at occasion $j$. The centered term $B_i$ is a persistent person-specific deviation. The centered term $E_{ij}$ describes fluctuations around that person's typical difference. For this argument the two components are independent, with variances $\\tau^2$ and $\\sigma^2$, and fluctuations at distinct times are independent.",
+        "Two differences from the same person share $B_i$, so their covariance is $\\tau^2$. The average of a session still contains that entire term. Only the fluctuations are divided across independent occasions. This is a simple special case of the clustered problem distinguished in [2]."
+      ],
+      "equation": "\\operatorname{Var}(D_{ij})=\\tau^2+\\sigma^2,\\qquad \\operatorname{Var}(\\bar D_i)=\\tau^2+\\frac{\\sigma^2}{m}",
+      "explanation": "The average $\\bar D_i$ covers $m$ occasions for a randomly drawn wearer. Even infinitely many independent occasions do not remove the between-person variance. For a known wearer with exactly known $B_i$, prediction instead centers on $\\mu+B_i$ and only the fluctuation variance remains for a single reading."
+    },
+    {
+      "heading": "An extra minute and an extra person",
+      "paragraphs": [
+        "Suppose there are $k$ independent wearers, each contributing $m$ readings. The variance of the grand mean is then $\\tau^2/k+\\sigma^2/(km)$. Treating every row as independent gives $(\\tau^2+\\sigma^2)/(km)$. The discrepancy between these expressions is largest in relative terms when differences persist within people. With no within-person fluctuation, copying the same history into more time rows would appear to improve precision indefinitely under the second calculation.",
+        "Serial dependence changes even the within-person term. The variance of an average is the sum of all pairwise covariances, including variances on the diagonal, divided by $m^2$. Positive off-diagonal covariances make averaging less effective than the independent formula suggests. Unequal record counts introduce a separate issue: pooling rows weights wearers by observed duration. Equal weighting of wearers and equal weighting of observed moments describe different populations if duration is related to disagreement."
+      ]
+    },
+    {
+      "heading": "Activity can move both limits",
+      "paragraphs": [
+        "Page and colleagues report lower concordance during warm-up than during seated rest or recovery in their community exercise comparison. They also report the greatest relative errors during warm-up [3]. Moghaddam and colleagues report relatively strong agreement at rest and poorer accuracy during short, intense full-body activity [4]. These are different populations, devices and comparisons. They support questioning a pooled summary, without establishing a common correction for motion.",
+        "Concordance in [3] is not the Pearson correlation used in the counterexample. Nor can a relative error percentage be substituted directly for a difference in beats per minute. The common lesson concerns conditioning. If $A$ denotes activity, a pooled variance combines the typical spread inside activities with the variation of their centers."
+      ],
+      "equation": "\\operatorname{Var}(D)=\\mathbb E[\\operatorname{Var}(D\\mid A)]+\\operatorname{Var}(\\mathbb E[D\\mid A])",
+      "explanation": "The expectation weights activities according to the target mixture. Changing time spent in each activity can move both pooled limits even if agreement within every activity is unchanged. A mixture need not be normal, so its mean and variance need not determine its central quantiles."
+    },
+    {
+      "heading": "Reading a pair of limits responsibly",
+      "paragraphs": [
+        "An interval for a session average may be entirely appropriate for a report about average rate. Applying it to individual moments would discard the fluctuation term that averaging removed. A narrow confidence interval around mean bias resolves neither problem. Finally, a chest comparator supplies a reference for differences; without additional assumptions the disagreement cannot be apportioned uniquely between the devices.",
+        "In particular, an error shared equally by both devices disappears on subtraction. Excellent agreement is compatible with both readings being displaced from the true rate by the same amount.",
+        "The strongest interpretation names the sign convention, the wearer and activity population, the time unit and the uncertainty of the limits. Whether that range is acceptable depends on a tolerance supplied by the intended use. Agreement analysis can describe how often differences approach that tolerance; the distribution of device readings alone cannot decide what the tolerance should be."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Statistical methods for assessing agreement between two methods of clinical measurement",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/2868172/",
+      "locator": "Bland JM (1986), abstract: limitations of correlation for evaluating agreement and the relation to repeatability"
+    },
+    {
+      "title": "Agreement between methods of measurement with multiple observations per individual",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17613642/",
+      "locator": "Bland JM (2007), abstract: repeated measurements with changing or stable underlying quantities"
+    },
+    {
+      "title": "Heart Rate Monitoring Among Breast Cancer Survivors: Quantitative Study of Device Agreement in a Community-Based Exercise Program",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38900505/",
+      "locator": "Page LL (2024), abstract: stage-specific concordance and relative errors in a community exercise program"
+    },
+    {
+      "title": "Impact of Anatomical Placement on the Accuracy of Wearable Heart Rate Monitors During Rest and Various Exercise Intensities",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41516615/",
+      "locator": "Moghaddam M (2025), abstract: activity-dependent agreement of wearable monitors with a chest strap"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Paired differences",
+      "Sources of variation",
+      "Prediction target"
+    ],
+    "caption": "Separate persistent differences between people from fluctuations within a person to see which variation survives averaging over a session."
+  }
+}

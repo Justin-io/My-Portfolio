@@ -1,0 +1,95 @@
+{
+  "id": 89,
+  "title": "Why chromosome contact frequency cannot determine physical distance",
+  "summary": "A contact count emphasizes close encounters. Probability bounds and a counterexample explain why more contact can coexist with a larger mean separation.",
+  "tags": [
+    "Chromosome conformation",
+    "Hi-C",
+    "Spatial distance"
+  ],
+  "sections": [
+    {
+      "heading": "How can the pair with more contacts also be farther apart?",
+      "paragraphs": [
+        "Consider two pairs of chromosome loci. One pair occasionally comes very close but otherwise lies far apart. The second spends most of its time at a modest separation, just outside what counts as contact. The first can win a count of close encounters and still have the larger average separation. Neither ranking needs to be wrong.",
+        "Fudenberg and Imakaev discuss this apparent conflict between chromosome conformation capture and distances reported by fluorescence in situ hybridization, or FISH. They demonstrate the distinction in data and polymer models, including models with dynamic loops [1]. Shi and Thirumalai give an account in terms of heterogeneous chromosome conformations across a population [2]. The mathematical issue precedes any particular explanation for the heterogeneity: a contact probability and a mean distance are different summaries of a distribution.",
+        "How much distance information could one recover even from an ideal contact measurement? Giving the measurement every advantage makes the underlying limit clear. Assume that an exact probability is known, every configuration is weighted appropriately and the physical criterion for contact is specified without error. Even then, the inverse problem usually has many answers."
+      ]
+    },
+    {
+      "heading": "One point on a cumulative curve",
+      "paragraphs": [
+        "Let $R$ be the nonnegative distance between two specified loci in a randomly selected configuration. Suppose a contact is registered exactly when $R$ is no greater than a fixed radius $a$. Its probability is then the cumulative distribution function evaluated at one point. The mean distance, by contrast, can be written as the area above that cumulative curve and below one over the entire positive axis.",
+        "The area identity follows by writing each distance as the length of the interval from zero to that distance. At a given position $r$, the fraction of those intervals still extending beyond it is $\\Pr(R>r)$. Adding those fractions over all positions counts the average interval length. A single value of the curve cannot usually determine its entire area.",
+        "This ideal threshold should not be confused with a literal description of a normalized Hi-C matrix entry. The distinction between capture and imaging readouts is central to [1]. Here the threshold deliberately sets aside additional uncertainties so that a failure of uniqueness cannot be blamed on them."
+      ],
+      "equation": "p_a=F_R(a),\\qquad \\mathbb E[R]=\\int_0^\\infty [1-F_R(r)]\\,dr",
+      "explanation": "Here $F_R(r)=\\Pr(R\\le r)$, and the mean is assumed finite. The probability is dimensionless; the integral has units of length. A whole cumulative distribution would determine the mean, whereas one ordinate generally cannot."
+    },
+    {
+      "heading": "A ranking reversal with no fitted parameters",
+      "paragraphs": [
+        "Use the contact radius as a unit of distance. For pair A, assign equal probability to separations $a/2$ and $5a$. For pair B, put all the probability at $3a/2$. These are hypothetical probability distributions chosen for transparent arithmetic. Pair A contacts in half the configurations; pair B never contacts. Yet the mean for A is $11a/4$, compared with just $3a/2$ for B.",
+        "The result does not depend on sharp point masses. Replacing each value by a narrow symmetric interval that stays on the same side of the threshold leaves both means and both probabilities intact. The distant component of A does the work: moving it from $5a$ to $2a$ reduces the mean to $5a/4$, reversing the mean ranking without changing either contact probability.",
+        "The cumulative curves cross. Near $a$, A has accumulated more probability. Beyond $3a/2$ but below $5a$, B has accumulated more. If one cumulative curve instead lay everywhere above the other, its mean could not be larger, by the area identity. This stronger ordering is precisely what a single threshold cannot establish."
+      ]
+    },
+    {
+      "heading": "What can be bounded without a polymer model?",
+      "paragraphs": [
+        "Suppose an independent geometric argument supplies an upper limit $D>a$ on all separations. The fraction $p_a$ lies between zero and $a$, and its complement lies above $a$ but at most $D$. Assigning each group to its smallest or largest possible distance gives distribution-free limits on the mean. This is more informative than simply saying the distance is unknown.",
+        "At certainty of contact the upper bound shrinks to $a$, but the mean can still be anywhere from zero to $a$. At zero contact the lower endpoint approaches $a$, and the allowed range can be nearly as wide as the entire system. Without a finite upper limit, any positive fraction outside the threshold permits an arbitrarily large mean in the mathematical model."
+      ],
+      "equation": "a(1-p_a)\\le\\mathbb E[R]\\le a p_a+D(1-p_a)",
+      "explanation": "These bounds assume only $0\\le R\\le D$ and the stated threshold. The lower endpoint is an infimum when some mass lies strictly above $a$. A physical minimum separation or additional distributional information would tighten the interval."
+    },
+    {
+      "heading": "More than one threshold narrows the uncertainty",
+      "paragraphs": [
+        "If the cumulative fraction were also known at a second radius $b$ between $a$ and $D$, the difference $F_R(b)-F_R(a)$ would give the mass in the intervening shell. Applying the same endpoint argument shell by shell bounds its contribution to the mean. For a partition of the full range, the gap between the resulting upper and lower bounds is the sum of shell widths weighted by their probabilities. It cannot exceed the widest shell. This explains exactly what extra information a more complete distance distribution provides, without requiring any particular model of folding."
+      ]
+    },
+    {
+      "heading": "When a conversion curve can work",
+      "paragraphs": [
+        "Suppose all pairs being compared share the same distributional shape up to a change of scale. Write $R=sX$, with $s$ a positive length and $X$ a dimensionless random variable with known distribution. If its cumulative curve is strictly increasing through the relevant range, the measured probability fixes the scale. The mean then follows because the standardized mean is known too.",
+        "This calculation explains the appeal of a monotone contact-to-distance relation. Its predictive power comes from assuming that the same scale controls the near tail and the body of the distribution. In a mixture, changing the fraction in a close state and changing the spread of the distant state are two separate freedoms. No single fitted scale need track both. The heterogeneous account in [2] gives a concrete physical setting for this concern."
+      ],
+      "equation": "p_a=F_X(a/s),\\qquad \\mathbb E[R]=\\frac{a\\,\\mathbb E[X]}{F_X^{-1}(p_a)}",
+      "explanation": "The inversion requires a known shape, an interior probability and a unique positive quantile. The counterexample violates the common-shape premise. A conversion derived under that premise should therefore be interpreted as a model prediction rather than a geometric identity."
+    },
+    {
+      "heading": "Why an entire map still needs an ensemble",
+      "paragraphs": [
+        "One might hope that nearby entries in a contact map restore the missing information. Shared geometry does impose constraints: distances in a single configuration must satisfy triangle inequalities. But pairwise contact frequencies do not say which encounters occurred together. For example, two events each occurring half the time can always coincide or can alternate perfectly. The marginal frequencies are identical in those two cases.",
+        "This distinction matters for reading a block of enriched contacts. Fudenberg and colleagues describe a model in which domains emerge from multiple dynamically forming loops [3]. A map representing such an ensemble need not correspond to one structure in which all the enriched pairs are close simultaneously. Polymer connectivity restricts the possible ensembles, yet specifying connectivity is already additional physical information.",
+        "The apparent paradox therefore has a practical interpretation for readers of chromosome maps. An increased close-encounter fraction is meaningful evidence about the near part of a distribution. A larger mean separation is meaningful evidence about its integrated extent. When both occur together, the discrepancy directs attention to how probability is redistributed across configurations. Forcing the two summaries onto a universal conversion curve would erase exactly that information."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "FISH-ing for captured contacts: towards reconciling FISH and 3C",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28604723/",
+      "locator": "Fudenberg G and Imakaev M (2017), abstract: Distinction between contact frequency and average spatial distance in data and polymer models."
+    },
+    {
+      "title": "Conformational heterogeneity in human interphase chromosome organization reconciles the FISH and Hi-C paradox",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31467267/",
+      "locator": "Shi G and Thirumalai D (2019), abstract: Heterogeneous subpopulations as an explanation of opposite contact and distance rankings."
+    },
+    {
+      "title": "Formation of Chromosomal Domains by Loop Extrusion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27210764/",
+      "locator": "Fudenberg G et al. (2016), abstract: Dynamic ensembles of multiple loops underlying domain patterns in a polymer model."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Separation distribution",
+      "Close-encounter fraction",
+      "Unresolved far tail"
+    ],
+    "caption": "The fraction inside a contact radius fixes how much probability lies near zero but leaves the positions of more distant configurations undetermined."
+  }
+}

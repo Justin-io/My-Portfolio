@@ -1,0 +1,81 @@
+{
+  "id": 56,
+  "title": "Medical imaging resolution: what a CT scan can distinguish",
+  "summary": "A CT image can look smoother without revealing finer detail. Contrast, sampling and noise explain why resolution depends on the question being asked.",
+  "tags": [
+    "Medical imaging",
+    "CT physics",
+    "Spatial resolution"
+  ],
+  "sections": [
+    {
+      "heading": "One bright line or two?",
+      "paragraphs": [
+        "Imagine two narrow white stripes on a dark background. From across the room they might look like a single bright streak. You can tell that something is there, perhaps even point to its center quite accurately, without knowing how many stripes you see. Detection, localization and separation are three different accomplishments. A medical image can succeed at one and fail at another.",
+        "In computed tomography, or CT, a computer reconstructs an image from measurements taken through the body. Spatial resolution concerns how well that image preserves distinctions across space. An appealing shortcut is to ask how small the squares in the image are. The answer tells us something important about the grid available to represent the stripes. It leaves open how much of the dark gap between them survived reconstruction [1] [2]."
+      ]
+    },
+    {
+      "heading": "A finer grid can hold the same blur",
+      "paragraphs": [
+        "Think of a photograph of those stripes taken slightly out of focus. A digital enlargement could provide many more squares across the streak. The brightness might now change in beautifully smooth steps from one square to the next. Unless additional information became available, the enlargement would give no new reason to believe that there were two stripes in the original scene.",
+        "Sampling matters in the other direction too. If the original image retains a narrow dark gap but the grid is too coarse to represent it, that distinction can disappear. In a CT image, the width of the area represented and the number of columns across it jointly determine the spacing of samples. A column count alone carries no physical length [1].",
+        "Song and colleagues compared two detector modes on a photon-counting CT system using a phantom, a physical object with known features. The ultra-high-resolution mode reduced noise, yet high-contrast spatial resolution was broadly comparable between modes. Sampling conditions, particularly the image matrix and field of view, mattered strongly. The mode name alone would have been a poor description of where the improvement appeared [1]."
+      ]
+    },
+    {
+      "heading": "What a percentage on a resolution curve means",
+      "paragraphs": [
+        "Now imagine a repeating pattern with brightness rising and falling smoothly. The number of repetitions per unit distance is its spatial frequency. Broad bands have low spatial frequency. Closely spaced bands have high spatial frequency. As a system blurs the finer bands, their light and dark portions grow more alike. The spacing can remain correct while the contrast fades.",
+        "For a simple linear system, the modulation transfer function describes how much of that variation in brightness survives at each spatial frequency, relative to the response at very low frequency. A frequency reported at half response and one reported at a tenth of the response mark different points on a curve. Neither percentage describes the fraction of patients in whom a feature will be visible [2]."
+      ]
+    },
+    {
+      "heading": "When the edge itself matters",
+      "paragraphs": [
+        "A single curve is especially convenient if a faint copy of a pattern behaves like a scaled-down version of a bold one. That assumption deserves scrutiny when software treats subtle variations differently from prominent edges. Two structures can occupy the same amount of space while presenting the reconstruction with quite different evidence that a boundary exists [2].",
+        "Zhou and colleagues evaluated a particular neural network for CT noise reduction with signals inserted into patient data. The measured loss of spatial resolution grew as the inserted features became less distinct from their surroundings. It also grew with stronger denoising. The comparison reconstruction using filtered back projection showed much more stable transfer measurements across contrasts [2].",
+        "The inserted signals matter to the interpretation. They allowed the investigators to know what distinction the reconstruction was meant to preserve. The reported curves describe that model under those conditions. They cannot establish how often a clinician would recognize an unfamiliar finding in an ordinary scan."
+      ]
+    },
+    {
+      "heading": "The size of the grain matters too",
+      "paragraphs": [
+        "Two backgrounds can have similar overall fluctuations in brightness and still look quite different. One might be finely speckled, the other mottled with broad patches. Imagine looking for a pale disk in each. A random patch roughly the size of the disk can be a convincing impostor. A single number for the amount of noise loses the distinction between these backgrounds.",
+        "A noise power spectrum describes how those fluctuations are distributed across spatial frequencies. Thor and colleagues examined that spectrum alongside resolution and a detectability index in an abdominal CT phantom. In their dual-energy comparison, a deep learning reconstruction had a higher modeled detectability index than an iterative reconstruction without an accompanying improvement in spatial resolution. The texture of the noise also changed [3]."
+      ]
+    },
+    {
+      "heading": "A claim that travels with its context",
+      "paragraphs": [
+        "The two detector modes and the two reconstructions illustrate a useful possibility: an image can carry better evidence for a particular target even when the finest distinguishable spacing barely moves. The reverse inference is risky as well. Better separation of bold stripes does not establish better visibility of a faint disk [1] [2] [3].",
+        "A meaningful claim about resolution names the spatial detail, the contrast at which it was evaluated and the criterion for calling it resolved. A claim about finding something in the image needs an account of the background and the observer too. The dark gap between the stripes is a small thing to ask about, but it makes clear exactly what information we hope the image preserved."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Phantom evaluation of small-pixel effect in ultra-high-resolution photon-counting CT: Noise texture and high-contrast spatial resolution",
+      "url": "https://europepmc.org/article/MED/42665934",
+      "locator": "Song KH et al. (2026), abstract: Small-pixel detector modes, sampling and high-contrast resolution in a phantom"
+    },
+    {
+      "title": "Contrast- and noise-dependent spatial resolution measurement for deep convolutional neural network-based noise reduction in CT using patient data",
+      "url": "https://europepmc.org/article/MED/37197705",
+      "locator": "Zhou Z et al. (2023), abstract: Lesion contrast and modulation transfer in a neural network reconstruction"
+    },
+    {
+      "title": "Spatial resolution, noise properties, and detectability index of a deep learning reconstruction algorithm for dual-energy CT of the abdomen",
+      "url": "https://europepmc.org/article/MED/36774193",
+      "locator": "Thor D et al. (2023), abstract: Noise spectra, spatial resolution and modeled detectability in abdominal CT"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Feature spacing",
+      "Contrast retained",
+      "Task visibility"
+    ],
+    "caption": "Closely spaced features must retain enough contrast against the particular noise background for an observer to distinguish them."
+  }
+}

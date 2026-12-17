@@ -1,0 +1,89 @@
+{
+  "id": 87,
+  "title": "Chromatin fiber geometry and the many ways to pack a polymer",
+  "summary": "A compact region can contain irregular chains or locally ordered arrays. Geometry separates fiber width, axial packing and chromatin concentration.",
+  "tags": [
+    "Chromatin structure",
+    "Polymer packing",
+    "Nucleosome arrays"
+  ],
+  "sections": [
+    {
+      "heading": "What is a compact fiber compact in?",
+      "paragraphs": [
+        "Imagine a loosely wound cable and a heavily folded thin cord occupying equal boxes. The cable is wider along most of its length. The cord may nevertheless put more material inside the box. The apparent contradiction disappears as soon as width is distinguished from the length of material present per unit volume. Chromatin adds a further complication: even the direction along which one would measure a fiber can vary over short distances.",
+        "This issue runs through a contrast in the literature. Routh and colleagues describe distinct fiber structures for two reconstituted nucleosome arrays [1]. Perišić and colleagues analyze how folding patterns depend on linker length in mesoscale models [2]. In cells, Ou and colleagues report irregular curvilinear chains at different local concentrations [3]. Does the presence of a well-defined fiber under one set of constraints imply that a dense region in a cell must be built from that fiber?",
+        "The answer depends on which geometric property survives a change of scale. Below, three quantities are kept separate: the width of a local arrangement, the advance along a chosen axis per nucleosome and the amount of chromatin inside a spatial region. Even a perfectly regular chain allows those quantities to vary independently in important ways."
+      ]
+    },
+    {
+      "heading": "The geometry of a regular reference array",
+      "paragraphs": [
+        "Represent each nucleosome by its center. For an ideal helix, place consecutive centers at radius $R$ from a common axis, separated by an angular step $\\alpha$ and an axial rise $h$. The transverse displacement is a chord of the circle. Squaring that chord and adding the squared rise gives the squared center spacing. The spacing here is a straight-line distance, not the contour length of the DNA linker connecting particles.",
+        "Suppose both spacing and rise are known. The transverse displacement is then fixed, but a small angular step on a large circle can give the same chord as a larger step on a smaller circle. A center spacing and an axial packing ratio therefore do not determine a unique diameter. Even knowing the radius of the center path would leave particle orientation relevant to the outside envelope."
+      ],
+      "equation": "d^2=h^2+4R^2\\sin^2(\\alpha/2)",
+      "explanation": "Here $d$ is the distance between successive centers. This identity follows from the cosine rule in the transverse plane. It treats particles as points; steric exclusion, linker trajectories and orientation can remove geometrically possible solutions. It is a reference construction for interpreting the differing geometries in [1] [2]."
+    },
+    {
+      "heading": "Which particles are actually neighbors?",
+      "paragraphs": [
+        "Changing the index separation from one to two replaces $h$ by $2h$ and $\\alpha$ by $2\\alpha$. This gives a clear limiting example. When the angular step is half a turn, successive particles lie on opposite sides of the axis. Every second particle returns to the same side. The next-nearest neighbor along the chain can then be nearer in space than the immediate neighbor.",
+        "For that half-turn case the second-neighbor distance is $2h$ and the first-neighbor distance is $\\sqrt{h^2+4R^2}$ for positive rise. The ordering reverses when $3h^2<4R^2$. This condition depends on a ratio of dimensions. Rescaling the entire ideal array preserves the ordering while changing every absolute distance. Contact patterns and physical widths therefore encode different information even in a regular geometry.",
+        "The distinction helps explain why different folding motifs can have different sets of close neighbors even when all the DNA remains connected in the same order. The mesoscale work of Perišić and colleagues discusses zigzag and solenoid-like features in relation to repeat length and linker histone [2]. The point-center calculation illustrates a geometric possibility, not an assignment of either motif to an observed chain."
+      ],
+      "equation": "d_k^2=(kh)^2+4R^2\\sin^2(k\\alpha/2)",
+      "explanation": "The integer $k$ counts steps along the array. The first term grows with index separation, whereas the second oscillates. At $\\alpha=\\pi$ the second term vanishes for every even $k$, accounting for the return to one side of the axis."
+    },
+    {
+      "heading": "Axial packing needs an axis",
+      "paragraphs": [
+        "If a regular array contains a DNA contour length $b$ per repeat, its contour per axial advance is $b/h$. A smaller rise means greater axial packing at fixed $b$. A larger repeat can also raise this ratio without changing the rise. Thus comparing arrays with different repeat lengths involves a changing numerator as well as a possibly changing geometry.",
+        "Routh and colleagues found distinct responses to linker histone for the two repeat lengths they compared. The longer-repeat array exhibited cooperative compaction, whereas the shorter one formed a thinner and differently organized fiber under the reported conditions [1]. In the modeling study, effects of linker histone likewise depended on repeat length, and the authors describe limits on packing for very long linkers [2]. Neither result supports a simple rule that longer repeats inevitably mean denser material.",
+        "Now fold a straight array into a broad U without changing its local rise. Its two ends may almost coincide. Using end separation in place of total local axial advance would yield an enormous apparent packing ratio. The local fiber has barely changed. The spectacular increase is an artifact of defining an axis across a reversal."
+      ]
+    },
+    {
+      "heading": "Disorder can enter through orientation",
+      "paragraphs": [
+        "For a chain lacking a common axis, describe successive displacements by vectors $\\mathbf b_i$. The squared span of $N$ steps contains a contribution from every pair of vectors. Even perfectly constant step lengths allow very different total spans because those vectors may align, alternate or lose memory. This provides a bridge between the geometry of nearby particles and the spatial extent of an irregular chain.",
+        "Take a constant step magnitude $d$ as a thought experiment. Parallel steps give squared span $N^2d^2$. Independent isotropic steps give mean squared span $Nd^2$ because cross terms vanish on average. Alternating directions can reduce the span further, although exact retracing would be forbidden for finite particles. These are mathematical limits rather than descriptions of a cell. They isolate the contribution of orientation while holding spacing fixed."
+      ],
+      "equation": "\\langle R_N^2\\rangle=\\sum_i\\langle\\mathbf b_i^2\\rangle+2\\sum_{i<j}\\langle\\mathbf b_i\\cdot\\mathbf b_j\\rangle",
+      "explanation": "The end displacement is the vector sum of the steps, with magnitude $R_N$. Brackets average over configurations. This identity requires neither a regular axis nor independent steps. It gives a span, not the occupied volume or the number of neighbors within that volume."
+    },
+    {
+      "heading": "What a dense region actually tells us",
+      "paragraphs": [
+        "For a region of volume $V$, define a contour concentration by summing the lengths of all DNA portions in that region and dividing by $V$. A single chain returning several times and multiple chains each passing through once can contribute the same total. The concentration has no label telling those possibilities apart. Its distribution also depends on the volume over which it is averaged: large regions can smooth out differences visible in smaller ones.",
+        "Ou and colleagues report a disordered chain with variable diameter and particle arrangements, packed at differing three-dimensional concentrations in interphase and mitosis [3]. That finding is compatible with concentration changing through the arrangement of chain segments. It does not require every local segment to adopt the same enlarged diameter. Conversely, the presence of disorder over a large region does not logically preclude short stretches with preferred neighbor geometry.",
+        "The three accounts of compaction now fit together. A regular array clarifies how rise and angular step organize neighbors. An irregular chain requires correlations among directions to explain its extent. A spatial region counts all the material that enters it, regardless of its route. A claim about a compact chromosome becomes informative when it identifies which of those quantities changed and which were merely assumed to follow."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Nucleosome repeat length and linker histone stoichiometry determine chromatin fiber structure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18583476/",
+      "locator": "Routh A et al. (2008), abstract: Different compaction responses and fiber geometries of the two reconstituted arrays."
+    },
+    {
+      "title": "Modeling studies of chromatin fiber structure as a function of DNA linker length",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20709077/",
+      "locator": "Perišić O et al. (2010), abstract: Mesoscale comparisons of linker lengths, linker histone effects and folding patterns."
+    },
+    {
+      "title": "ChromEMT: Visualizing 3D chromatin structure and compaction in interphase and mitotic cells",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28751582/",
+      "locator": "Ou HD et al. (2017), abstract: Disordered curvilinear chromatin chains and differing three-dimensional concentration distributions in cells."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Local particle spacing",
+      "Orientation correlations",
+      "Regional concentration"
+    ],
+    "caption": "Spacing and the persistence of successive directions shape the volume a chain explores, while neighboring chains contribute to the local concentration."
+  }
+}

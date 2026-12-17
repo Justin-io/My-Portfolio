@@ -1,0 +1,87 @@
+{
+  "id": 57,
+  "title": "How pulse oximetry estimates oxygen saturation and where uncertainty enters",
+  "summary": "An oxygen saturation display starts with changes in light. The path from a pulse to a percentage explains why average accuracy can hide important errors.",
+  "tags": [
+    "Pulse oximetry",
+    "Biomedical optics",
+    "Measurement uncertainty"
+  ],
+  "sections": [
+    {
+      "heading": "The detector never sees a percentage",
+      "paragraphs": [
+        "A pulse oximeter may show a moving wave beside a remarkably steady number. The wave and the number have different jobs. The wave represents changes in an optical signal over time. The number is an estimate of how much of the oxygen-carrying capacity of hemoglobin in arterial blood is occupied by oxygen. A light detector has no direct view of those occupied sites [1] [2].",
+        "The connection rests on two facts. Hemoglobin absorbs light differently depending on whether it carries oxygen, and the amount of arterial blood in the tissue changes with each heartbeat. The first fact gives the measurement sensitivity to oxygenation. The second helps distinguish the arterial contribution from the rest of the tissue in the light path [2]."
+      ]
+    },
+    {
+      "heading": "Why two colors tell more than one",
+      "paragraphs": [
+        "A dim light at the detector has several possible explanations. More absorbing material might lie in the light path, or the material might absorb that particular color more strongly. Even the brightness of the source matters. A single brightness reading would make it difficult to tell these possibilities apart.",
+        "Many medical pulse oximeters record red and infrared light. Because oxygenated and deoxygenated hemoglobin differ in their relative absorption at these wavelengths, the balance between the two changes carries information that the size of either change alone lacks. The optical record of variation over time is called a photoplethysmogram [1] [2].",
+        "Imagine the pulsating volume of blood increasing while the fraction of oxygenated hemoglobin stays constant. A larger optical swing could then reflect a larger pulse. Interpreting the size of that swing as saturation would confuse how much blood changed with what fraction of its hemoglobin carried oxygen. This distinction explains why a prominent pulse wave and a high saturation are different statements."
+      ]
+    },
+    {
+      "heading": "From a changing signal to a stable-looking number",
+      "paragraphs": [
+        "An algorithm translates information from the pulsating signals into the displayed estimate, often labeled SpO₂. Calibration connects optical patterns to reference saturation measurements. The relationship has to work across people and sensors despite differences in the light reaching the detector. The displayed digits give no account of how well a particular observation resembles the observations behind that calibration [2] [3].",
+        "Eecen and colleagues point out that even an irregular optical signal can yield a percentage [2]. The appearance of an answer therefore tells us that the algorithm produced an estimate. It cannot by itself certify the quality of the evidence. Nor does a repeatable answer settle the matter: a systematic offset can persist through many successive readings."
+      ]
+    },
+    {
+      "heading": "The average error can be exactly right for nobody",
+      "paragraphs": [
+        "Agreement studies pair the optical estimate with a reference measurement of arterial saturation. With the reference subtracted from the estimate, a positive difference means overestimation. Because the two measurements are percentages, the difference is expressed in percentage points. This sign convention matters when the concern is whether the display makes oxygenation look higher than the reference suggests [3] [4].",
+        "Consider two equally large errors in opposite directions. Their signed average is zero even though neither estimate matches its reference. Squaring the differences before averaging and then taking the square root prevents that cancellation. This root mean square error reflects both systematic offsets and scatter. It loses the direction of the errors, however, and it is no guarantee that every error falls within that distance [4].",
+        "There is another way to get a reassuring average. If most observations come from a region where a device agrees closely with the reference, a smaller region of poorer agreement can contribute little to the overall figure. The mix of observations is part of the meaning of an accuracy statistic."
+      ]
+    },
+    {
+      "heading": "What studies of skin tone can and cannot settle",
+      "paragraphs": [
+        "Jamali and colleagues reviewed evidence that pulse oximetry can overestimate saturation in people with darker skin tones. Such errors can conceal low arterial saturation. Their review discusses differences among manufacturers, sensors and saturation levels, along with possible contributions from light absorption by melanin and representation during calibration. The observed disparity and the proposed explanations have different evidentiary status [3].",
+        "A prospective study by Barros and colleagues compared three devices in 100 intensive care patients. The researchers measured pigmentation with colorimeters. They did not find a statistically distinguishable association between their pigmentation measure and error in that sample. They did find greater overestimation at lower arterial saturation, and the devices differed in overall agreement [4].",
+        "The narrower finding cannot erase the broader evidence. It asks how much variation a particular measure of pigmentation explained in a particular group, with those devices and that range of saturation. Equally, a group difference in a review cannot supply a correction for an individual reading. Neither result makes skin tone a complete account of optical uncertainty [3] [4]."
+      ]
+    },
+    {
+      "heading": "What the last digit leaves out",
+      "paragraphs": [
+        "The number on the display compresses several questions. Was the changing light a clear record of arterial pulsation? How well did the calibration describe this optical pattern? In comparable observations, did differences from the reference tend in one direction, and how widely did they vary? Each question concerns a different link between light and saturation [1] [2] [3] [4].",
+        "The last digit tells us how finely the device reports its estimate. Confidence in that estimate comes from evidence about the entire chain, including where its errors have been largest and whose measurements contributed to that evidence."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Pulse Oximetry: The Working Principle, Signal Formation, and Applications",
+      "url": "https://europepmc.org/article/MED/36217086",
+      "locator": "Leppänen T et al. (2022), abstract: Red and infrared signals and time-varying light absorption"
+    },
+    {
+      "title": "[Pulse oximetry: principles, limitations and practical applications]",
+      "url": "https://europepmc.org/article/MED/34346633",
+      "locator": "Eecen CMW et al. (2021), abstract: Hemoglobin absorption, arterial pulsation and irregular signals"
+    },
+    {
+      "title": "Racial Disparity in Oxygen Saturation Measurements by Pulse Oximetry: Evidence and Implications",
+      "url": "https://europepmc.org/article/MED/36166259",
+      "locator": "Jamali H et al. (2022), abstract: Evidence of overestimation, device variation and possible explanations"
+    },
+    {
+      "title": "Accuracy and Bias of Pulse Oximetry in the Intensive Care Unit: A Prospective Observational Study",
+      "url": "https://europepmc.org/article/MED/41856803",
+      "locator": "Barros KB et al. (2026), abstract: Device agreement, measured pigmentation and saturation range in intensive care"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Pulsating light signal",
+      "Calibrated estimate",
+      "Reference agreement"
+    ],
+    "caption": "Red and infrared pulse signals inform a saturation estimate whose uncertainty becomes visible in comparisons with arterial measurements."
+  }
+}

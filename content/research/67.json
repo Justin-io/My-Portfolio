@@ -1,0 +1,93 @@
+{
+  "id": 67,
+  "title": "Phyllotaxis: why Fibonacci spirals suggest a golden angle",
+  "summary": "Fractions explain why some plant spirals wind in opposite directions and why counting them cannot reveal the exact angle between successive organs.",
+  "tags": [
+    "Phyllotaxis",
+    "Fibonacci numbers",
+    "Plant geometry"
+  ],
+  "sections": [
+    {
+      "heading": "What is being counted on a sunflower?",
+      "paragraphs": [
+        "Follow a curved row of seeds across a sunflower head. Another set of rows seems to cross it, curving the other way. The number of rows in a family is a parastichy count. The angular step between successive organs in a proposed order of formation is a divergence angle. One quantity is an integer read from a spatial pattern; the other is an angle defined using an ordering. Can the first recover the second?",
+        "The distinction matters even before considering how a plant grows. Swinton and colleagues reported both Fibonacci and non-Fibonacci counts in sunflowers, as well as heads too ambiguous for a definite count [1]. A mathematical explanation should say why certain integers recur, what makes a row visible and how much information a count discards. A constant rotation provides an instructive answer to all three questions, even though gerbera flower heads give good reason to question its necessity [2] [3]."
+      ]
+    },
+    {
+      "heading": "Read a fraction as a return address",
+      "paragraphs": [
+        "Number a sequence of points starting at zero. Place each at a slightly larger radius and turn through the same fraction of a revolution each time. If that fraction is exactly two fifths, the fifth step completes two full turns. Every fifth point then shares an angular direction. There are five directions because two and five have no common factor. The numerator counts turns; the denominator counts steps before an exact return.",
+        "Change the fraction slightly. The fifth point now misses the original ray by a small amount. Joining every fifth point traces five gently turning chains, one for each possible remainder on division by five, provided the sequence is long enough. A small negative miss winds the chains in one direction and a positive miss winds them in the other. The individual angular step can stay positive throughout."
+      ],
+      "explanation": "Here $\\alpha$ is the step in turns, $n$ the point index, $q$ a positive index gap and $p$ the nearest integer to $q\\alpha$. The signed miss $\\delta_q$ is in turns. An exact reduced fraction $p/q$ yields radial alignments; an approximate fraction yields a drift of $2\\pi\\delta_q$ radians per link.",
+      "equation": "\\theta_n=2\\pi n\\alpha\\pmod{2\\pi},\\qquad \\delta_q=q\\alpha-p"
+    },
+    {
+      "heading": "Why these particular denominators recur",
+      "paragraphs": [
+        "Let the golden ratio be $\\varphi=(1+\\sqrt5)/2$. The smaller golden rotation is $\\alpha=1/\\varphi^2$, about 0.381966 of a turn, or 137.51 degrees. Its complement traces the mirror image. Because the fraction is irrational, no positive integer gap returns exactly to the original ray. But the identity $\\varphi^2=\\varphi+1$ generates a series of increasingly close returns.",
+        "Start the Fibonacci sequence with zero and one and add the two preceding terms at each step. Form the fractions one half, one third, two fifths, three eighths, five thirteenths and so on. For the golden rotation the signed misses alternate and shrink. To verify this without assuming a theory of continued fractions, check the first two terms of the identity below. Both sides then obey the same addition rule because the negative reciprocal of the golden ratio also solves the golden quadratic."
+      ],
+      "explanation": "With $F_0=0$ and $F_1=1$, the denominator is $F_{k+2}$ and the numerator is $F_k$. The right side is the miss after that many steps, not the error per step. Dividing by the denominator gives the signed difference between the rotation and its rational approximation.",
+      "equation": "F_{k+2}\\alpha-F_k=(-1)^k\\varphi^{-(k+2)},\\qquad k\\ge1"
+    },
+    {
+      "heading": "Near in angle, far in space",
+      "paragraphs": [
+        "For a gap of five steps the miss is about minus 0.090 turn. For eight it is plus 0.056 turn. Their signs explain the opposite winding of two candidate families. Why would these two be conspicuous if thirteen gives an even closer angular return? A point thirteen steps away may lie much farther out on the head. A viewer following nearby points pays for both angular and radial separation.",
+        "The planar cosine rule makes that tradeoff explicit. At similar radii a small angular miss can be valuable, especially far from the centre. With rapid radial growth the radial cost of skipping more points can dominate. Consequently, even an unchanging angle can yield different conspicuous families at different positions. A good angular approximation proposes a link; it cannot guarantee that a person will see a continuous row."
+      ],
+      "explanation": "The radii $r_n$ and $r_{n+q}$ locate the endpoints, and $d_q$ is their straight-line distance in the plane. This exact identity assumes a common centre. It omits the shapes of individual organs and any curvature of the surface. Selecting short links is a geometric interpretation of visibility, not a law of development.",
+      "equation": "d_q^2=(r_{n+q}-r_n)^2+4r_nr_{n+q}\\sin^2(\\pi\\delta_q)"
+    },
+    {
+      "heading": "The inverse problem has room to move",
+      "paragraphs": [
+        "Suppose the only directional evidence is that the five-step links fall short of two turns and the eight-step links exceed three. Then the step lies between three eighths and two fifths. The golden fraction belongs to that interval, but so do infinitely many rational and irrational alternatives. Even five thirteenths satisfies the inequalities, although it eventually produces exact alignment every thirteen steps.",
+        "More information about which links are shortest can narrow the range. It generally cannot turn a finite list of strict distance comparisons into an exact angle. If each winning link is shorter by a positive margin, continuity preserves every ranking for a sufficiently small change in angle. This gives a concrete reason why a clean count can coexist with uncertainty about the rotation. Measuring the angular misses themselves would answer a different, more informative question."
+      ]
+    },
+    {
+      "heading": "A consistency check using both families",
+      "paragraphs": [
+        "If the five-step and eight-step chains come from one constant rotation, their signed angular misses cannot vary independently. Multiply the five-step miss by eight and the eight-step miss by five. Subtracting cancels the unknown rotation, leaving a difference of exactly minus one turn. The integer comes from the proposed numbers of completed turns, two and three. This constraint holds for every rotation in the interval just derived, not only the golden one.",
+        "A failure of the constraint could mean that the angular step changes across the region. It could also mean that the proposed indexing assigns the wrong gap to a visible chain, or that the centre used to measure angles is displaced. Agreement is therefore a check on the internal consistency of a geometric reading, not a unique explanation of the head. In particular, the test requires signed angular measurements tied to the same ordering. Merely counting five and eight chains supplies neither miss and cannot establish the equality."
+      ]
+    },
+    {
+      "heading": "When development supplies another route",
+      "paragraphs": [
+        "In the most reliable subset of the sunflower study, 565 of 768 directional counts were Fibonacci numbers [1]. The denominator counts spiral families scored in a direction, not independent sunflower heads. The authors also describe quasi-regular heads without a definitive count. Restricting attention to easily classified patterns makes counting more reliable while narrowing what the resulting proportion describes.",
+        "Zhang and colleagues describe gerbera development in terms of a changing active zone. An approximately circular arrangement near the rim gives way to a zigzag and then a spiral pattern. In their account the Fibonacci numbers arise through insertion and displacement in the first phase, before the final spirals fill the head [2]. Yin and Tsukaya discuss why such local patterning challenges the assumption that a golden angle must precede Fibonacci spirals [3]. Gerbera supplies a conceptual alternative, not proof that every sunflower follows that history.",
+        "The geometric argument remains useful in the forward direction. Given a golden rotation it predicts which index gaps nearly return, how their errors shrink and why successive candidates wind oppositely. Reading backward from the finished head requires additional evidence about order, spacing and growth. The integer counts preserve a remarkable regularity while leaving its developmental origin open."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Novel Fibonacci and non-Fibonacci structure in the sunflower: results of a citizen science experiment",
+      "url": "https://europepmc.org/article/MED/27293788",
+      "locator": "Swinton J et al. (2016), abstract: Sunflower parastichy counts, inclusion criteria and heads with ambiguous or non-Fibonacci structure."
+    },
+    {
+      "title": "Phyllotactic patterning of gerbera flower heads",
+      "url": "https://europepmc.org/article/MED/33771923",
+      "locator": "Zhang T et al. (2021), abstract: Three phases of gerbera head development and the origin of Fibonacci counts during the first phase."
+    },
+    {
+      "title": "Fibonacci spirals may not need the Golden Angle",
+      "url": "https://europepmc.org/article/MED/37077968",
+      "locator": "Yin X et al. (2022), abstract: Interpretation of gerbera development in relation to the necessity of the golden angle."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Angular step",
+      "Near returns",
+      "Spiral families"
+    ],
+    "caption": "Repeated angular steps bring certain index gaps close to a full number of turns. Linking those near returns can trace two families with opposite winding."
+  }
+}
