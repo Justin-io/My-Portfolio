@@ -3,6 +3,8 @@ import legacy from '../../content/legacy.json';
 import routes from '../../content/research-routes.json';
 import covers from '../../content/covers.json';
 import { origin, author } from '../seo/identity';
+import { displayDate, edition } from './dates';
+export { edition } from './dates';
 
 export type Section = {
   heading: string;
@@ -41,7 +43,6 @@ export type Listing = {
   summary: string;
   posts: Entry[];
 };
-export const edition = '2026-12-17';
 const researchTopics = [
   'Post-quantum cryptography',
   'Quantum computing',
@@ -93,10 +94,21 @@ function load(collection: Entry['collection']): Entry[] {
         : routes[key as keyof typeof routes];
       if (!path || !covers[key as keyof typeof covers])
         throw Error(`Missing permalink or cover description: ${key}`);
+      if (collection === 'blog' && !original)
+        throw Error(`Missing original date for ${key}`);
       const published = original?.published ?? edition;
-      const words = data.sections
-        .flatMap((s) => s.paragraphs)
+      const words = [
+        summary,
+        data.figure.caption,
+        ...data.sections.flatMap((s) => [
+          s.heading,
+          ...s.paragraphs,
+          s.explanation ?? '',
+        ]),
+      ]
         .join(' ')
+        .replace(/\[\d+\]/g, '')
+        .trim()
         .split(/\s+/).length;
       const equations = data.sections.filter((s) => s.equation).length;
       bodies.set(path, data);
@@ -110,7 +122,8 @@ function load(collection: Entry['collection']): Entry[] {
         collection,
         path,
         published,
-        minutes: Math.max(1, Math.ceil(words / 210)),
+        // Estimate prose at 210 wpm, plus a 20-second pause per display equation.
+        minutes: Math.max(1, Math.ceil(words / 210 + equations / 3)),
         level:
           equations === 0
             ? 'Conceptual'
@@ -118,19 +131,21 @@ function load(collection: Entry['collection']): Entry[] {
               ? 'Applied'
               : 'Mathematical',
         image: `/images/library/${key}`,
-        date: new Date(published).toLocaleDateString('en-US', {
-          timeZone: 'UTC',
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric',
-        }),
+        date: displayDate(published),
       };
     });
 }
-export const posts = [
-  ...load('research'),
-  ...load('blog').sort((a, b) => b.published.localeCompare(a.published)),
-];
+const research = load('research');
+const blogs = load('blog').sort((a, b) =>
+  b.published.localeCompare(a.published),
+);
+// Alternate the two collections in combined views, preserving each collection's order.
+export const posts = Array.from(
+  { length: Math.max(blogs.length, research.length) },
+  (_, i) => [blogs[i], research[i]],
+)
+  .flat()
+  .filter(Boolean);
 export function body(p: Entry) {
   return bodies.get(p.path)!;
 }

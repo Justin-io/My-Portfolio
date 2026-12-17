@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { author } from '../seo/identity';
+import { displayDate, noteNumber } from './dates';
 import {
   body,
   citations,
@@ -59,7 +60,7 @@ export function Reader({ post: p }: { post: Entry }) {
               {p.category}
             </a>
             <span className="blog-banner-reading-time">
-              {p.minutes} min · {p.level}
+              {p.minutes} min read · {p.level}
             </span>
           </div>
           <h1 className="blog-banner-title">{p.title}</h1>
@@ -67,8 +68,10 @@ export function Reader({ post: p }: { post: Entry }) {
             <a href="/about" rel="author">
               {author}
             </a>
-            <time dateTime={p.published}>{p.date}</time>
-            {!research && <span>Revised {edition}</span>}
+            <span>
+              {research ? `Note ${noteNumber(p.id)} · ` : 'Published '}
+              <time dateTime={p.published}>{p.date}</time>
+            </span>
           </div>
           <p className="edition">
             {research
@@ -181,9 +184,15 @@ export function Reader({ post: p }: { post: Entry }) {
           ))}
         </ol>
         <aside className="disclosure">
-          {research
-            ? 'This is a working synthesis of selected literature and analytical reasoning. It does not report new experiments or claim independent peer review. '
-            : ''}
+          {research ? (
+            'This is a working synthesis of selected literature and analytical reasoning. It does not report new experiments or claim independent peer review. '
+          ) : (
+            <>
+              Revised as part of the{' '}
+              <time dateTime={edition}>{displayDate(edition)}</time> archive
+              update.{' '}
+            </>
+          )}
           AI tools assisted with research, drafting and illustrations.{' '}
           <a href="/references#method">Editorial method</a>
         </aside>

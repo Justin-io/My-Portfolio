@@ -19,6 +19,11 @@ for (const post of posts) {
   const { key, path } = post;
   const doc = body(post);
   const html = readFileSync(`dist${path}/index.html`, 'utf8');
+  const published = legacy.find((record) => record.id === String(post.id))?.published;
+  if (post.collection === 'blog') assert.equal(post.published, published, key + ' changed publication date');
+  assert(html.includes(`dateTime="${post.published}"`) || html.includes(`datetime="${post.published}"`), key + ' missing byline date');
+  assert(html.includes(`"datePublished":"${post.published}"`), key + ' schema date mismatch');
+  assert(html.includes(`"timeRequired":"PT${post.minutes}M"`), key + ' reading time mismatch');
   assert(
     doc.figure.labels.length === 3 &&
       doc.figure.caption &&

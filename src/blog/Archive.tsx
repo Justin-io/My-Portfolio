@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
 import type { Listing } from './catalog';
+import { displayDate, edition, noteNumber } from './dates';
 
 export function BlogNavigation({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
@@ -98,6 +99,12 @@ export function Archive({ listing }: { listing: Listing }) {
                 ? 'Working manuscripts'
                 : 'Publications'}{' '}
             · {posts.length}
+            {listing.path === '/research' && (
+              <>
+                {' '}
+                · <time dateTime={edition}>{displayDate(edition)}</time> edition
+              </>
+            )}
           </span>
           <h1 className="blog-hero-title">{title}.</h1>
         </div>
@@ -174,7 +181,13 @@ export function Archive({ listing }: { listing: Listing }) {
               <h2 className="blog-title-pro">{p.title}</h2>
               <p className="blog-excerpt-pro">{p.summary}</p>
               <div className="blog-read-more">
-                <time dateTime={p.published}>{p.date}</time>
+                {p.collection === 'research' ? (
+                  <span className="note-number">
+                    Research note {noteNumber(p.id)}
+                  </span>
+                ) : (
+                  <time dateTime={p.published}>{p.date}</time>
+                )}
                 <span>
                   {p.collection === 'research'
                     ? 'Working draft'
