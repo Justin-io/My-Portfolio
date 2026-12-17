@@ -710,7 +710,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                           [HERO_SLIDES[currentSlide].id]: true
                         }))
                       }
-                      className={active.preview ? 'w-full h-full object-contain' : 'w-full h-full object-cover grayscale contrast-115 brightness-95 opacity-70 group-hover:opacity-90 transition-all duration-300'}
+                      className="w-full h-full object-cover object-center grayscale"
                     />
                   ) : (
                     <div className="w-full h-full bg-[#0A0A0A] flex items-center justify-center">
@@ -855,7 +855,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                         : 'border-white/10 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={thumbnailFor(slide)} width={144} height={112} alt={slide.alt ?? slide.title} className="w-full h-full object-cover" />
+                    <img src={thumbnailFor(slide)} width={144} height={112} alt={slide.alt ?? slide.title} className="w-full h-full object-cover grayscale" />
                   </a>
                 );
               })}
@@ -1032,7 +1032,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 1.02 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="max-h-full max-w-full flex items-center justify-center relative p-2"
+                  className="w-full h-full flex items-center justify-center relative p-2"
                 >
                   {!imageErrors[HERO_SLIDES[currentSlide].id] ? (
                     <img
@@ -1041,10 +1041,8 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                       width={active.width}
                       height={active.height}
                       referrerPolicy="no-referrer"
-                      className={`max-h-[60vh] sm:max-h-[66vh] w-auto max-w-full object-contain rounded-xl shadow-2xl border border-white/15 transition-all duration-500 ${
-                        isMonochrome
-                          ? 'grayscale contrast-115 brightness-95'
-                          : 'contrast-100 brightness-100'
+                      className={`w-auto h-auto max-w-full max-h-full object-contain rounded-xl shadow-2xl transition-[filter] duration-300 ${
+                        isMonochrome ? 'grayscale' : ''
                       }`}
                     />
                   ) : (
