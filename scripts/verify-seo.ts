@@ -2,10 +2,60 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { origin, author, person } from '../src/seo/identity';
 import { portfolioPaths } from '../src/seo/portfolio';
-import { pages } from '../src/blog/catalog';
+import {
+  pages,
+  posts,
+  canonical,
+  filePath,
+  coverAlt,
+  body,
+} from '../src/blog/catalog';
+import vercel from '../vercel.json';
 
 const paths = new Set([...portfolioPaths, ...pages.map((p) => p.path)]);
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const imageMap = readFileSync('dist/sitemap-images.xml', 'utf8');
+for (const post of posts) {
+  const html = readFileSync(`dist${post.path}/index.html`, 'utf8');
+  const graph = JSON.parse(
+    html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1],
+  )['@graph'];
+  const page = graph.find(
+    (item: Record<string, string>) => item['@type'] === 'WebPage',
+  );
+  const article = graph.find(
+    (item: Record<string, string>) =>
+      item['@id'] === canonical(post) + '#article',
+  );
+  const image = origin + post.image + '.webp';
+  assert.equal(page.primaryImageOfPage.contentUrl, image);
+  assert.equal(page.primaryImageOfPage.caption, coverAlt(post));
+  assert(
+    html.includes(`alt="${coverAlt(post)}"`),
+    `Missing cover alt: ${post.key}`,
+  );
+  for (const map of [sitemap, imageMap])
+    assert(map.includes(`<image:loc>${image}</image:loc>`));
+  assert.equal(article.hasPart.length, body(post).sections.length);
+  for (const section of article.hasPart)
+    assert(html.includes(`id="${new URL(section.url).hash.slice(1)}"`));
+  assert(
+    page.relatedLink.length > 0 &&
+      page.relatedLink.every((url: string) =>
+        html.includes(`href="${new URL(url).pathname}"`),
+      ),
+  );
+  if (post.collection === 'research') {
+    const pdf = filePath(post, 'pdf');
+    const rule = vercel.headers.find((r) => r.source === pdf);
+    assert.equal(
+      rule?.headers.find((h) => h.key === 'Link')?.value,
+      `<${canonical(post)}>; rel="canonical"`,
+      pdf,
+    );
+    assert.equal(article.encoding.contentUrl, origin + pdf);
+  }
+}
 const locations = Array.from(
   sitemap.matchAll(/<loc>(.*?)<\/loc>/g),
   (m) => m[1],

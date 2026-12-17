@@ -47,11 +47,13 @@ for (const path of portfolioPaths) {
           ].file
         }
       />
-      <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossOrigin="anonymous"
-      />
+      {cyber && (
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+      )}
       {externalStyles(cyber).map((href) => (
         <link rel="stylesheet" href={href} key={href} />
       ))}

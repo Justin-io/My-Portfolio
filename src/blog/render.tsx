@@ -9,7 +9,6 @@ import {
   origin,
 } from '../seo/identity';
 import { Archive, BlogNavigation } from './Archive';
-import { externalStyles } from '../seo/styles';
 import { Reader, Sources } from './Reader';
 import {
   body,
@@ -17,6 +16,11 @@ import {
   edition,
   filePath,
   preview,
+  coverAlt,
+  relatedReading,
+  sourceIndex,
+  topics,
+  topicPath,
   type Entry,
   type Listing,
 } from './catalog';
@@ -32,6 +36,7 @@ export function renderBlog(
   const listing = 'posts' in page ? page : null;
   const sourcePage = page.path === '/references';
   const preprint = post?.collection === 'research';
+  const imageText = post ? coverAlt(post) : page.title;
   const title = `${page.title} | ${author}`;
   const url = canonical(page),
     image = preview(page),
@@ -45,12 +50,32 @@ export function renderBlog(
   crumbs.push({ name: page.title, item: url });
   const entity = post
     ? {
-        '@type': preprint ? 'TechArticle' : 'BlogPosting',
+        '@type': preprint ? ['Article', 'TechArticle'] : 'BlogPosting',
         '@id': url + '#article',
         headline: page.title,
         description,
         url,
-        image,
+        image: { '@id': url + '#cover' },
+        thumbnailUrl: image,
+        abstract: description,
+        isAccessibleForFree: true,
+        isPartOf: { '@id': origin + '/' + post.collection + '#page' },
+        about: {
+          '@type': 'Thing',
+          name: post.category,
+          url: origin + topicPath(post.category),
+        },
+        timeRequired: `PT${post.minutes}M`,
+        wordCount: body(post)
+          .sections.flatMap((s) => s.paragraphs)
+          .join(' ')
+          .trim()
+          .split(/\s+/).length,
+        hasPart: body(post).sections.map((s, i) => ({
+          '@type': 'WebPageElement',
+          name: s.heading,
+          url: url + '#section-' + (i + 1),
+        })),
         datePublished: post.published,
         dateModified: edition,
         author: authorRef,
@@ -78,12 +103,21 @@ export function renderBlog(
     : {
         '@type': 'ItemList',
         '@id': url + '#list',
-        itemListElement: listing!.posts.map((p, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name: p.title,
-          url: canonical(p),
-        })),
+        itemListElement: sourcePage
+          ? Array.from(sourceIndex.values())
+              .sort((a, b) => a.source.title.localeCompare(b.source.title))
+              .map(({ source }, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: source.title,
+                url: source.url,
+              }))
+          : listing!.posts.map((p, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: p.title,
+              url: canonical(p),
+            })),
       };
   const schema = {
     '@context': 'https://schema.org',
@@ -98,12 +132,22 @@ export function renderBlog(
         description,
         author: authorRef,
         isPartOf: siteRef,
+        ...(post ? { relatedLink: relatedReading(post).map(canonical) } : {}),
         mainEntity: { '@id': entity['@id'] },
         primaryImageOfPage: {
           '@type': 'ImageObject',
-          url: image,
-          width: 1200,
-          height: 630,
+          '@id': url + '#cover',
+          url: post ? origin + post.image + '.webp' : image,
+          contentUrl: post ? origin + post.image + '.webp' : image,
+          caption: imageText,
+          width: post ? 1280 : 1200,
+          height: post ? 720 : 630,
+          ...(post
+            ? {
+                digitalSourceType:
+                  'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia',
+              }
+            : {}),
         },
       },
       entity,
@@ -141,7 +185,9 @@ export function renderBlog(
           <meta property="og:image" content={image} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={page.title} />
+          <meta property="og:image:alt" content={imageText} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:locale" content="en_US" />
           {post && (
             <>
               <meta
@@ -176,17 +222,12 @@ export function renderBlog(
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
           <meta name="twitter:image" content={image} />
+          <meta name="twitter:image:alt" content={imageText} />
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: safeJson(schema) }}
           />
-          <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
-            crossOrigin="anonymous"
-          />
           <meta name="theme-color" content="#000000" />
-          <link rel="stylesheet" href={externalStyles(false)[0]} />
           {css.map((href) => (
             <link key={href} href={href} rel="stylesheet" />
           ))}
@@ -216,6 +257,15 @@ export function renderBlog(
             </>
           )}
           <footer>
+            {listing && !sourcePage && (
+              <nav aria-label="Browse topics" className="topic-links">
+                {topics.map((topic) => (
+                  <a key={topic} href={topicPath(topic)}>
+                    {topic}
+                  </a>
+                ))}
+              </nav>
+            )}
             © 2026 Hari Nandan K. ·{' '}
             <a href="/publications">Publication library</a> ·{' '}
             <a href="/feed.xml">RSS</a>

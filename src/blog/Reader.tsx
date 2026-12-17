@@ -5,7 +5,8 @@ import {
   citations,
   edition,
   filePath,
-  posts,
+  coverAlt,
+  relatedReading,
   sourceIndex,
   topicPath,
   topics,
@@ -43,12 +44,7 @@ export function Reader({ post: p }: { post: Entry }) {
   const doc = body(p),
     formats = citations(p),
     research = p.collection === 'research';
-  const related = posts.filter(
-    (other) => other.path !== p.path && other.category === p.category,
-  );
-  const nearby = related
-    .sort((a, b) => Math.abs(a.id - p.id) - Math.abs(b.id - p.id))
-    .slice(0, 3);
+  const nearby = relatedReading(p);
   let equation = 0;
   return (
     <article className="blog-banner-header">
@@ -89,7 +85,7 @@ export function Reader({ post: p }: { post: Entry }) {
               src={p.image + '.webp'}
               srcSet={`${p.image}-small.webp 576w, ${p.image}.webp 1280w`}
               sizes="(max-width: 1000px) 100vw, 1000px"
-              alt=""
+              alt={coverAlt(p)}
             />
           </a>
           <figcaption>

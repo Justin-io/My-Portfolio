@@ -3,7 +3,6 @@ import { dirname } from 'node:path';
 import { renderBlog } from '../src/blog/render';
 import {
   canonical,
-  preview,
   posts,
   pages,
   citations,
@@ -62,7 +61,7 @@ const sitemap = (entries: string[]) =>
 const base = readFileSync('public/sitemap.xml', 'utf8');
 const urls = pages.map(
   (p) =>
-    `<url><loc>${canonical(p)}</loc><lastmod>${edition}</lastmod>${'key' in p ? `<image:image><image:loc>${preview(p)}</image:loc></image:image>` : ''}</url>`,
+    `<url><loc>${canonical(p)}</loc><lastmod>${edition}</lastmod>${'key' in p ? `<image:image><image:loc>${origin}${p.image}.webp</image:loc></image:image>` : ''}</url>`,
 );
 write(
   '/sitemap.xml',

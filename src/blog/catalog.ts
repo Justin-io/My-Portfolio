@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import legacy from '../../content/legacy.json';
+import routes from '../../content/research-routes.json';
+import covers from '../../content/covers.json';
 import { origin, author } from '../seo/identity';
 
 export type Section = {
@@ -86,7 +88,11 @@ function load(collection: Entry['collection']): Entry[] {
           ? legacy.find((p) => Number(p.id) === id)
           : undefined;
       const category = original?.category ?? topic(id);
-      const path = `/${collection}/${original?.slug ?? slug(title)}`;
+      const path = original
+        ? `/blog/${original.slug}`
+        : routes[key as keyof typeof routes];
+      if (!path || !covers[key as keyof typeof covers])
+        throw Error(`Missing permalink or cover description: ${key}`);
       const published = original?.published ?? edition;
       const words = data.sections
         .flatMap((s) => s.paragraphs)
@@ -132,6 +138,36 @@ export const canonical = (p: Entry | Listing) => origin + p.path;
 export const preview = (p: Entry | Listing) =>
   origin + ('image' in p ? p.image + '.jpg' : '/images/social/blog.jpg');
 export const topicPath = (s: string) => '/topics/' + slug(s);
+export const coverAlt = (post: Entry) =>
+  covers[post.key as keyof typeof covers];
+const descriptions: Record<string, string> = {
+  'AI Systems':
+    'From choosing when an AI agent should stop to evaluating RAG answers, these articles examine the decisions behind machine learning systems.',
+  Cybersecurity:
+    'Explore differential privacy, memory safety, secure boot and software assurance. Each article asks which guarantees survive real deployment conditions.',
+  'Distributed Platforms':
+    'Compare how Kubernetes reconciles desired state with how blockchain rollups settle claims. Both depend on what an observer can verify.',
+  'Distributed Systems':
+    'Read about consensus quorums, recovery in Kafka and Flink, graph-based fraud review and the trade-offs in filtered vector search.',
+  'Post-quantum cryptography':
+    'Start with module lattices and learning with errors, then follow ML-KEM, ML-DSA and SLH-DSA into embedded devices and long-lived infrastructure.',
+  'Quantum Physics':
+    'Explore quantum repeaters, decoherence, Bell tests, time crystals and qubit hardware through the questions that distinguish a model from a measurement.',
+  'Quantum computing':
+    'What makes a logical qubit reliable? Compare surface codes, resource estimates, quantum randomness and the assumptions behind quantum key distribution.',
+  'Reflections & Projects':
+    'A first-person account of building AEGIS-X at NEUROBOTS 2026, collaborating under time pressure and explaining an engineering decision during a short demo.',
+  Robotics:
+    'Follow the mathematics of robot motion from coordinate frames and inverse kinematics to Kalman filtering, SLAM, contact control and walking machines.',
+  'Robotics & Hardware':
+    'Explore embedded engineering through ESP32 projects, sensor power budgets, PCB signal integrity, real-time scheduling and battery state estimation.',
+  'Soft robotics':
+    'How do flexible machines move and sense contact? Compare continuum mechanics, hyperelastic materials, compliant grippers and electronic skin.',
+  'Systems & Cloud':
+    'Trace software across boundaries: Rust borrowing, React Server Components, WebAssembly portability and the path from a passing build to a safe rollout.',
+  'Theoretical Physics':
+    'From galactic rotation curves to quantum gravity, these articles separate observational evidence from assumptions about matter, space and time.',
+};
 export const topics = [...new Set(posts.map((p) => p.category))].sort();
 export const listings: Listing[] = [
   {
@@ -165,7 +201,7 @@ export const listings: Listing[] = [
   ...topics.map((category) => ({
     path: topicPath(category),
     title: category,
-    summary: `Writing on ${category.toLowerCase()} by Hari Nandan K. Explore the questions, mathematical models and sources behind each article.`,
+    summary: descriptions[category],
     posts: posts.filter((p) => p.category === category),
   })),
 ];
@@ -179,6 +215,53 @@ for (const p of posts)
   }
 
 export const filePath = (p: Entry, ext: string) => `/downloads/${p.key}.${ext}`;
+// Curated reading sequences connect introductory posts and related research.
+const readingPaths = [
+  'b10 r01 r02 r03 r04 r05 r06',
+  'b10 r07 r08 r13 r14 r15 b35',
+  'b01 b29 r12 r15 r17',
+  'b26 b27 b28 b30 r09 r10 r11',
+  'b04 b07 b08 b12 b16 b23 b24 b25',
+  'b20 b23 b26 b30',
+  'b02 b14 b31 b36 r26',
+  'b06 b32 b38 r18 r24 r25 r27',
+  'b03 b18 b33 r16 r19 r23',
+  'b11 b19 b34 b37 r20 r21 r22',
+  'b05 b22 b38 b40 b41 b42 b46',
+  'b09 b11 b15 b17 b18 b43 b44',
+  'b39 b40 b41 b43 b45',
+  'b13 b21 b48 b50 b51 r40',
+  'b47 b54 b55 r32 r33 r34 r35',
+  'b49 b50 b52 b53 b54 r07',
+  'r28 r29 r30 r31 r32 r39',
+  'r33 r34 r35 r40 r41',
+  'r31 r36 r37 r38 r39 r51',
+  'r37 r42 r49 r50 r52 r53 r55',
+  'r42 r43 r44 r45 r46 r47 r48',
+  'r45 r51 r53 r54 r55',
+].map((group) => group.split(' '));
+
+export function relatedReading(post: Entry) {
+  const groups = readingPaths.filter((group) => group.includes(post.key));
+  function score(other: Entry) {
+    const shared = groups.filter((group) => group.includes(other.key));
+    const overlap = other.tags.filter((tag) => post.tags.includes(tag)).length;
+    return (
+      overlap * 4 +
+      shared.reduce(
+        (total, group) =>
+          total +
+          10 -
+          Math.abs(group.indexOf(post.key) - group.indexOf(other.key)),
+        0,
+      )
+    );
+  }
+  return posts
+    .filter((other) => other !== post && score(other) > 0)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 3);
+}
 export function citations(p: Entry) {
   const url = canonical(p),
     year = p.published.slice(0, 4),

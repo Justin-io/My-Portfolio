@@ -8,7 +8,8 @@ export const person = {
   url: origin + '/about',
   image: origin + '/images/me.webp',
   description:
-    'Data science student in Kerala, India, working on applied AI, data engineering and embedded systems.',
+    'Data science student in Kerala, India, working on applied AI, data engineering and embedded systems. Writes about cryptography, robotics and physics.',
+  mainEntityOfPage: { '@id': origin + '/about#page' },
   sameAs: [
     'https://github.com/Justin-io',
     'https://www.linkedin.com/in/hari-nandan-k',
@@ -31,6 +32,10 @@ export const site = {
   alternateName: 'Hari Nandan K — Engineering Portfolio',
   inLanguage: 'en',
   publisher: authorRef,
+  creator: authorRef,
+  hasPart: ['blog', 'research', 'projects', 'publications'].map((path) => ({
+    '@id': origin + '/' + path + '#page',
+  })),
 };
 export const siteRef = { '@id': site['@id'] };
 export function breadcrumbs(items: { name: string; item: string }[]) {

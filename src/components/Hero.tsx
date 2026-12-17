@@ -681,6 +681,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   {!imageErrors[HERO_SLIDES[currentSlide].id] ? (
                     <img
                       src={HERO_SLIDES[currentSlide].url}
+                      fetchPriority={currentSlide === 0 ? 'high' : 'auto'}
                       alt={HERO_SLIDES[currentSlide].title}
                       referrerPolicy="no-referrer"
                       onError={() =>

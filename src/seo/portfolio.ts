@@ -12,7 +12,7 @@ import {
 const sections = {
   '/': [
     'Hari Nandan K — Applied AI & Systems Engineer',
-    'Hari Nandan K is a data science student in Kerala building AI evaluation tools, industrial data pipelines and embedded systems. Explore his projects and writing.',
+    'Explore Hari Nandan K’s AI and embedded systems projects, engineering blog and research notes on cryptography, robotics and data science in Kerala, India.',
     'WebPage',
   ],
   '/about': [
@@ -40,10 +40,10 @@ const projects = PROJECTS.map((project) => ({
   project,
   path: `/projects/${project.slug}`,
 }));
-const projectTitles: Record<string,string> = {
-  'voide': 'V.O.I.D.E. — Industrial Chiller Telemetry Analysis',
+const projectTitles: Record<string, string> = {
+  voide: 'V.O.I.D.E. — Industrial Chiller Telemetry Analysis',
   'orion-x-r1': 'ORION-X R1 — FPGA Accelerator Design Study',
-  'jarvis': 'JARVIS — Local-First AI Assistant Architecture',
+  jarvis: 'JARVIS — Local-First AI Assistant Architecture',
 };
 export const portfolioPaths = [
   ...Object.keys(sections),
@@ -53,7 +53,11 @@ export const portfolioPaths = [
 export function portfolioSeo(path: string) {
   const project = projects.find((p) => p.path === path)?.project;
   const [title, description, type] = project
-    ? [`${projectTitles[project.slug] ?? project.title} | ${author}`, project.shortDescription, 'WebPage']
+    ? [
+        `${projectTitles[project.slug] ?? project.title} | ${author}`,
+        project.shortDescription,
+        'WebPage',
+      ]
     : (sections[path as keyof typeof sections] ?? sections['/']);
   const url = origin + path;
   const image =
@@ -104,6 +108,16 @@ export function portfolioSeo(path: string) {
         inLanguage: 'en',
         image,
         isPartOf: siteRef,
+        ...(path === '/' || path === '/about'
+          ? {
+              relatedLink: [
+                '/projects',
+                '/blog',
+                '/research',
+                '/publications',
+              ].map((route) => origin + route),
+            }
+          : {}),
         author: authorRef,
         mainEntity,
       },
@@ -123,6 +137,8 @@ export function portfolioSeo(path: string) {
     'og:image:width': '1200',
     'og:image:height': '630',
     'og:image:alt': title,
+    'og:image:type': 'image/jpeg',
+    'og:locale': 'en_US',
     'twitter:card': 'summary_large_image',
     'twitter:title': title,
     'twitter:description': description,

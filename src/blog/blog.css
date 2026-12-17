@@ -1,4 +1,16 @@
 @import '../styles/glass-nav.css';
+@import '../styles/fonts.css';
+.topic-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-bottom: 32px;
+  font-size: 0.875rem;
+}
+.topic-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 :root {
   color-scheme: dark;
   --fg: #f4f4f5;
@@ -297,8 +309,13 @@ footer {
   }
 }
 @media (max-width: 1040px) {
-  .archive-bar {flex-wrap:nowrap;}
-  .archive-bar > * {width:100%;min-width:0;}
+  .archive-bar {
+    flex-wrap: nowrap;
+  }
+  .archive-bar > * {
+    width: 100%;
+    min-width: 0;
+  }
   .blog-grid-pro {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
