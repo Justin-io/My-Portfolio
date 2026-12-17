@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./scrollbars.css";
 @import "./fonts.css";
 @import "./glass-nav.css";
 @source not "../blog";
@@ -116,13 +117,6 @@
   vertical-align: -0.15em;
   margin-left: 4px;
   animation: cursor-blink 0.95s infinite;
-}
-
-/* Nanobot suppression when modal or bottom sheet is active */
-body[data-modal-open="true"] [data-testid="nanobot-swarm-canvas"] {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

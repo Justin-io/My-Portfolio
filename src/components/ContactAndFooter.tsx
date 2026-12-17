@@ -135,8 +135,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
             </p>
             <Heading className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
               <span
-                data-nanobot-keyword="Have something worth building?"
-                data-nanobot-priority="3"
                 className="inline-block"
               >
                 {isStandalonePage ? 'Contact Hari Nandan K' : 'Have something worth building?'}
@@ -151,8 +149,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${OWNER_CONTACT_INFO.email}`}
-                data-nanobot-keyword="Start a Conversation"
-                data-nanobot-priority="3"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl liquid-pill-action text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <Mail className="w-4 h-4" />
@@ -195,8 +191,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                     <p className="font-mono text-xs text-[#71717A]">GITHUB REPOSITORIES</p>
                     <p className="text-sm font-semibold text-[#FFFFFF] mt-0.5">
                       <span
-                        data-nanobot-keyword="github.com/Justin-io"
-                        data-nanobot-priority="2"
                         className="inline-block"
                       >
                         github.com/Justin-io
@@ -218,8 +212,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                     <p className="font-mono text-xs text-[#71717A]">LINKEDIN PROFILE</p>
                     <p className="text-sm font-semibold text-[#FFFFFF] mt-0.5">
                       <span
-                        data-nanobot-keyword="linkedin.com/in/hari-nandan-k"
-                        data-nanobot-priority="2"
                         className="inline-block"
                       >
                         linkedin.com/in/hari-nandan-k
@@ -245,8 +237,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
               <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
                 <h3 className="font-display text-lg font-semibold text-[#FFFFFF]">
                   <span
-                    data-nanobot-keyword="Project Inquiry Form"
-                    data-nanobot-priority="2"
                     className="inline-block"
                   >
                     Project Inquiry Form

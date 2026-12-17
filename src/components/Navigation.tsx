@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { OWNER_CONTACT_INFO } from '../data/experienceAndNotes';
 import { RouteDescriptor } from '../utils/portfolioLogic';
-import { NavbarAsciiSnake } from './NavbarAsciiSnake';
 
 interface NavigationProps {
   currentRoute: RouteDescriptor;
@@ -39,14 +38,14 @@ export const Navigation: React.FC<NavigationProps> = ({
     <header className="fixed top-3 sm:top-4 inset-x-0 z-50 mx-auto max-w-[1240px] px-4 sm:px-6">
       {/* Strict 3-Zone Top Bar Contract inside Floating Monochrome Liquid Glass */}
       <div className="glass-nav rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Wordmark that transforms "Hari Nandan K." into a hyper-detailed ASCII serpent after "K." loads */}
+        {/* Wordmark */}
         <a
           href="/"
           aria-label="HK · Hari Nandan K."
           onClick={(e) => handleNavClick(e, '/', 'hero')}
           className="font-display text-sm sm:text-base font-semibold tracking-tight text-[#FFFFFF] hover:text-[#E4E4E7] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFFFFF]"
         >
-          <NavbarAsciiSnake />
+          HK <span className="mx-1 text-[#71717A]">·</span> Hari Nandan K.
         </a>
 
         {/* Zone 2: 5 concise single-line text navigation links */}

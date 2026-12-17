@@ -26,8 +26,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
           </p>
           <Heading className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
             <span
-              data-nanobot-keyword="Building Beyond the Code."
-              data-nanobot-priority="3"
               className="inline-block"
             >
               {standalone ? 'About Hari Nandan K' : 'Building Beyond the Code.'}
@@ -45,8 +43,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
               <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-white/10 font-mono text-xs">
                 <div className="text-[#FFFFFF] font-semibold">
                   <span
-                    data-nanobot-keyword={entry.organization}
-                    data-nanobot-priority="3"
                     className="inline-block"
                   >
                     0{idx + 1} · {entry.organization}
@@ -70,13 +66,7 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
                       {entry.focusAreas.map((area, areaIdx) => (
                         <React.Fragment key={area}>
                           <span
-                            {...(areaIdx === 0
-                              ? {
-                                  'data-nanobot-keyword': area,
-                                  'data-nanobot-priority': '2',
-                                  className: 'inline-block'
-                                }
-                              : {})}
+                            className={areaIdx === 0 ? 'inline-block' : undefined}
                           >
                             {area}
                           </span>
@@ -129,15 +119,11 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF] leading-[1.15]">
               <span
-                data-nanobot-keyword="Curiosity is the starting point."
-                data-nanobot-priority="3"
                 className="inline-block"
               >
                 Curiosity is the starting point.
               </span>{' '}
               <span
-                data-nanobot-keyword="Engineering is the process."
-                data-nanobot-priority="3"
                 className="inline-block"
               >
                 Engineering is the process.
@@ -148,8 +134,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
               <p className="text-[#FFFFFF] font-medium">
                 I’m Hari Nandan K, a{' '}
                 <span
-                  data-nanobot-keyword="B.Tech Data Science student"
-                  data-nanobot-priority="2"
                   className="inline-block"
                 >
                   B.Tech Data Science student
@@ -172,8 +156,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
               <p className="text-[#F4F4F5]">
                 I am particularly interested in the intersection of{' '}
                 <span
-                  data-nanobot-keyword="intelligent software and physical systems"
-                  data-nanobot-priority="3"
                   className="inline-block"
                 >
                   intelligent software and physical systems
@@ -214,8 +196,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
                   >
                     <p className="text-sm font-semibold text-[#FFFFFF]">
                       <span
-                        data-nanobot-keyword={item.step}
-                        data-nanobot-priority="2"
                         className="inline-block"
                       >
                         {item.step}
@@ -247,8 +227,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
             <span
-              data-nanobot-keyword="Notes from the Engineering Process."
-              data-nanobot-priority="3"
               className="inline-block"
             >
               Notes from the Engineering Process.
@@ -278,8 +256,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-xs text-[#A1A1AA] mb-2">
                     <span
-                      data-nanobot-keyword={`${note.number} · ${note.category}`}
-                      data-nanobot-priority="2"
                       className="text-[#FFFFFF] inline-block"
                     >
                       {note.number}
@@ -303,8 +279,6 @@ export const ExperienceAndNotes: React.FC<ExperienceAndNotesProps> = ({ onNaviga
               <div className="flex items-center gap-2 text-[#E4E4E7]">
                 <BookOpen className="w-4 h-4" />
                 <span
-                  data-nanobot-keyword={`${activeNote.number} · ${activeNote.category}`}
-                  data-nanobot-priority="3"
                   className="inline-block"
                 >
                   {activeNote.number} · {activeNote.category}

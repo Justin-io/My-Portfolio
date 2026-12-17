@@ -93,11 +93,6 @@ export default function CyberSecurity() {
     <>
       <MatrixRain />
 
-      <div className="floating"></div>
-      <div className="floating"></div>
-      <div className="floating"></div>
-      <div className="floating"></div>
-
       <main className="cyber-section">
         <div className="container">
           <div className="hero">

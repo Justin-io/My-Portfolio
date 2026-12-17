@@ -42,8 +42,6 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
             </p>
             <Heading className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF] leading-tight">
               <span
-                data-nanobot-keyword="Selected Work."
-                data-nanobot-priority="3"
                 className="inline-block"
               >
                 Selected Work.
@@ -139,8 +137,6 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
                 </div>
                 <div className="flex items-center gap-2 text-[#E4E4E7]">
                   <span
-                    data-nanobot-keyword={`Maturity: ${project.maturity}`}
-                    data-nanobot-priority="2"
                   >
                     Maturity Classification: {project.maturity}
                   </span>
@@ -153,8 +149,6 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
                   <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#FFFFFF] tracking-tight">
                     <a
                       href={`/projects/${project.slug}`}
-                      data-nanobot-keyword={project.title}
-                      data-nanobot-priority="3"
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(`/projects/${project.slug}`);
@@ -197,8 +191,6 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="font-mono text-xs text-[#71717A]">{metric.label}</span>
                         <span
-                          data-nanobot-keyword={metric.value}
-                          data-nanobot-priority="3"
                           className="font-mono text-base font-semibold text-[#FFFFFF] tabular-nums inline-block"
                         >
                           {metric.value}

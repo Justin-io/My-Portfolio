@@ -23,24 +23,6 @@ interface HeroProps {
   onOpenStudentModal?: () => void;
 }
 
-interface PhysicsDustParticle {
-  id: string;
-  kind: 'plume' | 'grit' | 'streak';
-  originX: number;
-  originY: number;
-  midX: number;
-  midY: number;
-  endX: number;
-  endY: number;
-  size: number;
-  endScale: number;
-  delay: number;
-  duration: number;
-  blur: number;
-  rotate: number;
-  color: string;
-}
-
 const TYPED_INTRO_ROLE = 'Applied AI & Systems Engineer.';
 
 /*
@@ -84,44 +66,6 @@ const K_DRIFT_KEYFRAMES = {
     'blur(0px)', 'blur(0px)', 'blur(0px)', 'blur(0px)', 'blur(0px)'
   ]
 };
-
-/*
- * APPLIED-PHYSICS DRIFT DUST, VOLUMETRIC SMOKE PLUMES & TANGENTIAL GRIT PARTICLES
- * Emitted along the wide oval drift trajectory as "K." carves through the curve (t = 4.65s .. 7.05s)
- */
-const PHYSICS_DUST_PARTICLES: PhysicsDustParticle[] = [
-  // Zone 1: Upper-Right Oval Entry & High-Speed Braking (x: 45..245, y: -58..-14)
-  { id: 'p1', kind: 'plume', originX: 85, originY: -48, midX: 128, midY: -78, endX: 158, endY: -96, size: 12, endScale: 2.6, delay: 4.62, duration: 1.05, blur: 5, rotate: 15, color: '#A1A1AA' },
-  { id: 'p2', kind: 'grit', originX: 135, originY: -44, midX: 185, midY: -68, endX: 215, endY: -74, size: 3, endScale: 0.9, delay: 4.72, duration: 0.72, blur: 0, rotate: 0, color: '#FFFFFF' },
-  { id: 'p3', kind: 'plume', originX: 195, originY: -32, midX: 252, midY: -54, endX: 288, endY: -66, size: 15, endScale: 2.9, delay: 4.82, duration: 1.15, blur: 6, rotate: 28, color: '#E4E4E7' },
-  { id: 'p4', kind: 'streak', originX: 225, originY: -22, midX: 284, midY: -36, endX: 318, endY: -42, size: 4, endScale: 1.4, delay: 4.90, duration: 0.68, blur: 0.5, rotate: 22, color: '#FFFFFF' },
-
-  // Zone 2: Outer-Right Oval Apex (Maximum Lateral G-Force & Tire/Thruster Smoke Billow, x: 245..282, y: -14..62)
-  { id: 'p5', kind: 'plume', originX: 268, originY: 4, midX: 334, midY: -6, endX: 378, endY: -12, size: 18, endScale: 3.2, delay: 5.02, duration: 1.25, blur: 7, rotate: 40, color: '#E4E4E7' },
-  { id: 'p6', kind: 'grit', originX: 280, originY: 18, midX: 348, midY: 24, endX: 392, endY: 34, size: 3.5, endScale: 0.8, delay: 5.08, duration: 0.78, blur: 0, rotate: 0, color: '#FFFFFF' },
-  { id: 'p7', kind: 'plume', originX: 282, originY: 32, midX: 346, midY: 52, endX: 386, endY: 68, size: 20, endScale: 3.4, delay: 5.15, duration: 1.3, blur: 8, rotate: 55, color: '#A1A1AA' },
-  { id: 'p8', kind: 'grit', originX: 276, originY: 48, midX: 338, midY: 76, endX: 374, endY: 98, size: 2.5, endScale: 0.9, delay: 5.22, duration: 0.74, blur: 0, rotate: 0, color: '#FFFFFF' },
-  { id: 'p9', kind: 'plume', originX: 266, originY: 58, midX: 322, midY: 92, endX: 358, endY: 118, size: 16, endScale: 3.0, delay: 5.28, duration: 1.2, blur: 6.5, rotate: 68, color: '#E4E4E7' },
-
-  // Zone 3: Bottom Oval Sweeping Skid Arc (x: 228..68, y: 80..92)
-  { id: 'p10', kind: 'plume', originX: 234, originY: 82, midX: 278, midY: 124, endX: 306, endY: 152, size: 17, endScale: 3.1, delay: 5.40, duration: 1.22, blur: 7, rotate: 82, color: '#A1A1AA' },
-  { id: 'p11', kind: 'grit', originX: 202, originY: 88, midX: 236, midY: 132, endX: 256, endY: 162, size: 3, endScale: 0.85, delay: 5.48, duration: 0.76, blur: 0, rotate: 0, color: '#FFFFFF' },
-  { id: 'p12', kind: 'plume', originX: 164, originY: 92, midX: 184, midY: 138, endX: 196, endY: 168, size: 18, endScale: 3.2, delay: 5.56, duration: 1.25, blur: 7.5, rotate: 95, color: '#E4E4E7' },
-  { id: 'p13', kind: 'streak', originX: 124, originY: 88, midX: 128, midY: 134, endX: 130, endY: 162, size: 4, endScale: 1.3, delay: 5.66, duration: 0.72, blur: 0.5, rotate: 105, color: '#FFFFFF' },
-  { id: 'p14', kind: 'plume', originX: 82, originY: 82, midX: 68, midY: 126, endX: 54, endY: 154, size: 15, endScale: 2.8, delay: 5.76, duration: 1.15, blur: 6, rotate: 118, color: '#A1A1AA' },
-  { id: 'p15', kind: 'grit', originX: 42, originY: 70, midX: 18, midY: 112, endX: 2, endY: 138, size: 3, endScale: 0.9, delay: 5.86, duration: 0.7, blur: 0, rotate: 0, color: '#FFFFFF' },
-
-  // Zone 4: Inner-Left Oval Hairpin Turn & Counter-Steer Recovery (x: -14..-98, y: 54..-34)
-  { id: 'p16', kind: 'plume', originX: -12, originY: 54, midX: -48, midY: 84, endX: -74, endY: 106, size: 14, endScale: 2.7, delay: 5.98, duration: 1.1, blur: 5.5, rotate: 140, color: '#E4E4E7' },
-  { id: 'p17', kind: 'grit', originX: -54, originY: 32, midX: -98, midY: 52, endX: -128, endY: 66, size: 2.5, endScale: 0.85, delay: 6.12, duration: 0.68, blur: 0, rotate: 0, color: '#FFFFFF' },
-  { id: 'p18', kind: 'plume', originX: -88, originY: -4, midX: -138, midY: -12, endX: -172, endY: -16, size: 15, endScale: 2.8, delay: 6.26, duration: 1.08, blur: 6, rotate: 175, color: '#A1A1AA' },
-  { id: 'p19', kind: 'plume', originX: -76, originY: -28, midX: -116, midY: -58, endX: -144, endY: -78, size: 12, endScale: 2.4, delay: 6.42, duration: 0.98, blur: 5, rotate: 205, color: '#E4E4E7' },
-  { id: 'p20', kind: 'grit', originX: -36, originY: -20, midX: -62, midY: -48, endX: -78, endY: -64, size: 3, endScale: 0.8, delay: 6.58, duration: 0.64, blur: 0, rotate: 0, color: '#FFFFFF' },
-
-  // Zone 5: Final Baseline Docking Lock-In Puff (x: 12..0, y: 6..0)
-  { id: 'p21', kind: 'plume', originX: 8, originY: 6, midX: 34, midY: 22, endX: 52, endY: 34, size: 10, endScale: 2.2, delay: 6.82, duration: 0.85, blur: 4, rotate: 0, color: '#E4E4E7' },
-  { id: 'p22', kind: 'grit', originX: 2, originY: 4, midX: -22, midY: 18, endX: -36, endY: 28, size: 2.5, endScale: 0.8, delay: 6.92, duration: 0.58, blur: 0, rotate: 0, color: '#FFFFFF' }
-];
 
 export interface HeroSlide {
   id: string;
@@ -324,7 +268,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
     >
       {/* 2-Column Split Hero with items-stretch */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-        {/* Left Column: Choreographed Multi-Phase Headline Sequence, Long Oval Drift "K." with Physics Dust & Slide-Up CTAs */}
+        {/* Left Column: Choreographed Multi-Phase Headline Sequence, Long Oval Drift "K." & Slide-Up CTAs */}
         <div className="lg:col-span-7 flex flex-col justify-between py-1">
           <div>
             <p className="font-mono text-xs tracking-wider text-[#A1A1AA] mb-5">
@@ -336,7 +280,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
               1. "Hi," & "I'm" arrive at the combined display scale of both the greeting and name (outer wrapper starts at scale: 2.15, y: 54).
               2. Phase 3 (delay: 1.55s, duration: 1.05s): Both "Hi," and "I'm" smoothly shrink and glide upward together (scale: 2.15 -> 1.0, y: 54 -> 0) into their original intro row size.
               3. Phase 4 (delay: 2.30s & 2.70s): "Hari" and "Nandan" glide upward with optical blur clearance to form "Hari Nandan" (completing at ~3.55s).
-              4. Phase 5 (delay: 3.75s, duration: 3.35s): After a deliberate beat following "Nandan", "K." launches from the far top-left corner (-620, -340), sweeps into a long, wide 20-stage oval drift loop with realistic slip-angle rotation, dual-track oval skid wake, and volumetric dust/grit physics plumes before counter-steering onto the baseline beside "Hari Nandan".
+              4. Phase 5 (delay: 3.75s, duration: 3.35s): After a deliberate beat following "Nandan", "K." launches from the far top-left corner (-620, -340), sweeps into a long, wide 20-stage oval drift loop with realistic slip-angle rotation before counter-steering onto the baseline beside "Hari Nandan".
               5. Phase 6 (delay: 6.95s): "Applied AI & Systems Engineer." types in character-by-character under the name.
             */}
             <div className="mb-6 relative">
@@ -379,7 +323,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                 </motion.span>
               </motion.div>
 
-              {/* Main H1 with "Hari Nandan" Lock-In and Long Parametric Oval Drift "K." + Physics Dust System */}
+              {/* Main H1 with "Hari Nandan" Lock-In and Long Parametric Oval Drift "K." */}
               <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold tracking-tight text-[#FFFFFF] leading-[1.05]">
                 <span className="inline-flex flex-wrap items-baseline gap-x-4 gap-y-1 relative">
                   {/* "Hari" Appears */}
@@ -410,47 +354,8 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     Nandan
                   </motion.span>{' '}
 
-                  {/* Anchor Wrapper for "K." + Applied-Physics Dust & Smoke Plumes */}
+                  {/* Anchor Wrapper for "K." */}
                   <span className="relative inline-block">
-                    {/* Physics-Driven Volumetric Dust Plumes & Tangential Grit Particles */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0"
-                    >
-                      {PHYSICS_DUST_PARTICLES.map((p) => (
-                        <motion.span
-                          key={p.id}
-                          initial={{
-                            opacity: 0,
-                            x: p.originX,
-                            y: p.originY,
-                            scale: 0.2,
-                            rotate: p.rotate
-                          }}
-                          animate={{
-                            opacity: [0, 0.85, 0.45, 0],
-                            x: [p.originX, p.midX, p.endX],
-                            y: [p.originY, p.midY, p.endY],
-                            scale: [0.2, p.endScale * 0.65, p.endScale],
-                            rotate: [p.rotate, p.rotate + 24, p.rotate + 48]
-                          }}
-                          transition={{
-                            delay: p.delay,
-                            duration: p.duration,
-                            times: [0, 0.38, 1],
-                            ease: [0.12, 0.8, 0.24, 1]
-                          }}
-                          style={{
-                            width: p.kind === 'streak' ? `${p.size * 3.2}px` : `${p.size}px`,
-                            height: `${p.size}px`,
-                            backgroundColor: p.color,
-                            filter: p.blur > 0 ? `blur(${p.blur}px)` : undefined
-                          }}
-                          className="absolute rounded-full will-change-transform"
-                        />
-                      ))}
-                    </span>
-
                     {/* "K." 20-Sample Long Parametric Oval Drift with Slip-Angle Physics */}
                     <motion.span
                       initial={{
@@ -498,16 +403,12 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
             <p className="text-lg sm:text-xl text-[#F4F4F5] font-medium leading-relaxed max-w-[58ch] mt-5">
               I build{' '}
               <span
-                data-nanobot-keyword="intelligent systems"
-                data-nanobot-priority="3"
                 className="text-[#FFFFFF] inline-block"
               >
                 intelligent systems
               </span>{' '}
               across{' '}
               <span
-                data-nanobot-keyword="software, data, and hardware"
-                data-nanobot-priority="3"
                 className="text-[#FFFFFF] inline-block"
               >
                 software, data, and hardware
@@ -518,32 +419,24 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
             <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed max-w-[62ch] mt-3.5">
               I explore the intersection of{' '}
               <span
-                data-nanobot-keyword="applied AI"
-                data-nanobot-priority="2"
                 className="text-[#E4E4E7] inline-block"
               >
                 applied AI
               </span>
               ,{' '}
               <span
-                data-nanobot-keyword="data engineering"
-                data-nanobot-priority="2"
                 className="text-[#E4E4E7] inline-block"
               >
                 data engineering
               </span>
               ,{' '}
               <span
-                data-nanobot-keyword="intelligent automation"
-                data-nanobot-priority="2"
                 className="text-[#E4E4E7] inline-block"
               >
                 intelligent automation
               </span>
               , and{' '}
               <span
-                data-nanobot-keyword="hardware systems"
-                data-nanobot-priority="2"
                 className="text-[#E4E4E7] inline-block"
               >
                 hardware systems
@@ -582,8 +475,6 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   e.preventDefault();
                   onNavigate('/', 'work');
                 }}
-                data-nanobot-keyword="Explore My Work"
-                data-nanobot-priority="2"
                 className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl liquid-pill-action text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 <span>Explore My Work</span>
@@ -888,8 +779,6 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
           <p className="font-mono text-xs text-[#71717A]">ACADEMIC DISCIPLINE</p>
           <p className="text-sm font-medium text-[#FFFFFF] mt-1">
             <span
-              data-nanobot-keyword="B.Tech — Data Science"
-              data-nanobot-priority="2"
               className="inline-block"
             >
               B.Tech — Data Science
@@ -910,8 +799,6 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
           <p className="font-mono text-xs text-[#71717A]">ENGINEERING SPECTRUM</p>
           <p className="text-sm font-medium text-[#FFFFFF] mt-1">
             <span
-              data-nanobot-keyword="Software · Data · Hardware"
-              data-nanobot-priority="2"
               className="inline-block"
             >
               Software · Data · Hardware
@@ -924,8 +811,6 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
           <p className="font-mono text-xs text-[#71717A]">VERIFICATION TELEMETRY</p>
           <p className="text-sm font-medium text-[#FFFFFF] mt-1">
             <span
-              data-nanobot-keyword="5 Flagship Case Studies"
-              data-nanobot-priority="2"
               className="inline-block"
             >
               5 Flagship Case Studies
@@ -1090,7 +975,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
               </div>
 
               {/* Thumbnail Strip */}
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 scrollbar-thin">
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1">
                 {HERO_SLIDES.map((slide, idx) => {
                   const isActive = idx === currentSlide;
                   return (

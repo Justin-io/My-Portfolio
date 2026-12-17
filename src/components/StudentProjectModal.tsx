@@ -34,18 +34,15 @@ export const StudentProjectModal: React.FC<StudentProjectModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Lock background scroll and set data-modal-open attribute to suppress nanobots
+  // Lock background scroll
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      document.body.setAttribute('data-modal-open', 'true');
     } else {
       document.body.style.overflow = '';
-      document.body.removeAttribute('data-modal-open');
     }
     return () => {
       document.body.style.overflow = '';
-      document.body.removeAttribute('data-modal-open');
     };
   }, [isOpen]);
 

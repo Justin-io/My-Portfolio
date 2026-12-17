@@ -30,8 +30,6 @@ export const DomainsAndCapabilities: React.FC<DomainsAndCapabilitiesProps> = ({
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
             <span
-              data-nanobot-keyword="Areas of Exploration."
-              data-nanobot-priority="3"
               className="inline-block"
             >
               Areas of Exploration.
@@ -63,8 +61,6 @@ export const DomainsAndCapabilities: React.FC<DomainsAndCapabilitiesProps> = ({
 
                   <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#FFFFFF]">
                     <span
-                      data-nanobot-keyword={domain.title}
-                      data-nanobot-priority="3"
                       className="inline-block"
                     >
                       {domain.title}
@@ -83,13 +79,7 @@ export const DomainsAndCapabilities: React.FC<DomainsAndCapabilitiesProps> = ({
                       {domain.topics.map((topic, idx) => (
                         <React.Fragment key={topic}>
                           <span
-                            {...(idx === 0
-                              ? {
-                                  'data-nanobot-keyword': topic,
-                                  'data-nanobot-priority': '2',
-                                  className: 'inline-block'
-                                }
-                              : {})}
+                            className={idx === 0 ? 'inline-block' : undefined}
                           >
                             {topic}
                           </span>
@@ -147,8 +137,6 @@ export const DomainsAndCapabilities: React.FC<DomainsAndCapabilitiesProps> = ({
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#FFFFFF]">
               <span
-                data-nanobot-keyword="Technical Capabilities."
-                data-nanobot-priority="3"
                 className="inline-block"
               >
                 Technical Capabilities.
@@ -206,8 +194,6 @@ export const DomainsAndCapabilities: React.FC<DomainsAndCapabilitiesProps> = ({
                 </p>
                 <h3 className="font-display text-lg font-semibold text-[#FFFFFF]">
                   <span
-                    data-nanobot-keyword={group.category}
-                    data-nanobot-priority="3"
                     className="inline-block"
                   >
                     {group.category}
@@ -222,13 +208,7 @@ export const DomainsAndCapabilities: React.FC<DomainsAndCapabilitiesProps> = ({
                     <div key={item.name} className="text-xs">
                       <p className="font-semibold text-[#FFFFFF]">
                         <span
-                          {...(itemIdx === 0
-                            ? {
-                                'data-nanobot-keyword': item.name,
-                                'data-nanobot-priority': '2',
-                                className: 'inline-block'
-                              }
-                            : {})}
+                          className={itemIdx === 0 ? 'inline-block' : undefined}
                         >
                           {item.name}
                         </span>
