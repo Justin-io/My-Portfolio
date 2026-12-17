@@ -1,27 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { life } from '../ocean/life';
+import type { Profile } from '../ocean/life';
+import {
+  SPRITE_ASPECT,
+  makeAsciiSprite,
+  quirkPose,
+  drawAccentBehind,
+  drawAccentFront,
+} from '../ocean/render';
+import type { AccentView } from '../ocean/render';
 
 /*
- * 80 ASCII-shaded aquatic forms from one monochrome reference atlas.
- * The atlas is sampled into character sprites at runtime, then only a small,
- * drifting population is rendered behind the page. Everything is procedural:
- * no video, no black-box particles, no DOM per creature.
+ * 80 sea creatures drawn entirely from code as ASCII glyph sprites.
+ * Nothing is fetched: `arts.ts` defines each anatomy as a field, samples it
+ * into plain ASCII rows, and `makeAsciiSprite` paints those glyphs once into
+ * a cached canvas. Only a small, drifting population is shown behind the page.
+ * Every species brings its own gait, idle habit, touch response and accent.
  */
-const ATLAS = '/images/tide.webp';
-const ATLAS_COLS = 10;
-const TILE_W = 144;
-const TILE_H = 108;
-const CROP = 140;
-const CROP_H = 104;
-const GRID_W = 64;
-const GRID_H = 44;
-const CELL_W = 3.84;
-const CELL_H = 4.3;
-const FONT = 6.4;
-const SPRITE_ASPECT = (GRID_W * CELL_W) / (GRID_H * CELL_H);
-const RAMP = ' .,:;+*#%@';
-
-type Species = (typeof life)[number];
 
 interface Fish {
   sp: number;
@@ -39,6 +34,13 @@ interface Fish {
   freeze: number;
   dart: number;
   curious: number;
+  flare: number;
+  puff: number;
+  ink: number;
+  inkX: number;
+  inkY: number;
+  inkDir: number;
+  bury: number;
   vx: number;
   vy: number;
 }
@@ -56,6 +58,7 @@ interface Ripple {
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (v: number) => {
   const t = clamp(v, 0, 1);
@@ -73,6 +76,22 @@ function shuffledDeck(): number[] {
   }
   return arr;
 }
+
+/** Preferred vertical lane for a species' way of life. */
+function laneBand(meta: Profile, height: number): [number, number] {
+  if (meta.gait === 'crawl' || meta.gait === 'scuttle' || meta.gait === 'clap')
+    return [height * 0.66, height * 0.9];
+  if (meta.quirk === 'burrow') return [height * 0.68, height * 0.9];
+  if (meta.quirk === 'skim') return [height * 0.08, height * 0.42];
+  if (meta.quirk === 'flip') return [height * 0.14, height * 0.52];
+  if (meta.gait === 'hover' || meta.gait === 'pulse')
+    return [height * 0.22, height * 0.78];
+  if (meta.quirk === 'bob') return [height * 0.26, height * 0.76];
+  return [height * 0.1, height * 0.88];
+}
+
+const isBenthic = (meta: Profile) =>
+  meta.gait === 'crawl' || meta.gait === 'scuttle' || meta.gait === 'clap';
 
 function makeRippleSprite(): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -120,9 +139,6 @@ export function OceanBackdrop() {
     const ctx: CanvasRenderingContext2D = context;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const image = new Image();
-    image.decoding = 'async';
-    let ready = false;
     let disposed = false;
     let raf = 0;
     let lastFrame = 0;
@@ -130,7 +146,9 @@ export function OceanBackdrop() {
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let spriteScale = 1;
+    // Sprites are rasterised at 2x on wide screens so scaled-up creatures stay
+    // crisp; phones draw them much smaller, so a lighter cache saves memory.
+    let spriteScale = 2;
     let fish: Fish[] = [];
     let pending: number[] = [];
     let deck = shuffledDeck();
@@ -138,12 +156,6 @@ export function OceanBackdrop() {
     const sprites = new Map<number, HTMLCanvasElement>();
     const rippleSprite = makeRippleSprite();
     const blobSprite = makeBlobSprite();
-    const sampleCanvas = document.createElement('canvas');
-    sampleCanvas.width = CROP;
-    sampleCanvas.height = CROP_H;
-    const sampleCtx = sampleCanvas.getContext('2d', {
-      willReadFrequently: true,
-    })!;
 
     const pointer = {
       x: -999,
@@ -161,70 +173,11 @@ export function OceanBackdrop() {
     const targetCount = () => Math.round(clamp(w / 112, 5, 12));
 
     function buildSprite(sp: number): HTMLCanvasElement {
-      const cached = sprites.get(sp);
-      if (cached) return cached;
-
-      const col = sp % ATLAS_COLS;
-      const row = Math.floor(sp / ATLAS_COLS);
-      const sx = col * TILE_W + 2;
-      const sy = row * TILE_H + 2;
-      sampleCtx.clearRect(0, 0, CROP, CROP_H);
-      sampleCtx.drawImage(image, sx, sy, CROP, CROP_H, 0, 0, CROP, CROP_H);
-      const pixels = sampleCtx.getImageData(0, 0, CROP, CROP_H).data;
-
-      const c = document.createElement('canvas');
-      const logicalW = GRID_W * CELL_W;
-      const logicalH = GRID_H * CELL_H;
-      c.width = Math.ceil(logicalW * spriteScale);
-      c.height = Math.ceil(logicalH * spriteScale);
-      const x = c.getContext('2d')!;
-      x.scale(spriteScale, spriteScale);
-
-      // A faint photographic underlayer keeps highlights and silhouettes legible
-      // between the character cells, while the glyphs carry the main texture.
-      x.globalCompositeOperation = 'lighter';
-      x.globalAlpha = 0.15;
-      x.drawImage(image, sx, sy, CROP, CROP_H, 0, 0, logicalW, logicalH);
-      x.globalCompositeOperation = 'source-over';
-      x.globalAlpha = 1;
-      x.font = `600 ${FONT}px "JetBrains Mono", ui-monospace, monospace`;
-      x.textBaseline = 'top';
-
-      for (let gy = 0; gy < GRID_H; gy++) {
-        const y0 = Math.floor((gy * CROP_H) / GRID_H);
-        const y1 = Math.max(y0 + 1, Math.ceil(((gy + 1) * CROP_H) / GRID_H));
-        for (let gx = 0; gx < GRID_W; gx++) {
-          const x0 = Math.floor((gx * CROP) / GRID_W);
-          const x1 = Math.max(x0 + 1, Math.ceil(((gx + 1) * CROP) / GRID_W));
-          let sum = 0;
-          let n = 0;
-          for (let py = y0; py < y1; py++) {
-            for (let px = x0; px < x1; px++) {
-              const i = (py * CROP + px) * 4;
-              sum +=
-                (0.2126 * pixels[i] +
-                  0.7152 * pixels[i + 1] +
-                  0.0722 * pixels[i + 2]) /
-                255;
-              n++;
-            }
-          }
-          const lum = n ? sum / n : 0;
-          const density = clamp((lum - 0.075) / 0.8, 0, 1);
-          if (density < 0.075) continue;
-          const shaped = Math.pow(density, 0.78);
-          const idx = clamp(
-            Math.round(shaped * (RAMP.length - 1)),
-            1,
-            RAMP.length - 1,
-          );
-          const ch = RAMP[idx];
-          if (ch === ' ') continue;
-          x.fillStyle = `rgba(246,246,248,${(0.36 + shaped * 0.64).toFixed(3)})`;
-          x.fillText(ch, gx * CELL_W, gy * CELL_H);
-        }
+      let c = sprites.get(sp);
+      if (!c) {
+        c = makeAsciiSprite(sp, spriteScale);
+        sprites.set(sp, c);
       }
-      sprites.set(sp, c);
       return c;
     }
 
@@ -240,24 +193,20 @@ export function OceanBackdrop() {
       const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
       const len = meta.length * depth * sizeScale();
       const margin = len * 0.68 + 20;
-      const crawl = meta.gait === 'crawl';
-      const pulse = meta.gait === 'pulse';
-      const top = h * (crawl ? 0.66 : 0.085);
-      const bottom = h * (crawl ? 0.92 : 0.915);
-      const homeY = rand(top, bottom);
-      let x = initial
+      const [bandTop, bandBottom] = laneBand(meta, h);
+      const homeY = rand(bandTop, bandBottom);
+      const x = initial
         ? rand(margin, Math.max(margin + 1, w - margin))
         : dir > 0
           ? -margin
           : w + margin;
-      let y = initial
-        ? clamp(homeY + rand(-h * 0.06, h * 0.06), h * 0.06, h * 0.95)
-        : clamp(homeY, h * 0.06, h * 0.95);
-      if (initial && !pulse) x = clamp(x, 18, Math.max(18, w - 18));
-      const speedScale = meta.pace * sizeScale();
-      const slow = speedScale < 15;
-      const lifeSpan = crawl
-        ? rand(24, 40)
+      const y = initial
+        ? clamp(homeY + rand(-h * 0.04, h * 0.04), h * 0.06, h * 0.94)
+        : clamp(homeY + rand(-h * 0.03, h * 0.03), h * 0.06, h * 0.94);
+      const benthic = isBenthic(meta);
+      const slow = meta.pace * sizeScale() < 15;
+      const lifeSpan = benthic
+        ? rand(26, 42)
         : slow
           ? rand(38, 68)
           : rand(28, 54);
@@ -277,6 +226,13 @@ export function OceanBackdrop() {
         freeze: 0,
         dart: 0,
         curious: 0,
+        flare: 0,
+        puff: 0,
+        ink: 0,
+        inkX: 0,
+        inkY: 0,
+        inkDir: dir,
+        bury: 0,
         vx: 0,
         vy: 0,
       };
@@ -304,29 +260,24 @@ export function OceanBackdrop() {
       deck = shuffledDeck();
       ripples = [];
       const target = targetCount();
-      const minDist = Math.max(90, Math.min(w, h) * 0.16);
+      const minDist = Math.max(84, Math.min(w, h) * 0.15);
       for (let i = 0; i < target; i++) {
         const f = makeFish(true);
-        let placed = false;
         for (let attempt = 0; attempt < 18; attempt++) {
           if (
             fish.every(
               (other) => Math.hypot(other.x - f.x, other.y - f.y) > minDist,
             )
           ) {
-            placed = true;
             break;
           }
           const meta = life[f.sp];
           const len = meta.length * f.depth * sizeScale();
           const margin = len * 0.68 + 22;
+          const [bandTop, bandBottom] = laneBand(meta, h);
           f.x = rand(margin, Math.max(margin + 1, w - margin));
-          f.y = rand(h * 0.09, h * 0.9);
-          f.homeY = clamp(f.y, h * 0.08, h * 0.92);
-        }
-        if (!placed) {
-          // Sparse fallback: drop a duplicate-looking spawn deeper in the background.
-          f.depth = rand(0.3, 0.5);
+          f.y = rand(bandTop, bandBottom);
+          f.homeY = f.y;
         }
         fish.push(f);
       }
@@ -336,9 +287,9 @@ export function OceanBackdrop() {
       w = Math.max(1, window.innerWidth);
       h = Math.max(1, window.innerHeight);
       // This is a soft ambient layer; capping its pixel ratio keeps phones and
-      // Retina displays smooth without visibly softening the ASCII texture.
+      // Retina displays smooth without visibly softening the ASCII glyphs.
       dpr = Math.min(1.25, window.devicePixelRatio || 1);
-      const nextSpriteScale = Math.max(1, Math.min(1.25, dpr));
+      const nextSpriteScale = w < 640 ? 1.35 : 2;
       if (nextSpriteScale !== spriteScale) {
         spriteScale = nextSpriteScale;
         sprites.clear();
@@ -348,21 +299,20 @@ export function OceanBackdrop() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      if (!ready) return;
+      if (fish.length === 0) {
+        seed();
+        return;
+      }
       for (const f of fish) {
         const meta = life[f.sp];
         const len = meta.length * f.depth * sizeScale();
         const margin = len * 0.68 + 20;
-        f.homeY = clamp(
-          f.homeY,
-          h * (meta.gait === 'crawl' ? 0.64 : 0.085),
-          h * (meta.gait === 'crawl' ? 0.93 : 0.915),
-        );
+        const [bandTop, bandBottom] = laneBand(meta, h);
+        f.homeY = clamp(f.homeY, bandTop, bandBottom);
         f.y = clamp(f.y, h * 0.05, h * 0.95);
         f.x = clamp(f.x, -margin, w + margin);
       }
-      if (fish.length === 0) seed();
-      else reconcile(reduced.matches);
+      reconcile(reduced.matches);
     }
 
     function spawnRipple(
@@ -485,7 +435,7 @@ export function OceanBackdrop() {
       lastMove.has = false;
     }
 
-    function triggerResponse(f: Fish, meta: Species, radius: number) {
+    function triggerResponse(f: Fish, meta: Profile, radius: number) {
       const dx = pointer.x - f.x;
       const dy = pointer.y - f.y;
       const dist = Math.hypot(dx, dy);
@@ -511,6 +461,32 @@ export function OceanBackdrop() {
           f.dir = away;
           f.dart = 0.42;
         }
+      } else if (response === 'flare') {
+        f.dir = pointer.x >= f.x ? 1 : -1;
+        f.flare = 1.35;
+        f.freeze = 0;
+        f.curious = 0;
+      } else if (response === 'puff') {
+        f.dir = pointer.x >= f.x ? 1 : -1;
+        f.puff = 1.6;
+        f.freeze = 0;
+        f.curious = 0;
+        f.cool = 1.7 + Math.random() * 0.5;
+      } else if (response === 'ink') {
+        f.dir = away;
+        f.dart = 0.75;
+        f.ink = 1.3;
+        f.inkX = f.x;
+        f.inkY = f.y;
+        f.inkDir = away;
+        f.curious = 0;
+        f.freeze = 0;
+      } else if (response === 'bury') {
+        f.dir = away;
+        f.bury = 1.5;
+        f.dart = 0.2;
+        f.freeze = 0;
+        f.curious = 0;
       } else if (response === 'veer') {
         f.dir = away;
         f.dart = 0.22;
@@ -527,9 +503,12 @@ export function OceanBackdrop() {
       // A faint reply ripple on the water surface close to the animal.
       if (dist < radius * 0.82) {
         spawnRipple(lerp(pointer.x, f.x, 0.25), lerp(pointer.y, f.y, 0.25), {
-          maxR: 24 + Math.min(20, f.alert * 10),
+          maxR:
+            24 +
+            Math.min(20, f.alert * 10) +
+            (response === 'puff' ? 10 : response === 'ink' ? 14 : 0),
           life: 1.4,
-          alpha: 0.05,
+          alpha: response === 'ink' ? 0.064 : 0.05,
         });
       }
     }
@@ -551,8 +530,8 @@ export function OceanBackdrop() {
       }
 
       const scale = sizeScale();
-      const top = Math.max(30, h * 0.08);
-      const bottom = h - Math.max(30, h * 0.08);
+      const top = Math.max(26, h * 0.06);
+      const bottom = h - Math.max(24, h * 0.06);
       const dead: Fish[] = [];
 
       for (const f of fish) {
@@ -570,6 +549,10 @@ export function OceanBackdrop() {
           f.dir = pointer.x >= f.x ? -1 : 1;
           f.alert = Math.max(f.alert, 0.55);
         }
+        if (f.flare > 0) f.flare = Math.max(0, f.flare - dt);
+        if (f.puff > 0) f.puff = Math.max(0, f.puff - dt);
+        if (f.ink > 0) f.ink = Math.max(0, f.ink - dt);
+        if (f.bury > 0) f.bury = Math.max(0, f.bury - dt);
         if (f.curious > 0) {
           f.curious = Math.max(0, f.curious - dt);
           if (f.curious === 0) {
@@ -584,75 +567,88 @@ export function OceanBackdrop() {
         const radius = Math.max(86, len * 0.62 + 62);
         triggerResponse(f, meta, radius);
 
-        let speedFactor = 1;
+        // Species' own idle habit clock.
+        const qp = quirkPose(meta, t, h);
+        let speedFactor = qp.speed;
         let vy = 0;
-        let sx = 1;
-        let sy = 1;
         const sway = meta.sway;
+
         switch (meta.gait) {
+          case 'fan':
+            speedFactor *= 0.86 + 0.2 * Math.sin(beat * 0.5);
+            vy = Math.sin(t * 0.9) * sway * 0.4;
+            break;
           case 'cruise':
             vy = Math.sin(t * 0.8) * sway * 0.45;
-            sx = 1 + 0.018 * Math.sin(beat * 0.5);
             break;
           case 'dart': {
             const p = Math.pow(Math.max(0, Math.sin(beat * 0.55)), 3);
-            speedFactor = 0.26 + 1.45 * p;
-            vy = Math.sin(t * 0.9) * sway * 0.34;
-            sx = 1 + 0.024 * Math.sin(beat * 0.55);
+            speedFactor *= 0.26 + 1.45 * p;
+            vy =
+              Math.sin(t * 0.9) * sway * 0.34 +
+              Math.sin(beat * 0.55) * sway * 0.15;
             break;
           }
           case 'glide':
             vy = Math.sin(t * 0.46) * sway * 0.32;
-            sx = 1 + 0.01 * Math.sin(beat * 0.35);
             break;
           case 'ray': {
             const wing = Math.sin(beat * 0.42);
             vy = wing * sway * 0.55;
-            sy = 1 + 0.05 * wing;
-            sx = 1 - 0.018 * wing;
             break;
           }
           case 'paddle': {
-            const paddle = Math.sin(beat * 0.57);
-            speedFactor = 0.72 + 0.45 * (0.5 + 0.5 * paddle);
-            vy = Math.sin(t * 0.8) * sway * 0.4;
-            sy = 1 + 0.024 * paddle;
+            const stroke = Math.sin(beat * 0.57);
+            speedFactor *= 0.72 + 0.45 * (0.5 + 0.5 * stroke);
+            vy =
+              Math.sin(t * 0.8) * sway * 0.4 +
+              Math.cos(beat * 0.57) * sway * 0.2;
             break;
           }
           case 'dive':
             vy = Math.sin(t * 0.48) * sway * 0.75;
-            sy = 1 + 0.01 * Math.sin(beat * 0.3);
             break;
           case 'pulse': {
             const p = Math.pow(Math.max(0, Math.sin(beat * 0.52)), 2);
-            speedFactor = 0.35 + 0.65 * p;
+            speedFactor *= 0.28 + 0.82 * p;
             vy = -Math.sin(beat * 0.52) * sway * 0.55;
-            sx = 1 - 0.045 * p;
-            sy = 1 - 0.065 * p;
             break;
           }
           case 'drift':
-            speedFactor = 0.35 + 0.35 * Math.sin(t * 0.55);
+            speedFactor *= 0.4 + 0.3 * Math.sin(t * 0.55);
             vy = Math.sin(t * 0.9) * sway * 0.45;
-            sy = 1 + 0.018 * Math.sin(t * 1.4);
             break;
           case 'jet': {
             const p = Math.pow(Math.max(0, Math.sin(beat * 0.38)), 5);
-            speedFactor = 0.12 + 1.75 * p;
+            speedFactor *= 0.12 + 1.75 * p;
             vy = Math.sin(t * 0.6) * sway * 0.2;
-            sx = 1 + 0.045 * p;
             break;
           }
           case 'crawl':
-            speedFactor = 0.85;
+            speedFactor *= 0.85;
             vy = Math.sin(t * 1.1) * sway * 0.12;
             break;
-          case 'ribbon': {
-            const wavelength = Math.max(90, len * 1.05);
-            const wave = (f.x / wavelength) * Math.PI * 2 + t * 1.2;
-            vy = Math.sin(wave) * sway * 1.65;
+          case 'scuttle': {
+            const sc = Math.sin(beat * 2);
+            speedFactor *= 0.85 + 0.25 * sc;
+            vy = Math.sin(t * 1.6) * sway * 0.25;
             break;
           }
+          case 'ribbon': {
+            const lambda = Math.max(70, len * (0.8 + meta.bend * 3.2));
+            const wave = (f.x / lambda) * Math.PI * 2 + t * 1.9;
+            vy = Math.sin(wave) * sway * 1.65;
+            speedFactor *= 0.86 + 0.24 * Math.sin(wave + 1.1);
+            break;
+          }
+          case 'hover':
+            speedFactor *= 0.55 + 0.2 * Math.sin(t * 0.9);
+            vy = Math.sin(t * 0.8) * sway * 0.2;
+            break;
+          case 'clap':
+            speedFactor *= 0.8;
+            vy = Math.sin(t * 1.2) * sway * 0.3;
+            break;
         }
 
         if (f.curious > 0) {
@@ -669,6 +665,20 @@ export function OceanBackdrop() {
           speedFactor += 0.55 + 1.2 * boost;
           vy += (f.y - pointer.y) * 0.8 * boost;
         }
+        if (f.flare > 0) {
+          f.dir = pointer.x >= f.x ? 1 : -1;
+          speedFactor *= 0.28;
+        }
+        if (f.puff > 0) {
+          f.dir = pointer.x >= f.x ? 1 : -1;
+          speedFactor *= 0.07;
+          vy *= 0.4;
+        }
+        if (f.bury > 0) {
+          const b = clamp01(f.bury / 1.5);
+          vy += (h * 0.88 - f.y) * 1.6 * b + 20 * b;
+          speedFactor *= 1 - 0.55 * b;
+        }
         if (f.alert > 0) {
           if (meta.response === 'veer') {
             speedFactor *= 1.12;
@@ -677,21 +687,25 @@ export function OceanBackdrop() {
             speedFactor *= 0.68;
             vy += 42 * f.alert;
           } else if (meta.response === 'contract') {
-            const pinch = 0.12 * f.alert;
-            sx *= 1 - pinch;
-            sy *= 1 - pinch * 1.12;
             speedFactor *= 0.86;
           } else if (meta.response === 'startle' && f.curious === 0) {
             vy += (f.y - pointer.y) * 0.48 * f.alert;
           } else if (meta.response === 'freeze' && f.freeze === 0) {
             vy += (f.y - pointer.y) * 0.25 * f.alert;
+          } else if (meta.response === 'ink') {
+            speedFactor *= 1.25;
+            vy += (f.y - pointer.y) * 0.2 * f.alert;
           }
         }
 
         // Every creature drifts around a loose personal lane, not a rigid track.
-        const lane =
-          f.homeY + Math.sin(t * 0.13 + f.phase) * Math.min(34, h * 0.04);
-        const homing = meta.gait === 'crawl' ? 0.5 : 0.22;
+        const [bandTop, bandBottom] = laneBand(meta, h);
+        const lane = clamp(
+          f.homeY + Math.sin(t * 0.13 + f.phase) * Math.min(34, h * 0.04),
+          bandTop,
+          bandBottom,
+        );
+        const homing = isBenthic(meta) ? 0.5 : 0.22;
         vy += (lane - f.y) * homing;
         if (f.y < top) vy += (top - f.y) * 1.35;
         if (f.y > bottom) vy -= (f.y - bottom) * 1.35;
@@ -737,71 +751,156 @@ export function OceanBackdrop() {
         const spriteH = len / SPRITE_ASPECT;
         const t = layerTime + f.phase;
         const beat = t * meta.beatHz * Math.PI * 2;
-        const mobility = 1 - f.alert * 0.18;
+        const qp = quirkPose(meta, t, h);
+        const mobility = 1 - f.alert * 0.1;
 
         const fadeIn = smooth(f.age / 1.25);
         const fadeOut = smooth((f.lifeSpan - f.age) / 1.8);
-        const depthAlpha = 0.072 + f.depth * 0.265;
+        const depthAlpha = 0.1 + f.depth * 0.33;
         let alpha =
           depthAlpha * fadeIn * fadeOut * (narrow ? 0.9 : 1) * mobility;
+        if (meta.quirk === 'glow') alpha *= 0.88 + 0.32 * qp.glow;
+        if (f.puff > 0) alpha *= 1 + 0.08 * Math.min(1, f.puff);
+        alpha = Math.min(0.62, alpha);
         if (alpha <= 0.004) continue;
 
         let sx = 1;
         let sy = 1;
         let wobble = 0.018;
-        if (meta.gait === 'ray') {
-          sy *= 1 + 0.02 * Math.sin(beat * 0.42);
-        } else if (meta.gait === 'pulse') {
-          const p = Math.pow(Math.max(0, Math.sin(beat * 0.52)), 2);
-          sx *= 1 - 0.03 * p;
-          sy *= 1 - 0.045 * p;
-          wobble = 0.012;
-        } else if (meta.gait === 'ribbon') {
-          wobble = 0.055;
-          sx = 1 + 0.025 * Math.sin(beat * 0.5);
-        } else if (meta.gait === 'crawl') {
-          wobble = 0.008;
-        } else if (meta.gait === 'jet') {
-          const p = Math.pow(Math.max(0, Math.sin(beat * 0.38)), 5);
-          sx *= 1 + 0.04 * p;
-          sy *= 1 - 0.025 * p;
-        } else {
-          sx *= 1 + 0.024 * Math.sin(beat * 0.52);
+        switch (meta.gait) {
+          case 'ray':
+            sy *= 1 + 0.025 * Math.sin(beat * 0.42);
+            break;
+          case 'pulse': {
+            const p = Math.pow(Math.max(0, Math.sin(beat * 0.52)), 2);
+            sx *= 1 - 0.03 * p;
+            sy *= 1 - 0.045 * p;
+            wobble = 0.012;
+            break;
+          }
+          case 'ribbon': {
+            wobble = 0.05 + meta.bend * 0.24;
+            const lambda = Math.max(70, len * (0.8 + meta.bend * 3.2));
+            const wave = (f.x / lambda) * Math.PI * 2 + t * 1.9;
+            sx *= 1 + meta.bend * 0.45 * Math.sin(wave + 0.8);
+            break;
+          }
+          case 'crawl':
+            wobble = 0.008;
+            break;
+          case 'scuttle':
+            wobble = 0.03;
+            sx *= 1 + 0.04 * Math.sin(beat * 2);
+            break;
+          case 'hover':
+            wobble = 0.02;
+            sy *= 1 + 0.02 * Math.sin(beat * 0.5);
+            break;
+          case 'clap':
+            wobble = 0.006;
+            break;
+          case 'jet': {
+            const p = Math.pow(Math.max(0, Math.sin(beat * 0.38)), 5);
+            sx *= 1 + 0.045 * p;
+            sy *= 1 - 0.025 * p;
+            break;
+          }
+          case 'dart':
+            sx *= 1 + 0.02 * Math.sin(beat * 0.55);
+            break;
+          case 'paddle':
+            sy *= 1 + 0.012 * Math.sin(beat * 0.57);
+            break;
+          case 'fan':
+            sy *= 1 + 0.018 * Math.sin(beat * 0.7);
+            break;
+          default:
+            sx *= 1 + 0.024 * Math.sin(beat * 0.52);
+            break;
         }
+
+        // Species' own idle habit pose.
+        sx *= qp.sx;
+        sy *= qp.sy;
+
         if (f.curious > 0) {
           sx *= 1.04;
           sy *= 1.02;
         }
-        if (f.freeze > 0) {
-          sy *= 1.015;
-        }
+        if (f.freeze > 0) sy *= 1.015;
         if (meta.response === 'contract' && f.alert > 0) {
           const pinch = 0.1 * f.alert;
           sx *= 1 - pinch;
           sy *= 1 - pinch;
         }
-        if (f.alert > 0 && meta.response === 'startle') {
-          // Startled fish briefly compress then stretch as they accelerate.
+        if (meta.response === 'startle' && f.alert > 0) {
           const stretch = Math.sin(Math.min(1, f.alert) * Math.PI) * 0.055;
           sx *= 1 + stretch;
           sy *= 1 - stretch * 0.5;
         }
+        if (f.flare > 0) {
+          const fs = smooth(Math.min(1, f.flare / 1.1));
+          sx *= 1 - 0.1 * fs;
+          sy *= 1 + 0.32 * fs;
+          wobble += 0.02 * fs;
+        }
+        if (f.puff > 0) {
+          const pf = smooth(Math.min(1, f.puff / 1.2));
+          sx *= 1 + 0.2 * pf;
+          sy *= 1 + 0.5 * pf;
+        }
+        if (f.bury > 0) {
+          const b = Math.sin(Math.min(1, f.bury / 1.5) * Math.PI);
+          sy *= 1 - 0.035 * b;
+        }
+        wobble *= 1 + f.alert * 0.6;
 
         const face =
           Math.abs(f.face) < 0.07 ? (f.face < 0 ? -0.07 : 0.07) : f.face;
         const directionSign = face >= 0 ? 1 : -1;
-        const pitch = clamp(f.vy / (Math.abs(f.vx) + 48), -0.42, 0.42);
-        const wiggle = Math.sin(beat * 0.52) * wobble;
-        const theta = (pitch + wiggle) * directionSign;
+        let theta: number;
+        if (meta.upright) {
+          const lean =
+            clamp(f.vy / 240, -0.16, 0.16) +
+            qp.pitch +
+            Math.sin(beat * 0.5) * 0.025;
+          theta = lean * directionSign;
+        } else {
+          const pitch =
+            clamp(f.vy / (Math.abs(f.vx) + 48), -0.46, 0.46) + qp.pitch;
+          const wiggle = Math.sin(beat * 0.52) * wobble;
+          theta = (pitch + wiggle) * directionSign;
+        }
+
+        const view: AccentView = {
+          meta,
+          x: f.x,
+          y: f.y,
+          face,
+          len,
+          spriteH,
+          depth: f.depth,
+          life: fadeIn * fadeOut,
+          t,
+          qp,
+          ink: f.ink,
+          inkX: f.inkX,
+          inkY: f.inkY,
+          inkDir: f.inkDir,
+          bury: f.bury,
+        };
+        drawAccentBehind(ctx, view, blobSprite);
 
         const sprite = buildSprite(f.sp);
         ctx.save();
-        ctx.translate(f.x, f.y);
+        ctx.translate(f.x, f.y - qp.lift);
         ctx.rotate(theta);
         ctx.scale(face * sx, sy);
         ctx.globalAlpha = alpha;
         ctx.drawImage(sprite, -len / 2, -spriteH / 2, len, spriteH);
         ctx.restore();
+
+        drawAccentFront(ctx, view);
       }
     }
 
@@ -849,7 +948,7 @@ export function OceanBackdrop() {
 
     function staticDraw() {
       ctx.clearRect(0, 0, w, h);
-      drawFish(elapsed);
+      drawFish(0);
       // A still frame keeps a few soft rings instead of motion.
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -873,7 +972,7 @@ export function OceanBackdrop() {
     }
 
     function start() {
-      if (disposed || !ready || reduced.matches || raf) return;
+      if (disposed || reduced.matches || raf) return;
       lastFrame = performance.now();
       raf = requestAnimationFrame(tick);
     }
@@ -886,7 +985,7 @@ export function OceanBackdrop() {
         pointer.active = 0;
         lastMove.has = false;
         reconcile(true);
-        if (ready) staticDraw();
+        staticDraw();
       } else {
         lastFrame = performance.now();
         start();
@@ -895,25 +994,21 @@ export function OceanBackdrop() {
 
     function onResize() {
       resize();
-      if (!ready) return;
       if (reduced.matches) staticDraw();
     }
 
-    const load = () => {
-      ready = true;
-      resize();
-      if (reduced.matches) staticDraw();
-      else start();
-    };
+    resize();
+    if (reduced.matches) staticDraw();
+    else start();
 
-    image.onload = () => {
-      if (disposed) return;
-      load();
-    };
-    image.onerror = () => {
-      // The page remains fully usable when the optional atlas is unavailable.
-    };
-    image.src = ATLAS;
+    // Rebuild cached glyph sprites once the webfont is ready for canvas text.
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (disposed) return;
+        sprites.clear();
+        if (reduced.matches) staticDraw();
+      });
+    }
 
     window.addEventListener('resize', onResize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -927,8 +1022,6 @@ export function OceanBackdrop() {
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
-      image.onload = null;
-      image.onerror = null;
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
