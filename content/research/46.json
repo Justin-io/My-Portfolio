@@ -1,0 +1,99 @@
+{
+  "id": 46,
+  "title": "Why a braided pneumatic muscle can contract, extend or hold tension",
+  "summary": "Virtual work links braid angle to axial force and stiffness, while measured hysteresis reveals the limits of a pressure-only description.",
+  "tags": [
+    "Pneumatic muscles",
+    "Braid geometry",
+    "Hysteresis"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: how does radial inflation produce an axial pull?",
+      "paragraphs": [
+        "Close the ends of a pressurized tube and the pressure pushes its caps apart. Enclose the tube in a suitable braid and it can pull the caps together instead. Other braids turn the same pressure input into extension. A single geometric question explains all three observations: if the ends move slightly farther apart while the braid constraints are respected, does the enclosed volume rise or fall [1] [2]?",
+        "This analysis derives the ideal pressure contribution from a helix, then separates it from passive elasticity, friction and the dynamics of pressure delivery. The same expression gives a useful distinction between tension and incremental stiffness. A gripper with opposing muscles illustrates why that distinction survives at mechanism level even though the ideal force law alone cannot predict fingertip stiffness [1]."
+      ]
+    },
+    {
+      "heading": "Three experiments, three different inputs",
+      "paragraphs": [
+        "Al Abeach and colleagues combine expanding and contracting muscles in continuum fingers. Their kinematics account for a changing radial offset, and their stiffness experiment imposes lateral fingertip displacement under different extensor pressures [1]. Akashi and colleagues study a contracting McKibben muscle under external load and separate pressure, elasticity and friction in a dynamical model [2]. Qin and colleagues investigate a control loop whose recorded input is the voltage commanding a proportional pressure regulator [3].",
+        "These distinctions determine which claims can be compared. Lateral stiffness of an assembled finger includes its geometry and other muscles. Muscle length under a suspended load includes the load’s dynamics. A plot of displacement against regulator command includes the regulator. The ideal calculation below concerns actual pressure and axial force at a specified length. It supplies a common mechanical baseline, not an identification of every contributor to the published curves."
+      ]
+    },
+    {
+      "heading": "Unrolling the braid",
+      "paragraphs": [
+        "Model one fiber as an inextensible helix of length $b$ making $N$ turns around a uniform cylinder of axial length $L$ and radius $r$. Cutting and unrolling the cylindrical surface gives a right triangle with legs $L$ and $2\\pi Nr$. The braid angle $\\theta$ is measured from the long axis, so $L=b\\cos\\theta$. A closed braid with opposed helical families is assumed to retain its turn count and to avoid net twisting in this calculation [1].",
+        "Substitute the radius from the triangle into the cylindrical volume. The resulting cubic vanishes in two formal limits: a straightened fiber leaves zero radius and a completely circumferential fiber leaves zero axial length. The largest ideal volume lies between them. Real end fittings, fiber thickness and bladder geometry invalidate those extreme shapes well before either limit is reached. The limiting cases are checks on the geometry rather than proposed operating points."
+      ],
+      "equation": "V(L)=\\frac{L(b^2-L^2)}{4\\pi N^2}",
+      "explanation": "The cavity volume $V$ is approximated by the volume inside the braid, neglecting wall thickness and end transitions. The helix construction follows the radius–length relation used in [1]."
+    },
+    {
+      "heading": "Which way does pressure act?",
+      "paragraphs": [
+        "Let positive tensile output $T$ mean that the muscle tends to shorten. For a small permitted length change, pressure work is $p\\,dV$ and work of the contractile pressure force is $-T_p\\,dL$. Equating them gives $T_p=-p\\,dV/dL$ for differential pressure $p$ across the bladder. This virtual displacement accounts for both the changing sidewall and the ends. Adding a separate pressure-times-cap-area force afterward would count a contribution already included [2].",
+        "The sign changes at $L=b/\\sqrt{3}$, or $\\theta=\\arccos(1/\\sqrt{3})$, approximately 54.7 degrees from the axis. A smaller angle means a longer cylinder whose volume grows when it shortens. A larger angle places the cylinder on the extending side. An angle quoted from the circumferential direction uses the complement and reverses the inequalities. At the maximum volume the first-order pressure force vanishes even though the wall remains pressurized.",
+        "Akashi and colleagues express the pressure term in initial diameter, initial braid angle and contraction [2]. Substituting $L=L_0(1-\\epsilon)$ and $\\pi N D_0=b\\sin\\theta_0$ into the result recovers their geometric factor. Here $\\epsilon$ is fractional shortening and the subscript zero labels the initial configuration. The apparently different forms describe the same constraint."
+      ],
+      "equation": "T_p=\\frac{p(3L^2-b^2)}{4\\pi N^2}",
+      "explanation": "This is the signed contractile pressure contribution for the ideal cylinder. Pressure times length squared gives force. Compare the pressure term in Eq. 21 of [2]."
+    },
+    {
+      "heading": "Zero force is not zero stiffness",
+      "paragraphs": [
+        "At fixed pressure, differentiate the force with respect to increasing length. Near the maximum-volume configuration, a small extension produces a restoring pull and a small shortening produces an extending force. The local restoring slope is positive despite zero force at the central configuration. Equivalently, the pressure potential $-pV$ has a minimum there for positive pressure. Neither observation accounts for loss of structural support under compression or for passive material stresses.",
+        "Closing a valve changes the derivative being measured. With pressure now varying along the displacement path, the total slope of $-pV'$ includes $-V' dp/dL$ in addition to the fixed-pressure term. For an ideal sealed gas at constant temperature, absolute pressure times total gas volume is constant. At fixed ambient pressure this adds a nonnegative term proportional to $(V')^2$ divided by total volume. Connected tubing can therefore matter even when the braid does not change. This is a thermodynamic limiting case, not a description of the regulator in [3]."
+      ],
+      "equation": "\\left.\\frac{\\partial T_p}{\\partial L}\\right\\rvert_p=\\frac{3pL}{2\\pi N^2}",
+      "explanation": "The derivative is an axial restoring stiffness in force per length, obtained from the pressure law in [2]. It does not include the elastic bladder or the assembled finger’s moment arms [1]."
+    },
+    {
+      "heading": "From axial stiffness to finger stiffness",
+      "paragraphs": [
+        "Let a finger bend through a scalar angle $q$ and let $L_j(q)$ be each muscle’s length along the constrained motion. A tensile force contributes generalized torque $-T_j L_j'$. The negative derivative of that torque contains both $k_j(L_j')^2$ and $T_j L_j''$, where $k_j$ is the length derivative of tension under the stated pressure condition. The first term reflects axial stiffness and the second reflects changing leverage. Opposed torques can cancel at a posture while their stiffness contributions remain [1].",
+        "In the gripper study the radial distance of the outer contracting muscles changes as the central extensor inflates [1]. Treating that distance as constant would remove one route by which pressure affects bending. The scalar derivation assumes the remaining coordinates are constrained or already eliminated. An actual lateral probe may allow the finger to extend, rotate or change cross-section, so its force slope need not equal the angular stiffness divided by a fixed lever arm squared."
+      ]
+    },
+    {
+      "heading": "What does a hysteresis loop locate?",
+      "paragraphs": [
+        "The geometric law is single-valued at specified pressure and length. Akashi and colleagues add an elastic term and velocity-dependent resistance, including a sign contribution [2]. Qin and colleagues report asymmetric, frequency-dependent command–displacement loops. Their identified Bouc–Wen representation transferred less successfully to a change in excitation amplitude than to the frequency change in their comparison [3]. That is evidence about a particular input–output fit, not proof that a single friction mechanism generated the entire loop.",
+        "A more discriminating test would record chamber pressure, length and force synchronously during slow forward and reverse excursions. Compare blocked force at several lengths with free shortening under a known load. A mismatch that survives matching actual pressure and length motivates inspection of friction, wall history and end shape. Disagreement that diminishes after replacing command voltage with measured pressure points toward delivery dynamics. A command–displacement loop area is not dissipated mechanical energy; energy requires conjugate variables such as force and length."
+      ]
+    },
+    {
+      "heading": "Conclusion: what remains to identify?",
+      "paragraphs": [
+        "The braid gives a signed volume gradient and a pressure-dependent tangent. Neither establishes available stroke or total load capacity. The next unresolved question for an assembled finger is whether changing contact primarily alters muscle length, its moment arm or the pressure boundary. Measuring those quantities independently would make a stiffness discrepancy interpretable. The essential prediction of the ideal model remains useful precisely because its scope is narrow: it tells which way pressure alone would move the constrained geometry."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Design of a Variable Stiffness Soft Dexterous Gripper",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5649399/",
+      "locator": "Al Abeach et al. (2017), Continuum Actuator, Finger Kinematics and Variable Stiffness Characteristics of Soft Hand."
+    },
+    {
+      "title": "Embedding Bifurcations into Pneumatic Artificial Muscle",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11220718/",
+      "locator": "Akashi et al. (2024), Results: Pneumatic Artificial Muscle; Experimental Section: Dynamical Model of the PAM, Eqs. 20–21."
+    },
+    {
+      "title": "Active Model-Based Hysteresis Compensation and Tracking Control of Pneumatic Artificial Muscle",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8749815/",
+      "locator": "Qin et al. (2022), §§2.1 and 5.2–5.3, Figures 1 and 5: command loops and identification transfer."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Braid constraint",
+      "Volume gradient",
+      "Axial force"
+    ],
+    "caption": "A fixed fiber length couples radius to muscle length, so the volume change per unit length determines the direction of the ideal pressure force."
+  }
+}

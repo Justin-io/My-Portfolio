@@ -1,0 +1,103 @@
+{
+  "id": 43,
+  "title": "Selecting a hyperelastic law for a pneumatic actuator under changing loads",
+  "summary": "An actuator-centered selection method connects coupon loading paths, material stability and independent tests of bending and constrained force.",
+  "tags": [
+    "Hyperelasticity",
+    "Soft actuators",
+    "Model validation"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: which fit will survive contact?",
+      "paragraphs": [
+        "A soft pneumatic finger may bend freely during approach and then inflate against an object while the fingertip hardly moves. Its material has not changed, but the set of admissible stretches has. Choosing a rubber law by the residual on a tensile coupon can reward interpolation in precisely the direction that becomes least informative after contact. The relevant question is which candidate predicts a specified device output over the loading paths that actually matter [1] [2].",
+        "This analysis connects three kinds of evidence: actuator studies with multiple outputs, constitutive formulations for nearly incompressible solids, and material studies that challenge a fit with another deformation or geometry. A spherical membrane provides a tractable example of how energy derivatives become pressure response. The resulting selection rule favors the simplest stable candidate that transfers across the necessary tests, with explicit boundaries on that recommendation."
+      ]
+    },
+    {
+      "heading": "What the published examples establish",
+      "paragraphs": [
+        "Moutousi and Polygerinos use Yeoh coefficients for two silicone grades and compare actuator trajectories and stiffness. They also discuss how specimen quality and test conditions complicate reuse of published constants [1]. Bhat and colleagues use a second-order Yeoh form with tabulated coefficients in a finger model, and compare bending and gripping force with experiments [2]. The shared model family is useful evidence of an available engineering approach. Neither comparison isolates that law from the assumed geometry, pressure boundary and contact model.",
+        "Bower’s treatment supplies the energetic basis and the distinction between distortional deformation and volume change [3]. Wang and colleagues withhold equibiaxial data after fitting other modes in an evaluation of a modified law [4]. Huri investigates transfer from compression specimens to a bumper with a changing stress state [5]. These last two studies concern different rubbers and tasks. Their evaluation designs are more transferable to silicone chambers than their rankings or coefficient values."
+      ]
+    },
+    {
+      "heading": "Start with the loading map, not the catalogue",
+      "paragraphs": [
+        "For an isotropic incompressible material, label the principal stretches $\\lambda_1,\\lambda_2,\\lambda_3$. Their product is one. In a freely contracting tensile specimen the lateral stretches are both $\\lambda^{-1/2}$. In a broad wall constrained in one direction they might instead be near one and $\\lambda^{-1}$. A freely ballooning patch can approach equal in-plane stretch, leaving thickness stretch $\\lambda^{-2}$. Even if the largest tensile stretch is the same, these paths sample different parts of the strain energy [3] [4].",
+        "An actuator assessment can begin with geometry and surface measurements. Identify the crown of a chamber, the web between chambers, the region near the backing and the expected contact patch. Estimate the two surface stretches over the working cycle. A preliminary finite element solution can suggest missing locations, but its stretch map depends on the assumed law. Comparing maps from competing fits helps avoid designing all subsequent tests around one candidate’s prediction [1] [5].",
+        "Volume deserves separate treatment. A material that nearly preserves its own volume can surround a chamber whose volume changes substantially. A measured pressure versus chamber volume curve therefore does not directly identify the polymer bulk modulus. Confinement can make even modest uncertainty in volumetric behavior important. If compressibility is relevant, seek independent volume data and check that the numerical formulation can represent near-incompressibility without artificial stiffening [3] [5]."
+      ]
+    },
+    {
+      "heading": "Which extra term answers which discrepancy?",
+      "paragraphs": [
+        "For incompressible response let $I_1$ be the sum of squared principal stretches. A neo-Hookean baseline is linear in $I_1-3$. Adding a quadratic term allows the derivative of the energy with respect to that invariant to change with deformation. This is the second-order Yeoh strategy used in the finger study [2]. A second invariant or explicit principal-stretch dependence provides a different freedom: states sharing $I_1$ need not have the same energy. Wang and colleagues investigate a principal-stretch correction and explicitly examine untested modes [4].",
+        "The distinction suggests a diagnostic. If reduced stresses from several modes imply a common changing derivative with respect to $I_1$, extra curvature in a one-invariant energy is plausible. If those derivatives disagree systematically at overlapping $I_1$, another polynomial power of the same invariant cannot make the derivative multivalued. Before adding invariants, check the stress conversion, incompressibility, specimen orientation and history. A reinforcement layer may require a directional description rather than a more flexible isotropic fit [3]."
+      ],
+      "equation": "W=C_1(I_1-3)+C_2(I_1-3)^2",
+      "explanation": "This is the incompressible distortional part of a second-order Yeoh law. Energy per reference volume $W$ and both coefficients have pressure units. Setting $C_2=0$ recovers the linear-in-invariant baseline [2] [3]."
+    },
+    {
+      "heading": "Analytical application: pressure is a derivative of the wall energy",
+      "paragraphs": [
+        "Consider an initially spherical, thin, uniform membrane of radius $R$ and thickness $H$. Restrict it to homogeneous spherical inflation with radius $R\\lambda$. The incompressible thickness is $H/\\lambda^2$. Let $w(\\lambda)$ be the energy density evaluated on the equibiaxial path. The total material energy is approximately $4\\pi R^2H w$, and the volume derivative is $4\\pi R^3\\lambda^2$. Equating incremental material work to pressure work gives the relation below [3].",
+        "For a neo-Hookean material with shear modulus $\\mu$, the path energy is $\\mu(2\\lambda^2+\\lambda^{-4}-3)/2$. Consequently pressure scales as $\\lambda^{-1}-\\lambda^{-7}$. Its slope changes sign at $\\lambda^6=7$. This turning point arises even though the energy rises monotonically during inflation. It comes from dividing by a growing volume derivative. A positive quadratic Yeoh contribution eventually changes the large-stretch trend because its energy grows as the fourth power of stretch.",
+        "This is a discriminating thought experiment, not a prediction of a particular finger’s instability. A backing, thick webs or fixed air mass change the equilibrium or stability conditions. The example shows why an apparently minor change in a fitted high-strain term can matter near a shallow pressure slope: locally, stretch sensitivity to pressure is the reciprocal of that slope wherever it is nonzero."
+      ],
+      "equation": "p=\\frac{H}{R\\lambda^2}\\frac{dw}{d\\lambda}",
+      "explanation": "Here $p$ is the internal minus external pressure. The derivative includes both extending directions along a single equibiaxial path. The thin-shell calculation uses the reference-volume convention of [3]."
+    },
+    {
+      "heading": "How to compare candidates without rewarding the densest test",
+      "paragraphs": [
+        "First reconcile nominal stress, which uses reference area, with true stress, which uses current area. For homogeneous incompressible uniaxial loading, true axial stress is stretch times nominal stress. Mixing the two creates apparent strain stiffening. Preserve the loading branch and conditioning protocol, and split data by specimen or deformation mode rather than randomly withholding neighboring samples of one smooth curve [3] [4].",
+        "Fit each candidate on the same domain, documenting whether residuals represent absolute stress, relative error or measurement uncertainty. An unweighted sum across all points lets the most densely sampled path dominate; a purely relative loss can overemphasize the neighborhood of zero stress. Report errors by mode and inspect tangent response along the relevant paths. Huri’s compression study illustrates why a good result on homogeneous material data need not establish the best product prediction: Mooney–Rivlin and Yeoh both performed well on the homogeneous comparison, while Yeoh was favored for the studied bumper with compression-only fitting [5].",
+        "Check stability over the intended domain before trusting a low residual. A positive initial shear modulus is only a local requirement. Look for implausible incremental behavior in independent loading directions and distinguish material instability from a structural pressure maximum like the one above. A few one-dimensional checks cannot prove stability for arbitrary deformations. A failed device solve also warrants inspection of contact, discretization and boundary conditions before rejecting a material law [3] [5]."
+      ]
+    },
+    {
+      "heading": "Decision and remaining uncertainty",
+      "paragraphs": [
+        "Reserve free bending and constrained reaction as separate device checks. If both candidates agree on free bending but diverge in grip, examine wall stretches during contact and the object interface before fitting to the grip data. If the chosen coefficients change substantially under plausible thickness variation, the membrane expression explains one possible source: pressure depends on a product of thickness and energy scale. Independent thickness measurements can be more valuable than another free trajectory [1] [2].",
+        "Finally, a rate-independent energy cannot reproduce a persistent mechanical loop on a closed deformation path. The open question may be which history variable matters, rather than which elastic polynomial wins. A useful model selection report names the material preparation, loading paths, pressure and stretch domain, withheld outputs and unresolved confounders. Within that envelope, choose the least complicated law that meets the required prediction accuracy. Outside it, the strongest result is often a precise statement of the next measurement needed."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Omnidirectional soft pneumatic actuators: a design and optimization framework",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11419958/",
+      "locator": "Moutousi and Polygerinos (2024), §§2.1, 2.3 and 4: section geometry, trajectory and stiffness experiments, fabrication variability."
+    },
+    {
+      "title": "Numerical and experimental methods for the assessment of a human finger-inspired soft pneumatic actuator for gripping applications",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11731513/",
+      "locator": "Bhat et al. (2025), Finite element model development and Method validation: Yeoh constants, bending and grip tests."
+    },
+    {
+      "title": "Applied Mechanics of Solids: Hyperelasticity",
+      "url": "https://solidmechanics.org/Text/Chapter3_5/Chapter3_5.php",
+      "locator": "A. F. Bower, §3.5: incompressibility, strain energy, stress relations and rubber constitutive laws."
+    },
+    {
+      "title": "A Modified Constitutive Model for Isotropic Hyperelastic Polymeric Materials and Its Parameter Identification",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10421088/",
+      "locator": "Wang et al. (2023), §§2.1–2.5 and 3.1: standard test stresses and prediction of withheld equibiaxial data."
+    },
+    {
+      "title": "Prediction Accuracy of Hyperelastic Material Models for Rubber Bumper under Compressive Load",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11398033/",
+      "locator": "Huri (2024), §§2–3, Figures 9–10 and conclusions: material models, stability and compression errors."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Wall deformation",
+      "Coupon loading paths",
+      "Device validation"
+    ],
+    "caption": "The stretches expected in chamber walls guide the choice of coupon tests; independent bending and force measurements then test transfer to the actuator."
+  }
+}

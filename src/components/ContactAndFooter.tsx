@@ -521,6 +521,7 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
               Case Studies
             </a>
             <a href="/blog" className="hover:text-white transition-colors">Blog</a>
+            <a href="/research" className="hover:text-white transition-colors">Research</a>
             <a href="/cybersecurity" className="hover:text-white transition-colors">Cybersecurity</a>
             <a
               href="/about"

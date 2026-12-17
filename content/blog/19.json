@@ -1,0 +1,67 @@
+{
+  "id": 19,
+  "title": "IoT firmware assurance: what survives an interrupted update?",
+  "summary": "A power interruption during a firmware update separates evidence of an authorized release from evidence that a device can recover.",
+  "tags": [
+    "IoT",
+    "Firmware",
+    "Resilience"
+  ],
+  "sections": [
+    {
+      "heading": "The last message said “download complete”",
+      "paragraphs": [
+        "A connected device reports that it has received a firmware update. Power fails before the next status message. When the device comes back online, what can its owner reasonably conclude? The last message describes a transfer. It says little about which software is running now, whether that software is appropriate for this device or whether the device can still perform its job.",
+        "Firmware assurance spans the software and the hardware that depends on it. NIST’s platform firmware guidance describes three responsibilities: protect against unauthorized changes, detect changes that should not have occurred and recover securely [1]. A product team can use those responsibilities to frame the questions it asks about a release. A successful download answers none of them on its own."
+      ]
+    },
+    {
+      "heading": "Which release belongs on this device?",
+      "paragraphs": [
+        "The IETF’s IoT update architecture distinguishes delivery of a firmware image and its accompanying description from invocation of the software [2]. That distinction matters when a manufacturer supports multiple revisions of a product under one retail name. A release can be authentic and arrive intact yet belong to a different revision. It can also be appropriate for the hardware but depend on an earlier software state that is absent.",
+        "The accompanying description, called a manifest, gives those distinctions a place to live. RFC 9124 describes identifiers for a vendor and a class of devices, conditions on a precursor image and digests for payloads [3]. These fields answer different questions. A digest can tie a set of bytes to a trusted description. The device class says where the release belongs. A precursor condition can express what must already be present for the update to make sense.",
+        "Consider an update containing only differences from a prior release. Two devices of the same class may be running different revisions of the software. Identical update bytes can be suitable for one and inappropriate for the other. A fleet report that groups devices only by model conceals exactly the distinction needed to interpret that result [3]."
+      ]
+    },
+    {
+      "heading": "Why recovery complicates version numbers",
+      "paragraphs": [
+        "There is a subtle difference between the age of a software image and the age of a decision authorizing it. RFC 9124 separates the manifest sequence number from the firmware version. The sequence orders release instructions. An authorized decision to return to a previously used version can itself be a new decision [3].",
+        "That distinction leaves a policy question for the product owner. Which previously used versions remain acceptable today? A version that once worked may no longer meet current support requirements. Conversely, the latest release may have a compatibility problem on one hardware revision. A sound recovery policy describes an acceptable destination and who is accountable for approving it. “Use the newest file” and “go back to anything that boots” both leave important cases unresolved."
+      ]
+    },
+    {
+      "heading": "What would count as recovered?",
+      "paragraphs": [
+        "RFC 9019 explicitly treats power loss and interrupted connectivity as conditions the update process must accommodate [2]. Return to the missing status message. A device still running its previous approved release may be providing service with an update outstanding. Another may have started the new release but be unable to resume its normal function. A third may simply be unreachable. Treating all three as failed downloads would send the support team looking for the wrong evidence.",
+        "Keep the claims separate in the service record. Record what release was intended, what running state was last confirmed, when that observation was made and whether normal service was observed afterward. An unknown state should stay visible as unknown. Lack of a report tells the operator about the limits of observation; it does not establish the cause of the silence.",
+        "NIST supplies the broad recovery objective, while the two RFCs give vocabulary for release decisions and device state [1] [2] [3]. None can define useful service for every product. That last question belongs to the people who depend on the device. Their answer is what turns “it restarted” into a meaningful recovery criterion."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Platform Firmware Resiliency Guidelines",
+      "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+      "locator": "Andrew Regenscheid, NIST SP 800-193, 2018, abstract: protection, detection and recovery."
+    },
+    {
+      "title": "A Firmware Update Architecture for Internet of Things",
+      "url": "https://www.rfc-editor.org/rfc/rfc9019.txt",
+      "locator": "Moran et al., RFC 9019, 2021, sections 3 and 4: disruption during updates and invoking firmware."
+    },
+    {
+      "title": "A Manifest Information Model for Firmware Updates in Internet of Things (IoT) Devices",
+      "url": "https://www.rfc-editor.org/rfc/rfc9124.txt",
+      "locator": "Moran et al., RFC 9124, 2022, sections 3.2–3.5, 3.13 and 4.3.1: sequence, compatibility and digests."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Authorize release",
+      "Confirm device state",
+      "Recover service"
+    ],
+    "caption": "An update policy identifies an acceptable release, checks the resulting device state and defines a recovery outcome when that state cannot be confirmed."
+  }
+}

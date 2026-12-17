@@ -1,0 +1,74 @@
+{
+  "id": 42,
+  "title": "Evaluating RAG with Ragas: Which Claims Went Missing?",
+  "summary": "Tracing claims from a reference answer through retrieved passages to the response separates retrieval gaps from unsupported generation.",
+  "tags": [
+    "Ragas",
+    "Retrieval",
+    "Evaluation"
+  ],
+  "sections": [
+    {
+      "heading": "A faithful answer can leave out the point",
+      "paragraphs": [
+        "A retrieval-augmented assistant can quote a rule accurately and still omit the exception that matters to the reader. To diagnose that omission, save the question, the ranked passages, the exact text supplied to the generator and the final answer. If a reranker or context limit discarded the exception, inspecting the original search results alone will make the generator look responsible.",
+        "The original RAGAS paper proposes evaluating faithfulness by breaking an answer into shorter statements and asking a language model whether the supplied context supports each one [1]. This checks a relationship between two texts. It cannot tell whether the underlying document is current, or whether the answer included everything the reader needed."
+      ]
+    },
+    {
+      "heading": "Change the denominator",
+      "paragraphs": [
+        "Let the reference answer contain a general rule and a condition limiting its scope. If retrieval supplies only the rule and the response accurately repeats just that rule without making a universal claim, every generated statement may have support. The missing condition never enters a calculation based solely on the generated statements.",
+        "Ragas’s reference-based context recall starts from the other end. It decomposes the reference into claims and asks which can be attributed to the retrieved context [2]. The omitted condition now appears in the denominator. If the passage containing it actually reached the model, recall can be complete while the response remains incomplete. That case calls for a separate check of answer coverage.",
+        "An empty answer deserves its own outcome. With no extracted claims there is no support fraction to interpret. Record whether the assistant abstained, whether evidence was available and whether abstention was appropriate. Otherwise a system that avoids difficult questions can appear unusually dependable."
+      ],
+      "equation": "F=\\frac{|S_{\\mathrm{supported}}|}{|S|}",
+      "explanation": "Here $S$ is the nonempty set of statements extracted from the response, and the numerator counts those judged supported by the supplied text [1]. Splitting a compound statement differently can change the score."
+    },
+    {
+      "heading": "Rank, relevance and truth",
+      "paragraphs": [
+        "Suppose the same useful passages appear in two result lists, but one buries them beneath unrelated material. Context recall may be identical. The documented context precision formula rewards relevant results near the top: at each relevant rank, calculate the fraction of results so far that are relevant, then average those fractions over relevant hits in the retrieved list [3]. Missing evidence outside that list is a reason to examine recall alongside precision.",
+        "Answer relevance asks yet another question. In the original paper, a model proposes questions that the answer could address. The evaluator averages the cosine similarities between their embeddings and the original question’s embedding [1]. A response about the correct topic but the wrong effective date can sound highly relevant. Date, scope and negation deserve explicit review when they determine correctness."
+      ]
+    },
+    {
+      "heading": "Compare chunking strategies at the same reading budget",
+      "paragraphs": [
+        "Parent-document retrieval searches small passages and expands selected hits into larger sections. Expansion might restore a qualification separated from a rule. It can also consume the remaining context budget before another necessary source reaches the generator. Compare the ranked hits and the final assembled context separately, holding the questions, source versions and available input length fixed.",
+        "Ragas documents a graph-based approach to generating single-hop and multi-hop questions from a corpus [4]. Use these as probes for passages that must be read together. Questions derived from the same documents can echo their vocabulary and miss the ambiguity of user requests. Keep a separately curated set of actual information needs, including questions the corpus cannot resolve.",
+        "Finally, inspect disagreements at the claim level. Save the evaluator version, statement boundaries, cited passage and judgment. When the judge treats a conditional statement as unconditional, changing the retriever will not repair the evaluation. The most useful result is often the first point at which a necessary qualification disappeared."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+      "url": "https://aclanthology.org/2024.eacl-demo.16.pdf",
+      "locator": "Es et al., EACL 2024 demonstrations, Faithfulness and Answer relevance, p. 152."
+    },
+    {
+      "title": "Context Recall",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/",
+      "locator": "Ragas documentation, LLM-based context recall and reference claim attribution."
+    },
+    {
+      "title": "Context Precision",
+      "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/",
+      "locator": "Ragas documentation, Context Precision at K formula and relevance indicator."
+    },
+    {
+      "title": "Testset Generation for RAG",
+      "url": "https://docs.ragas.io/en/stable/concepts/test_data_generation/rag/",
+      "locator": "Ragas documentation, Query types in RAG and Knowledge Graph Creation."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Reference claims",
+      "Retrieved evidence",
+      "Answer claims"
+    ],
+    "caption": "Context recall checks which reference claims the evidence covers, while faithfulness checks which claims in the generated answer the evidence supports."
+  }
+}

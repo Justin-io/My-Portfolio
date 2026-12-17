@@ -1,0 +1,91 @@
+{
+  "id": 24,
+  "title": "Who Sees the Sum? Privacy Boundaries in Federated Learning",
+  "summary": "Secure aggregation restricts access to individual updates, while user-level privacy depends on the released sum and the full training history.",
+  "tags": [
+    "Federated learning",
+    "Secure aggregation",
+    "Differential privacy"
+  ],
+  "sections": [
+    {
+      "heading": "Which observation is supposed to be private?",
+      "paragraphs": [
+        "In federated learning, the coordinator needs a direction in which to update a model. It may have no need to read any one participant's vector. Does restricting the coordinator to a sum also protect a participant from what the resulting model reveals? These questions concern different observations. One concerns messages during computation. The other concerns a distribution of outputs across possible training populations.",
+        "Bonawitz and colleagues study the first question through a secure aggregation protocol [1]. Kairouz, Liu and Steinke combine that computation with distributed noise and finite arithmetic [2]. McMahan and colleagues put the privacy unit at the level of a user in a repeated learning task [3]. Comparing the stated aims of these studies, rather than transferring their performance results between workloads, reveals three distinct responsibilities: limit visibility, bound influence and account for releases over time."
+      ]
+    },
+    {
+      "heading": "What would an ideal summation service reveal?",
+      "paragraphs": [
+        "Imagine replacing the network protocol with a trusted mathematical operation that accepts one vector per participating user and returns just the sum. Even this ideal operation releases a statistic that varies with the data. If only one nonzero contribution is possible and its source is known, the exact sum conveys that contribution. This boundary case says nothing about whether a particular protocol would authorize such a round. It explains why hiding intermediate messages cannot, on its own, define the privacy of an output.",
+        "The protocol studied by Bonawitz and colleagues addresses high-dimensional inputs, different assumptions about server behavior and users dropping out [1]. Privacy when some users leave is distinct from guaranteed production of a useful result. An aborted round and a completed round can both preserve confidentiality while differing completely in value to the optimizer. A deployment therefore needs to distinguish invited users, actual contributors and the set represented in the released aggregate.",
+        "The observer matters as much as the set. A system that adds noise only after a coordinator reads the exact sum may protect a downstream recipient under an appropriate analysis. The coordinator has nevertheless seen a different statistic. The distributed mechanism in [2] places noise on devices so that the coordinator's aggregate is already noisy. Moving the point of randomization changes the trust requirement as well as the arithmetic."
+      ]
+    },
+    {
+      "heading": "How much can one user move an average?",
+      "paragraphs": [
+        "Consider a fixed group of $n$ users with equal weights. Bound the Euclidean norm of each complete user update by $C$, for instance by projecting larger updates onto a ball of radius $C$. Compare two possible rounds that differ only in the value supplied by one user. Subtracting their averages cancels all unchanged terms. The triangle inequality bounds the distance between the remaining two vectors by the sum of their norms.",
+        "This calculation gives a worst-case sensitivity, a property of the deterministic average before noise. Two opposite vectors on the boundary attain it. It supplies neither a privacy parameter nor an estimate of how far a typical update moves. It also clarifies why the unit in user-level training [3] matters: limiting each record separately does not bound a user's combined influence without an additional limit on how those records are combined."
+      ],
+      "equation": "\\|\\bar u-\\bar u'\\|_2\\leq 2C/n",
+      "explanation": "The bars denote equal-weight averages on fixed-size populations differing by one replacement. The bound is derived here for a user-level statistic motivated by [3], not a claim about that paper’s exact sampling rule."
+    },
+    {
+      "heading": "Where does that bound stop applying?",
+      "paragraphs": [
+        "If each user has a fixed nonnegative normalized weight, replacement of one contribution instead gives a bound of twice the norm limit times that user's weight. A participant with a larger weight receives a larger influence allowance. If weights depend on private record counts, changing one participant can change the denominator and hence every other coefficient. The cancellation in the equal-weight calculation then needs a fresh justification.",
+        "Participation introduces a related distinction. Replacing a user in a fixed roster differs from adding or removing a user and recomputing a mean. A fixed public denominator with an absent contribution represented by zero gives yet another statistic. Privacy accounting must use the neighboring populations and sampling procedure actually implemented. The phrase “per user” does not choose between them [3]."
+      ]
+    },
+    {
+      "heading": "Why does finite arithmetic belong in the privacy argument?",
+      "paragraphs": [
+        "The distributed discrete Gaussian work analyzes quantization, sums of discrete noise and modular arithmetic together [2]. A useful way to see the dependency is to start with a real update, round it onto an integer grid and sum the resulting coordinates in a finite ring. A coordinate with grid spacing $h$ incurs at most half a grid step under nearest rounding without saturation. In multiple dimensions those small errors can point in a common direction.",
+        "For a vector with $d$ coordinates, squaring the coordinate bounds, adding them and taking the square root yields the bound below. If clipping occurs before this rounding, the rounded vector can lie outside the original norm ball. Using the pre-rounding radius unchanged in a sensitivity calculation would need some further argument. This observation illustrates why the exact discretization procedure matters; it does not describe the specific randomized procedure analyzed in [2].",
+        "Modular reduction adds another distinction. Integers separated by a whole modulus have the same residue. Decoding to a centered interval recovers the intended sum only when it lies in that interval. Noise affects that range too. Increasing the range at fixed resolution requires a larger integer representation; coarsening the grid instead changes approximation error. This is one source of the communication and utility tension studied in [2]."
+      ],
+      "equation": "\\|Q_h(u)-u\\|_2\\leq h\\sqrt d/2",
+      "explanation": "Here $Q_h$ rounds each coordinate of $u$ to its nearest multiple of $h$. This deterministic illustration isolates quantization from noise and modular reduction in the setting of [2]."
+    },
+    {
+      "heading": "What changes when rounds accumulate?",
+      "paragraphs": [
+        "User-level differential privacy asks how much the probability of any observable event can change between neighboring populations. The randomized mechanism must include everything the observer receives. For a coordinator seeing intermediate aggregates, the relevant output is a history. For a recipient of a final model alone, it may be a function of that history. These observations need not have identical privacy costs [2] [3].",
+        "If the same people contribute repeatedly, a bound for one round is insufficient. Later models depend on earlier aggregates, and participation rules can affect the applicable accounting argument. McMahan and colleagues connect federated averaging to user-level privacy accounting [3]. Their learning result does not supply a budget for a different population, stopping rule or exposure of intermediate results. A practical open question is how a deployment will document departures from its assumed participation process without collecting unnecessary additional personal information."
+      ]
+    },
+    {
+      "heading": "What would justify a privacy claim?",
+      "paragraphs": [
+        "State which observer sees which sum, whose data can change in the comparison, how a complete contribution is bounded after encoding, and which releases enter the accountant. A dropout rule must leave the assumptions about both confidentiality and aggregate noise satisfied whenever a result is released. Secure aggregation can then serve a precise purpose: it allows an organization to learn a useful collective statistic without first placing each individual update in the coordinator's hands [1] [2]. The claim about what can be inferred from the statistic still needs its own analysis."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Practical Secure Aggregation for Privacy-Preserving Machine Learning",
+      "url": "https://research.google/pubs/practical-secure-aggregation-for-privacy-preserving-machine-learning/",
+      "locator": "Bonawitz et al., CCS 2017, abstract on aggregated model updates, server models and dropout."
+    },
+    {
+      "title": "The Distributed Discrete Gaussian Mechanism for Federated Learning with Secure Aggregation",
+      "url": "https://proceedings.mlr.press/v139/kairouz21a.html",
+      "locator": "Kairouz, Liu and Steinke, ICML 2021, PMLR 139, abstract on on-device noise, quantization and modular summation."
+    },
+    {
+      "title": "Learning Differentially Private Recurrent Language Models",
+      "url": "https://arxiv.org/abs/1710.06963",
+      "locator": "McMahan et al., arXiv:1710.06963, abstract on user-level federated averaging and privacy accounting."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Bounded user updates",
+      "Private summation",
+      "Accounted release"
+    ],
+    "caption": "Bounding contributions limits influence, secure summation restricts visibility, and privacy accounting evaluates what the sequence of releases reveals."
+  }
+}

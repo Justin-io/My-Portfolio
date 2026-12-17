@@ -1,0 +1,64 @@
+{
+  "id": 23,
+  "title": "Does time tick? Testing a chronon with a wave equation",
+  "summary": "A finite time step changes a wave’s dispersion, but the choice of difference equation determines whether it slows, grows or oscillates.",
+  "tags": [
+    "Chronons",
+    "Dispersion",
+    "Quantum foundations"
+  ],
+  "sections": [
+    {
+      "heading": "What would a clock have to discover?",
+      "paragraphs": [
+        "A digital clock advances in steps even when the process it measures is continuous. A computer solving a wave equation also takes steps, and those steps can change the speed of the computed wave. If we propose instead that nature itself updates in ticks, how could we tell a physical effect from a feature of our arithmetic?",
+        "The chronon is a proposed elementary interval of time. Farias and Recami review a version motivated by the motion of an electrically charged particle, then explore several ways of writing quantum mechanics with finite differences [1]. A characteristic time associated with a particle and a universal tick shared by every field are quite different hypotheses. Here we can examine the second as a thought experiment without assuming either has been detected."
+      ]
+    },
+    {
+      "heading": "A wave sampled only in time",
+      "paragraphs": [
+        "Keep space continuous. Pick a reference frame and replace the second time derivative of a free wave by the value one tick ahead, minus twice the current value, plus the value one tick behind, all divided by the tick duration squared. Leave the spatial derivative alone. This choice is symmetric between past and future. Other choices need not give the same prediction [1].",
+        "Follow a single spatial Fourier component with wave number $k>0$. If it oscillates at angular frequency $\\omega$, advancing one tick multiplies its amplitude by $e^{-i\\omega\\tau}$ and going back multiplies it by the inverse. Adding those factors and subtracting two gives $-4\\sin^2(\\omega\\tau/2)$. The spatial second derivative contributes $-k^2$. Equating the two sides of the wave equation gives a testable piece of algebra."
+      ],
+      "equation": "\\sin^2(\\omega\\tau/2)=(ck\\tau/2)^2",
+      "explanation": "Here $\\tau$ is the assumed tick and $c$ is the continuous wave speed. This relation follows from the chosen second difference, not from every chronon proposal [1]."
+    },
+    {
+      "heading": "Which pulse arrives first?",
+      "paragraphs": [
+        "Choose the branch that approaches $\\omega=ck$ as the tick shrinks. Write $x=ck\\tau/2$. On that branch $\\omega=2\\arcsin(x)/\\tau$. For a narrow packet, the group velocity is the slope of frequency against wave number. Differentiating gives $v_g=c/\\sqrt{1-x^2}$. For small positive $x$ the ratio $v_g/c$ starts at one and increases by approximately $x^2/2$.",
+        "So this model predicts a faster peak for the higher wave number, with a leading correction quadratic in wave number. Damping would mean a decrease in amplitude with time. Here each real-frequency solution keeps its amplitude while accumulating a different phase. A packet can spread as those phases drift apart. Neither a spreading packet nor a fast peak establishes how quickly a genuinely new signal can propagate.",
+        "At $x>1$ no real frequency solves the equation. The recurrence then has exponentially growing and decaying solutions. Simply declaring the growing solution unphysical would require another rule about allowed initial data. And since space was continuous all along, the calculation never removed large spatial momenta from field integrals."
+      ]
+    },
+    {
+      "heading": "From a recurrence to an observation",
+      "paragraphs": [
+        "There is a related trap in a discrete Schrödinger equation. A centered first difference uses two previous states. An initial wavefunction alone does not specify both. Dividing each computed vector by its length can conceal growth, but a unitary update must preserve inner products between different inputs as well. Normalization cannot establish that property [1].",
+        "For an astronomical test we would also need to say whose frame defines the tick and how a photon’s wave number evolves during cosmic expansion. Vasileiou and colleagues used Fermi gamma-ray bursts to bound specified forms of energy-dependent propagation. They treated differences in emission time at the source as a separate uncertainty [2]. An early energetic photon could simply have left early.",
+        "The useful prediction here is conditional and quite sharp: this particular recurrence does not yield a delay proportional to energy. Searching for that delay would test a different theory. The distinction survives even with a perfect clock."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Introduction of a Quantum of Time (\"chronon\"), and its Consequences for Quantum Mechanics",
+      "url": "https://arxiv.org/abs/quant-ph/9706059",
+      "locator": "Farias and Recami (1997), review of Caldirola’s chronon and alternative finite-difference evolution laws."
+    },
+    {
+      "title": "Constraints on Lorentz Invariance Violation from Fermi-Large Area Telescope Observations of Gamma-Ray Bursts",
+      "url": "https://arxiv.org/abs/1305.3463",
+      "locator": "Vasileiou et al. (2013), Fermi burst timing, linear and quadratic dispersion limits and intrinsic spectral evolution."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Time step",
+      "Wave frequency",
+      "Arrival-time test"
+    ],
+    "caption": "A proposed time step fixes a frequency relation only after a wave equation is chosen. That relation must predict a travel time before observations can test it."
+  }
+}

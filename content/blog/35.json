@@ -1,0 +1,63 @@
+{
+  "id": 35,
+  "title": "How far does a cryptographic module certificate reach?",
+  "summary": "An embedded cryptographic module can carry a valid certificate while the product containing it has a much narrower claim to make.",
+  "tags": [
+    "Cryptographic assurance",
+    "FIPS 140-3",
+    "Procurement"
+  ],
+  "sections": [
+    {
+      "heading": "Read the noun after “validated”",
+      "paragraphs": [
+        "The most consequential word in a cryptographic assurance statement may be the noun. A validated module, a product containing a validated module and a service sold by the product vendor describe three different subjects. A certificate naming the first can be relevant to a decision about the other two. Its relevance depends on the relationship between them.",
+        "FIPS 140-3 sets security requirements for cryptographic modules. The standard describes four increasing qualitative levels and covers areas including module specification, operating environment, physical security and lifecycle assurance [1]. The breadth of those topics makes the scope easy to overread. A broad set of requirements can still apply to a narrowly defined object."
+      ]
+    },
+    {
+      "heading": "The distinction the validation program makes",
+      "paragraphs": [
+        "The NIST Cryptographic Module Validation Program addresses incorporation directly. Its FAQ permits a product to reference another vendor’s validated module provided the original validated module remains unaltered. Embedding the module does not entitle the enclosing product to claim validation for itself [2]. That distinction gives buyers a precise way to read a supplier’s statement without discounting the work represented by the certificate.",
+        "Consider the difference between “contains a validated module” and “the product is validated.” The first statement combines a fact about the module with a fact about inclusion. The second assigns a property to the enclosing product. Even conclusive evidence for both parts of the first statement leaves the second unsupported. The missing premise would have to concern the product itself.",
+        "There is another gap between inclusion and reliance. A buyer may care about a particular contracted service. Knowing that a module is somewhere in a product does not establish that the supplier’s assurance covers the service the buyer has in mind. The buyer needs a statement connecting the service commitment to the module. That statement is the supplier’s responsibility and should be distinguishable from what the validation authority says."
+      ]
+    },
+    {
+      "heading": "What a higher level can and cannot settle",
+      "paragraphs": [
+        "The levels in FIPS 140-3 are qualitative [1]. A difference of one level has no stated conversion into an expected reduction in customer loss. Nor does a higher level expand the subject of the certificate. A buyer comparing offers should keep the required level separate from the question of whether the named module is relevant to the purchase.",
+        "This is a case where stronger evidence about the wrong subject can be less helpful than a modest but precise statement about the right one. When a procurement requirement concerns an entire product, a module certificate alone leaves a scope question unresolved at every level. When the requirement explicitly concerns a module, demanding a whole-product claim may obscure the evidence the buyer actually needs.",
+        "The distinction also matters when proposals name the same module. Their common certificate gives buyers a shared point of reference. Differences in the suppliers’ contractual commitments still deserve separate consideration, since the certificate offers no basis for ranking those commitments."
+      ]
+    },
+    {
+      "heading": "Keeping the claim accurate over time",
+      "paragraphs": [
+        "The program assigns a role to the user in establishing the validation of a prospective purchase [2]. A durable purchasing record distinguishes the certificate’s subject, the supplier’s description of the delivered product and the buyer’s reason for considering that evidence sufficient. Each statement has a different author. If the product changes, the original certificate may remain an accurate account of its subject while the supplier’s description of the relationship needs revision.",
+        "For that reason, a contract can usefully assign responsibility for communicating changes that affect the representation. Uncertainty about a new edition warrants a narrower conclusion until the relationship is clear. It does not establish a defect in either edition.",
+        "The strongest wording is often the most specific: identify what was validated, who attests to its inclusion and which purchasing requirement that evidence addresses. Readers can then give the certificate its full weight without silently extending it to claims its issuer never made."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Security Requirements for Cryptographic Modules",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf",
+      "locator": "NIST FIPS 140-3 (2019), abstract and scope of security requirements for cryptographic modules."
+    },
+    {
+      "title": "Cryptographic Module Validation Program: Frequently Asked Questions",
+      "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/faqs",
+      "locator": "NIST Cryptographic Module Validation Program FAQ, P-16 on the user’s role and P-17 on incorporating another vendor’s module."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Certified module",
+      "Product relationship",
+      "Permitted claim"
+    ],
+    "caption": "The relationship between a certified module and its enclosing product limits what the supplier can claim for the product."
+  }
+}

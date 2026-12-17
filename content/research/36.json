@@ -1,0 +1,94 @@
+{
+  "id": 36,
+  "title": "The Energy Cost of Changing a Robot’s Impedance by Hand",
+  "summary": "An energy balance explains when changing a robot’s apparent stiffness or inertia during human guidance can supply energy at the handle.",
+  "tags": [
+    "Impedance control",
+    "Human–robot interaction",
+    "Passivity"
+  ],
+  "sections": [
+    {
+      "heading": "Can a handle become firmer without doing work on its user?",
+      "paragraphs": [
+        "Imagine holding a robot handle away from its equilibrium while its controller raises the stiffness. The hand stays still, so the mechanical work at the handle during the change is zero. Yet when released, the handle can return with more energy than the person put in. This discrepancy makes changing impedance during physical human–robot interaction a different problem from selecting a comfortable fixed stiffness.",
+        "This analysis starts with Tedrake’s distinction between controlling stiffness and changing effective mass [1]. It uses the variable impedance review by Abu-Dakka and Saveriano [2] to frame the stability question and compares a derived spring example with the variable admittance experiments of Talignani Landi and colleagues [3]. The comparison concerns energy exchanged at a handle. It does not treat a result for one controller architecture as a test of the other."
+      ]
+    },
+    {
+      "heading": "Which mechanical behavior reaches the hand?",
+      "paragraphs": [
+        "An impedance specification relates motion to reaction force. A controller can use measured motion to command actuator effort so the endpoint resists displacement like a spring and velocity like a damper. An admittance implementation takes measured external force and generates a motion command for an inner tracking loop. Both can be described by the same ideal differential equation, but the sensors, tracking errors and delays through which that equation is realized differ [1] [3].",
+        "Consider one translational axis. Let the equilibrium be fixed, displacement from it be $x$, and handle velocity be $v$. Define $F$ as the force the person applies to the robot. With that sign convention, positive $Fv$ means power entering the robot. The apparent mass sets the initial acceleration under a force step from equilibrium. The spring sets the eventual displacement under a constant force when the response settles. The damper affects motion in between. A static pull test cannot identify all three properties.",
+        "Tedrake highlights the additional sensing and bandwidth demands of changing the apparent mass [1]. That distinction matters when reporting interaction experiments. A command interface exposing only spring and damping gains may leave effective inertia dependent on configuration. A person approaching the same handle from a different posture could then encounter a different transient despite identical displayed gains."
+      ],
+      "equation": "F=M\\dot v+Bv+Kx",
+      "explanation": "The ideal endpoint has apparent mass $M>0$, viscous damping $B\\geq0$ and stiffness $K\\geq0$. This scalar target abstracts the interaction dynamics discussed in [1] [2]."
+    },
+    {
+      "heading": "What does a fixed-gain energy argument actually prove?",
+      "paragraphs": [
+        "Choose the sum of kinetic and elastic energy as storage: $S=(Mv^2+Kx^2)/2$. For fixed parameters, differentiating and substituting the force equation gives the incoming handle power less the nonnegative damping loss. Integrated over an interval, the model cannot return more energy than it initially contained plus what entered through the handle. This is the relevant passivity statement [2].",
+        "The qualification about initial energy is material. A preloaded spring can exert a substantial force immediately. A passive mass can already be moving. The inequality by itself imposes neither a peak force bound nor a maximum displacement. With zero damping, persistent oscillations are compatible with exact energy conservation. Passivity and the rate of settling answer different questions.",
+        "Moving the equilibrium changes the accounting even with constant gains. If the spring extension is handle position minus reference position, differentiating the spring energy produces a term proportional to the reference velocity. A controller advancing the reference can load the spring against a stationary hand. Any argument treating the handle as the only energy port must either fix the reference or account for that commanded work."
+      ]
+    },
+    {
+      "heading": "Where does adaptation enter the balance?",
+      "paragraphs": [
+        "Now let the mass and stiffness vary smoothly, retaining the same target force equation. The product rule adds two terms to the storage derivative. Increasing stiffness matters most at large displacement. Increasing inertia matters most at high speed. Time-varying damping multiplies velocity directly in this ideal model and contributes no derivative of its own because the chosen storage contains no damping term.",
+        "Return to the held handle. Raising stiffness by $\\Delta K$ adds $x^2\\Delta K/2$ to storage at fixed extension. No amount of purely viscous damping can pay for that change during a perfectly stationary hold. At equilibrium the same change costs no instantaneous elastic energy. Scheduling a transition by displacement therefore has a mechanical rationale independent of how smoothly the gain is interpolated."
+      ],
+      "equation": "\\dot S-Fv=\\tfrac12\\dot Mv^2+\\tfrac12\\dot Kx^2-Bv^2",
+      "explanation": "The extra terms follow by differentiating the scalar storage under the specified force law. They describe a changing virtual model, not a general equation for a physical body exchanging mass [2] [3]."
+    },
+    {
+      "heading": "How does an energy tank change the admissible motion?",
+      "paragraphs": [
+        "Remove the spring. Requiring $\\dot M\\leq 2B$ ensures the extra kinetic storage rate cannot exceed instantaneous damping loss for any velocity. This is the scalar version of a sufficient condition examined in the admittance paper [3]. It can reject an inertia increase even when previous motion has already dissipated enough energy to cover it. At zero velocity it is stricter than the instantaneous balance requires.",
+        "Talignani Landi and colleagues track available energy in an auxiliary storage variable. Crediting eligible damping losses and debiting energy required by parameter changes allows the combined storage to obey a passivity inequality over time. Their bounds involve available energy above a reserve, a velocity bound and the duration of the variation [3]. A longer interval at a given positive inertia rate can cost more. A tank with little credit offers little scope for an aggressive change.",
+        "The authors investigate interaction deviations associated with a person stiffening the arm and use a deviation from nominal dynamics as a detection cue [3]. Such a residual measures disagreement with a model. It cannot uniquely identify an intention to resist: tracking error or a biased force measurement can also affect the balance. Their inertia adaptation result does not by itself validate a stiffness increase against a stationary hand."
+      ]
+    },
+    {
+      "heading": "Does the same reasoning apply when stiffness rotates?",
+      "paragraphs": [
+        "A handle moving in a plane can have a compliant direction along a guide and a stiff direction across it. Suppose the guide turns while the hand remains displaced from equilibrium. Both principal stiffness values can stay constant while the hand’s displacement changes from alignment with the compliant direction to alignment with the stiff one. The final stored energy is larger although neither displayed principal gain increased.",
+        "For a symmetric stiffness matrix $K$ and displacement vector $x$, the spring storage is $x^T Kx/2$. Differentiating at fixed displacement gives $x^T\\dot Kx/2$. If the displacement has length $r$ and rotates in the stiffness coordinates from the soft to the hard axis, the increase is $(K_{\\rm hard}-K_{\\rm soft})r^2/2$. This directly generalizes the scalar calculation. The hand again supplies no work during the change.",
+        "This geometry matters for guidance around a bend. Describing the two principal gains without their orientation omits information needed to reproduce the interaction. A measurement of handle motion in a fixed frame, together with the orientation history of the commanded stiffness, would make the additional term observable in the ideal model. The calculation assumes a fixed equilibrium; translating the guide at the same time reintroduces reference work [2]."
+      ]
+    },
+    {
+      "heading": "What evidence would connect the model to human guidance?",
+      "paragraphs": [
+        "A discriminating physical evaluation would record synchronized force and actual handle velocity, reference motion, commanded gains and the energy account. A stationary displaced hold probes the elastic term. Motion through equilibrium emphasizes inertia. Repeating both across arm configurations would help separate configuration-dependent mechanics from the scheduled gains. Integrating commanded velocity instead of observed velocity would test the virtual trajectory while missing work associated with tracking error.",
+        "An open issue is how much uncertainty in sampled power can be tolerated before an apparent energy credit becomes unreliable. Force bias accumulates work with displacement; time misalignment can change the sign of a power sample near a reversal. These effects merit separate measurement from subjective ease of guidance. The central conclusion is concrete: the mechanical cost of an impedance change depends on the state at which it occurs. A gain schedule alone cannot describe the interaction."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Manipulator Control",
+      "url": "https://manipulation.mit.edu/force.html",
+      "locator": "Russ Tedrake, Robotic Manipulation, chapter 8, discussion of stiffness control and changing effective mass"
+    },
+    {
+      "title": "Variable impedance control and learning – A review",
+      "url": "https://arxiv.org/pdf/2010.06246",
+      "locator": "Abu-Dakka and Saveriano, 2020, section 2.1 on stability and passivity"
+    },
+    {
+      "title": "Admittance Control Parameter Adaptation for Physical Human-Robot Interaction",
+      "url": "https://arxiv.org/pdf/1702.08376",
+      "locator": "Talignani Landi et al., 2017, Propositions 1–2, equations 31–34 and deviation detection experiments"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Handle motion",
+      "Stored energy",
+      "Gain adjustment"
+    ],
+    "caption": "Handle motion sets the displacement and velocity that determine how much stored energy a proposed gain adjustment would add."
+  }
+}

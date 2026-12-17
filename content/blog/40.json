@@ -1,0 +1,69 @@
+{
+  "id": 40,
+  "title": "Agentic BI: How to Check What Generated SQL Actually Counts",
+  "summary": "A text-to-SQL workflow can catch plausible but incorrect aggregates by checking the metric definition, join cardinality and query plan separately.",
+  "tags": [
+    "Text-to-SQL",
+    "Business intelligence",
+    "Agents"
+  ],
+  "sections": [
+    {
+      "heading": "Four agents can agree on the wrong total",
+      "paragraphs": [
+        "A query can use real columns, run quickly and return the wrong revenue. If every agent in a business intelligence workflow assumes that each subscription appears once after a join, asking them to vote on the query does little to expose the mistake. Give each stage a different question and require an answer that another stage can check.",
+        "Start with the metric. A request for net retention needs a starting cohort, an accounting period and a rule for how expansion, contraction and cancellation affect the numerator. A search over an internal glossary can surface candidate definitions. Similar language alone cannot decide which effective date or business unit applies. When two definitions would yield different answers, present that choice to the analyst before generating SQL."
+      ]
+    },
+    {
+      "heading": "Follow one subscription through a join",
+      "paragraphs": [
+        "The schema retriever should return the selected definition alongside keys and the meaning of one row in each relevant relation. The SQL writer can then describe the intended grain, meaning the unit represented by a row immediately before aggregation. For a sum of subscription amounts, that might be one row per eligible subscription at the reporting date.",
+        "Consider the effect of joining those rows to a history of subscription events. PostgreSQL’s inner join produces a row for each matching pair [1]. If the event history is used only to check whether a qualifying event exists, every additional matching event repeats the same subscription amount. Grouping by region afterward simply adds the copies together.",
+        "The algebra suggests the repair. Use an existence condition for an eligibility test, or aggregate the events to the required grain before joining when the calculation needs information from them. Summing distinct amounts would remove legitimate contributions from different subscriptions priced alike. A left join preserves unmatched subscriptions but still repeats those with multiple matches [1]."
+      ],
+      "equation": "S_{\\mathrm{join}}=\\sum_i m_i a_i",
+      "explanation": "For an inner join, subscription $i$ contributes its amount $a_i$ once per matching event, hence $m_i$ times [1]. For an existence rule the intended multiplier is one if $m_i>0$ and zero otherwise."
+    },
+    {
+      "heading": "Give the validator a limited job",
+      "paragraphs": [
+        "A planning step can catch unresolved names and show estimated row counts. Look for the point where a join could change the grain. Estimates are useful prompts for investigation, but even accurate row counts across the whole query could conceal duplication of some subscriptions and loss of others.",
+        "PostgreSQL distinguishes plain EXPLAIN from EXPLAIN ANALYZE. The latter executes the statement to gather runtime statistics [2]. Calling it a dry run obscures the work being requested. Keep planning and execution distinct, and apply database permissions and resource limits independently of whatever the model says about the query.",
+        "The fourth role, the auditor, should compare the SQL with the metric contract. A missing column may justify a bounded revision against the schema. An undefined reporting period needs clarification. Dropping a filter to resolve a database error changes the business question, even when the revised query now runs cleanly."
+      ]
+    },
+    {
+      "heading": "Test the meaning of a query",
+      "paragraphs": [
+        "Zhong, Yu and Klein propose comparing candidate and reference queries across a distilled suite of databases to approximate semantic correctness [3]. Their motivation carries over to reporting: two expressions that happen to agree on one snapshot may behave differently on another. A suite still depends on a correct reference and cannot establish equivalence for every possible database.",
+        "For the subscription calculation, ask whether another qualifying event for an already eligible subscription should change the total. Under the existence rule it should not. Under a metric counting events it should. This single distinction gives the auditor a sharper test than agreement among drafts. Return the selected definition, reporting interval and counting unit with the answer so the analyst can see which interpretation survived."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Table Expressions",
+      "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+      "locator": "PostgreSQL Global Development Group, §7.2.1.1, Joined Tables, and §7.2.3, GROUP BY and HAVING."
+    },
+    {
+      "title": "EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/sql-explain.html",
+      "locator": "PostgreSQL Global Development Group, Description and ANALYZE option, execution and planner estimates."
+    },
+    {
+      "title": "Semantic Evaluation for Text-to-SQL with Distilled Test Suites",
+      "url": "https://aclanthology.org/2020.emnlp-main.29/",
+      "locator": "Zhong, Yu and Klein, EMNLP 2020, abstract on test suite accuracy."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Metric definition",
+      "Row grain after joins",
+      "Aggregate check"
+    ],
+    "caption": "The metric defines what counts once; checking the rows produced by each join reveals whether the final aggregate respects that definition."
+  }
+}

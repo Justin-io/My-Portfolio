@@ -1,0 +1,73 @@
+{
+  "id": 10,
+  "title": "Post-Quantum Migration Has More Than One Deadline",
+  "summary": "The lifetime of a secret and the lifetime of a signature verifier point to different priorities for post-quantum migration.",
+  "tags": [
+    "Cryptography",
+    "Post-quantum standards",
+    "Migration"
+  ],
+  "sections": [
+    {
+      "heading": "A date is the wrong starting point",
+      "paragraphs": [
+        "How long must a confidential record stay private after it leaves a system? That question has an owner, even when nobody can give a reliable date for a quantum computer capable of threatening today’s public-key cryptography. NIST describes the reason to ask it now: encrypted material retained today could still have value if it became readable years later. That is a planning exposure, not evidence about who has retained any particular communication [1].",
+        "The mathematics matters because it determines which parts of a system belong on the migration list. In the familiar RSA construction, two large primes are multiplied to make a public modulus. The hard factoring problem concerns that composite number. Other public-key systems rely on different problems. An inventory limited to RSA would therefore be a poor proxy for all the cryptography that protects a service [1]."
+      ]
+    },
+    {
+      "heading": "Work backward from the last old connection",
+      "paragraphs": [
+        "Consider a service that will keep sending records under its existing protection until migration finishes. The record sent just before the switch has almost its entire confidentiality lifetime ahead of it. A project can finish before a future change in computing capability and still leave that record exposed. Replacing the protocol tomorrow cannot retroactively change a copy of yesterday’s transmission [1].",
+        "This gives a useful screening rule. Pick a planning horizon and ask whether even the final records sent under the old scheme will have aged out by then. Repeat with different horizons rather than treating one date as a forecast. If a faster rollout changes the answer, shortening procurement or compatibility work has a direct confidentiality benefit. If even an immediate switch leaves earlier records within their protection period, document that residual exposure separately."
+      ],
+      "equation": "M+L>H",
+      "explanation": "Here $M$ is time until the last legacy transmission, $L$ its remaining confidentiality requirement and $H$ time from today to a hypothesized capability. The inequality flags overlap under the stated assumptions, not a probability of disclosure. It follows from the retention concern in [1]."
+    },
+    {
+      "heading": "Read the verbs in the standards",
+      "paragraphs": [
+        "FIPS 203 specifies ML-KEM. A key-encapsulation mechanism lets parties establish a shared secret over a public channel. A protocol can use that secret to derive keys for symmetric protection of the actual records. A KEM ciphertext and the encrypted records are different objects. The standard relates ML-KEM’s security to Module Learning with Errors and describes three parameter sets. It expresses confidence in resistance to quantum adversaries, not a proof against every future algorithm [2].",
+        "Now consider a software update. A device must decide whether the update carries a valid signature under a trusted public key. Establishing a new shared secret cannot answer that question. FIPS 204 specifies ML-DSA for signing and verification. FIPS 205 specifies SLH-DSA for those same roles using a different, stateless hash-based construction derived from SPHINCS+. The word lattice describes only part of the standards portfolio [3] [4].",
+        "The update problem has its own deadline. A verifier installed today may have to accept legitimate updates long after the signing service has changed. Ask how the verifier learns a new trust key, what formats it understands and how long old devices remain supported. Confidentiality lifetime alone would miss this dependency entirely."
+      ]
+    },
+    {
+      "heading": "Turn the inventory into a compatibility decision",
+      "paragraphs": [
+        "For each use, name the operation, the component performing it, the peer that must agree and the team responsible for updating each side. NIST recommends inventorying cryptographic applications and engaging vendors [1]. A useful outcome is the ability to distinguish a library upgrade under one team’s control from a protocol change that depends on equipment already in the field.",
+        "Then follow the actual objects through the system. For key establishment, check the negotiated protocol and the limits on encapsulation keys and ciphertexts. For signed updates, check the manifest, signature storage and verifier resources. Compare complete exchanges on the supported devices. A change in key length alone establishes neither a network configuration requirement nor a universal slowdown. Migration is ready when the intended peers can perform the right operation for the required lifetime."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "What Is Post-Quantum Cryptography?",
+      "url": "https://www.nist.gov/cybersecurity/what-post-quantum-cryptography",
+      "locator": "NIST explainer, harvest now, decrypt later and inventory guidance."
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "locator": "NIST FIPS 203 (2024), abstract on shared secrets, Module Learning with Errors and parameter sets."
+    },
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "locator": "NIST FIPS 204 (2024), abstract on ML-DSA generation and verification."
+    },
+    {
+      "title": "Stateless Hash-Based Digital Signature Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "locator": "NIST FIPS 205 (2024), abstract on SLH-DSA and SPHINCS+."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Protection lifetime",
+      "Cryptographic role",
+      "Migration priority"
+    ],
+    "caption": "The required protection period sets the planning horizon. Identifying the cryptographic operation reveals which systems must change within it."
+  }
+}

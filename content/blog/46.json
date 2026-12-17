@@ -1,0 +1,80 @@
+{
+  "id": 46,
+  "title": "Local LLM Serving with vLLM: Budgeting Memory for PagedAttention",
+  "summary": "Counting key and value vectors per retained token shows why paging, AWQ weight quantization and multi-GPU execution affect capacity differently.",
+  "tags": [
+    "vLLM",
+    "PagedAttention",
+    "Quantization"
+  ],
+  "sections": [
+    {
+      "heading": "Loading the model is only the first memory check",
+      "paragraphs": [
+        "A local language model can load successfully and still have little room to serve long conversations. Weights occupy memory before the first prompt arrives. During inference, the server also needs temporary workspace and a place to keep attention keys and values for tokens already processed. As a conversation grows, so does its share of that cache.",
+        "The cache lets the decoder reuse earlier key and value projections when generating the next token [1]. For full attention, the new query still needs access to earlier context. Paging changes where that context lives. It does not remove the work of attending to it."
+      ]
+    },
+    {
+      "heading": "Count the heads that store state",
+      "paragraphs": [
+        "For one token in one attention layer, count a key vector and a value vector for each key-value head. Multiply by the number of scalar elements per vector and the bytes per element. Repeat for every layer and retained token. The factor of two for keys and values appears once; the storage precision is already included in the byte count.",
+        "Grouped-query attention makes the choice of head count important. Several query heads share one set of keys and values [2]. Using the query-head count would overstate the cache by the number of query heads per group when all groups are equal. The parameter count alone cannot tell you the size of a session."
+      ],
+      "equation": "B_{\\mathrm{KV}}=2L H_{\\mathrm{KV}} d T b",
+      "explanation": "For $L$ uniform layers, $H_{\\mathrm{KV}}$ key-value heads per layer, equal key and value width $d$, $T$ retained tokens and $b$ bytes per scalar, this is the unshared payload in bytes [1] [2]. It excludes padding, metadata and device replication."
+    },
+    {
+      "heading": "What happens at a block boundary?",
+      "paragraphs": [
+        "PagedAttention divides the logical token sequence into fixed-capacity blocks. A table maps each logical block to a physical block, so a growing request can use a free block elsewhere in memory rather than extending one contiguous allocation [1].",
+        "Let a block hold $P$ tokens. A sequence that fills its last block exactly needs another block for its next token. Immediately after that allocation, $P-1$ positions in the new block remain unused. More generally the allocated capacity is $P\\lceil T/P\\rceil$ token slots for an unshared sequence. Smaller blocks reduce the worst-case slack at the end of each sequence but require more table entries for the same context.",
+        "Sharing changes the calculation again. When several continuations start from the same prompt, they can refer to the same physical prefix blocks. If one continuation must modify a shared block, copy-on-write gives it a private copy [1]. Adding up logical sequence lengths would count the shared prefix repeatedly. Count distinct physical blocks when estimating occupancy."
+      ]
+    },
+    {
+      "heading": "AWQ changes a different term",
+      "paragraphs": [
+        "Activation-aware weight quantization uses activation statistics to identify channels where quantization error matters. Lin and colleagues describe scaling salient weight channels with a compensating transformation on the input [3]. Before rounding, multiplying a weight channel by a positive scale and dividing the corresponding input by that scale leaves its contribution unchanged. After rounding, the effective error can differ.",
+        "This explains why AWQ can protect important channels without retaining a separate high-precision copy of each one. A four-bit weight representation still needs associated quantization information. It also says nothing about the precision of cached keys and values. Unless the cache format changes, its per-token payload remains the same."
+      ]
+    },
+    {
+      "heading": "Decide whether to split across GPUs",
+      "paragraphs": [
+        "Tensor parallelism partitions computation within layers and requires devices to exchange intermediate results. The vLLM guidance considers both model fit and interconnect bandwidth when choosing between tensor and pipeline parallelism [4]. On a dual-GPU workstation, check each device’s remaining space after loading its assigned tensors and workspace. Adding both advertised memory capacities can hide a shortage on one device.",
+        "Finally, evaluate prompt processing and subsequent token delivery separately. Record context lengths, simultaneous requests, cache format and prefix reuse. A configuration that admits more conversations may still make an individual reader wait longer between tokens. That distinction is the reason to keep a memory budget alongside latency measurements."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "url": "https://arxiv.org/pdf/2309.06180",
+      "locator": "Kwon et al., SOSP 2023, Figure 5 on block mapping and Figure 8 on copy-on-write."
+    },
+    {
+      "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+      "url": "https://arxiv.org/pdf/2305.13245",
+      "locator": "Ainslie et al., 2023, abstract and grouped-query attention architecture."
+    },
+    {
+      "title": "AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration",
+      "url": "https://arxiv.org/pdf/2306.00978",
+      "locator": "Lin et al., arXiv:2306.00978v6, 2026 revision, Equation 2 and per-channel scaling discussion."
+    },
+    {
+      "title": "Parallelism and Scaling",
+      "url": "https://docs.vllm.ai/en/stable/serving/parallelism_scaling/",
+      "locator": "vLLM documentation, distributed inference strategies for a single-model replica and interconnect considerations."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Retained tokens",
+      "Logical cache blocks",
+      "Physical GPU blocks"
+    ],
+    "caption": "Each sequence groups its retained tokens into logical blocks, which a block table maps to available physical storage on the GPU."
+  }
+}

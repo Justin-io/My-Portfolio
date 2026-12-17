@@ -1,0 +1,94 @@
+{
+  "id": 6,
+  "title": "Two roles for error correction in code-based cryptography",
+  "summary": "Comparing Classic McEliece with HQC reveals why one scheme conceals a decoding structure while the other publishes its error-correcting code.",
+  "tags": [
+    "Coding theory",
+    "Classic McEliece",
+    "HQC"
+  ],
+  "sections": [
+    {
+      "heading": "Can a public decoder coexist with confidential key establishment?",
+      "paragraphs": [
+        "The public availability of an error-correcting decoder sounds surprising if the difficulty of decoding is also the reason for choosing a cryptosystem. HQC makes the distinction explicit. Its public correction code operates on a word prepared using private information. Classic McEliece instead gives the recipient private structure for decoding a public syndrome. The word presented to the decoder is the key to comparing them [1].",
+        "This analysis uses NIST’s fourth-round report for the selection rationale and a common snapshot of communication sizes. The Classic McEliece specification supplies the exact syndrome map, while the HQC submission specifies how its two component codes fit together. The report’s simplified algebra is kept separate from later submission details. Selection for standardization in March 2025 was a decision about HQC, not publication of a final encoding standard [1] [2] [3]."
+      ]
+    },
+    {
+      "heading": "What does distance guarantee without any cryptography?",
+      "paragraphs": [
+        "A binary linear code is a subspace of bit vectors. Its Hamming distance counts positions where two words differ. Since subtraction is addition over the binary field, the minimum distance $d$ between distinct codewords equals the least weight of a nonzero codeword. A parity-check matrix $H$ describes the code as the set of words satisfying $Hw=0$ [1] [2].",
+        "Suppose a received word lies within distance $t$ of two distinct codewords. By the triangle inequality those two codewords are at distance at most $2t$. When $2t<d$ this is impossible. The resulting radius is a guarantee of uniqueness. It says nothing about the time needed to find the codeword or about whether a particular decoder realizes that guarantee [1].",
+        "The same argument works with syndromes. If the received word is a codeword plus an error $e$, its syndrome is $He$ because the codeword vanishes under the check matrix. Two errors with equal syndrome differ by a codeword. If both weights are at most $t$ and $2t<d$, their difference must be zero. This is the link between ordinary correction and recovering a short binary vector from its syndrome [2]."
+      ],
+      "equation": "t_{\\rm unique}=\\left\\lfloor(d-1)/2\\right\\rfloor",
+      "explanation": "For a code of minimum Hamming distance $d$, every ball of this radius contains at most one codeword. A word outside the radius may still decode correctly [1]."
+    },
+    {
+      "heading": "Why does Classic McEliece transmit only a syndrome?",
+      "paragraphs": [
+        "In the submission’s systematic form the parity-check matrix is an identity block followed by a rectangular binary matrix $T$. The identity need not be transmitted. Encapsulation samples an error vector of exactly the prescribed weight and computes its syndrome. The shared secret is derived using the error and ciphertext under the scheme’s prescribed hash conventions. There is no application message hidden in a codeword that needs to be delivered intact [2].",
+        "The private description includes the information needed to decode a binary Goppa code. The specification states that an encoding of a weight-$t$ vector decodes to that vector. This is a guarantee for the specified input set, not a promise that every possible syndrome corresponds to such an error. The decapsulation procedure also specifies behavior outside the encoded set [2].",
+        "For mceliece348864 the parameters are $m=12$, $t=64$ and $n=3488$. The check matrix has $mt=768$ rows. A syndrome therefore takes 96 bytes. Removing the identity leaves 2,720 columns, so the public block takes $768\\times2720/8=261120$ bytes. The two values reproduce the striking asymmetry in Table 8 of NIST’s report without any timing assumptions [1] [2]."
+      ]
+    },
+    {
+      "heading": "What does the HQC recipient correct?",
+      "paragraphs": [
+        "In the notation of NIST’s overview, multiplication takes place in a binary cyclic polynomial ring. The public relation is $s=x+hy$, with private low-weight values $x,y$ and public $h$. The sender forms $u=r_1+hr_2$ and $v=mG+sr_2+e$, where $G$ describes a public correction code, $m$ is the internal message and the remaining terms introduce low-weight randomness [1].",
+        "Substitution cancels the product containing $h$. The recipient now has an encoded message plus a residual error. The public decoder has a useful input because the recipient could perform that cancellation. Its availability does not supply the private polynomial needed to prepare the word. The confidentiality assumption concerns a structured syndrome problem, distinct from correcting the residual with the known code [1].",
+        "HQC version 5.1 specifies a shortened Reed–Solomon outer code and a duplicated Reed–Muller inner code. Encoding maps the message into outer symbols, then maps each symbol to a binary block. Decoding reverses the order. At least the outer minimum distance in symbol positions differs between distinct outer words, and each differing inner block contributes at least the inner minimum distance. Multiplying the two distances therefore gives a lower bound for the concatenated code’s distance [3]."
+      ],
+      "equation": "v-uy=mG+xr_2-r_1y+e",
+      "explanation": "This is the equal-length schematic of equation (1) in [1]. Signs coincide in characteristic two. The HQC specification includes truncation to reconcile the cyclic ambient length and code length [3]."
+    },
+    {
+      "heading": "Does the product distance predict a two-stage decoder?",
+      "paragraphs": [
+        "The product bound describes a set of codewords. A decoder that works block by block has a second, operational description. Suppose the inner procedure delivers all but $b$ symbols correctly. If the outer decoder corrects at least $b$ symbol errors, it can recover the original message even when the affected binary blocks contain many incorrect bits. What matters at this stage is how many outer symbols are wrong [3].",
+        "Conversely, knowing a total number of bit errors does not identify the symbols delivered by the inner stage. A guarantee for a nearest-codeword decision on the entire binary code and a guarantee for successive decisions on constituent codes require separate arguments. This is one reason the specification’s order of operations matters when interpreting a distance-based summary."
+      ]
+    },
+    {
+      "heading": "Why is the failure analysis different?",
+      "paragraphs": [
+        "Classic McEliece samples the very vector for which its decoding guarantee is formulated. In HQC, the effective error includes polynomial products. Their coefficients combine shifted supports, and overlapping binary contributions can cancel. Specifying the weight of each input therefore does not specify the weight or block distribution at the decoder. Errors concentrated in a few inner blocks can also affect the outer decoder differently from errors spread across blocks [1] [3].",
+        "NIST describes the HQC failure analysis in its assessment as a heuristic upper bound. A minimum-distance argument by itself cannot turn a random residual into a probability. One needs both a justified distribution and a statement about the implemented decoding rule. Moreover, leaving a guaranteed radius is not identical to a decoding failure. This is why treating the probability of a sufficient condition failing as an exact observed failure rate would be misleading [1]."
+      ]
+    },
+    {
+      "heading": "When does the larger key cost less to send?",
+      "paragraphs": [
+        "For the report’s level I rows, hqc-128 has a 2,249-byte encapsulation key and a 4,497-byte ciphertext. Compare the 261,120 and 96 bytes derived above. If a public key is transferred once and used for $N$ encapsulations, the mean payload per use is the ciphertext length plus the public-key length divided by $N$. Equating the two totals gives a crossover at $258871/4401$, between 58 and 59 uses [1].",
+        "That arithmetic describes only the report’s versions and a single cached key. It omits framing, key rotation, storage, authentication and the cost of a cache miss. A protocol requiring fresh keys per exchange has a different denominator. NIST explicitly weighed the specialized appeal of small ciphertexts against the broader burden of large public keys [1].",
+        "The practical question is therefore what an application can retain and which correction guarantee it needs. Classic McEliece pays for a large public description and directly encodes an error of prescribed weight. HQC publishes a correction code and arranges a private cancellation before decoding. The contrast explains why the same language of distance and syndrome leads to different reliability arguments and communication costs."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Status Report on the Fourth Round of the NIST Post-Quantum Cryptography Standardization Process",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8545.pdf",
+      "locator": "NIST IR 8545 (2025), Tables 7–8, §§3.1 and 3.3, equation (1) and selection rationale"
+    },
+    {
+      "title": "Classic McEliece: conservative code-based cryptography: cryptosystem specification",
+      "url": "https://classic.mceliece.org/mceliece-spec-20221023.pdf",
+      "locator": "Classic McEliece team (23 October 2022), §§4.2–4.4, 5.4–5.6, 6.2 and 7.1"
+    },
+    {
+      "title": "Hamming Quasi-Cyclic (HQC) Version 5.1",
+      "url": "https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf",
+      "locator": "HQC submitters (9 November 2026), truncation convention and §3.5 on concatenated codes"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Code distance",
+      "Decoding condition",
+      "Agreement guarantee"
+    ],
+    "caption": "Distance gives a sufficient radius for unique decoding; the distribution of the word presented to the decoder determines what that radius guarantees."
+  }
+}

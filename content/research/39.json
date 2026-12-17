@@ -1,0 +1,97 @@
+{
+  "id": 39,
+  "title": "How Passive Dynamics Give an Underactuated Robot a Way to Move",
+  "summary": "The cart-pole and rimless wheel reveal how mechanical coupling and contact transitions shape motion when actuators cannot command every acceleration.",
+  "tags": [
+    "Underactuation",
+    "Passive dynamics",
+    "Nonlinear control"
+  ],
+  "sections": [
+    {
+      "heading": "How can an unpowered joint reach a controlled state?",
+      "paragraphs": [
+        "The hinge of a cart-pole has no motor. Its angle still changes when the cart accelerates, and the timing of that acceleration determines whether the pendulum gains or loses energy. A passive walker presents a more extreme case: under suitable conditions a sequence of steps can repeat without a commanded input at all. Both systems distinguish the freedom to prescribe acceleration now from the possibility of obtaining a desired motion over time.",
+        "The comparison follows three parts of Tedrake’s Underactuated Robotics: the acceleration-based definition [1], the cart-pole dynamics and swing-up construction [2], and the rimless wheel step map [3]. Reading the models together makes their shared assumptions easy to track. They belong to one analytical treatment, so their agreement is not independent experimental corroboration. The aim is to establish what follows mechanically and where an additional argument about control or stability is needed."
+      ]
+    },
+    {
+      "heading": "What does an actuator count leave out?",
+      "paragraphs": [
+        "Take independent generalized coordinates $q$ for a smooth phase of motion. For a nonsingular mass matrix, solving the equations of motion for acceleration produces a drift term plus an input-dependent term. The drift includes the acceleration due to gravity and velocity-dependent effects at the current state. The columns of the input matrix after multiplication by the inverse mass matrix give directions in which the actuators can change acceleration [1].",
+        "If that matrix has fewer independent columns than coordinates, the achievable accelerations occupy a translated lower-dimensional space for unconstrained inputs. Adding a second motor that pulls in exactly the same generalized direction as the first may increase available force without adding a direction. Conversely, full row rank does not make arbitrary accelerations physically available under torque limits. The rank test must be read with its input assumptions.",
+        "A rigid contact can remove an independent direction of motion. Counting the same unconstrained coordinates before and after imposing a sticking contact can therefore give a misleading account of what remains to be controlled. Each sustained contact mode needs its own admissible motions. An instantaneous impact demands a separate velocity update rather than a finite acceleration command [3]."
+      ],
+      "equation": "\\ddot q=f(q,\\dot q)+M^{-1}(q)B(q)u",
+      "explanation": "Here $M$ is the mass matrix, $B$ maps inputs $u$ to generalized forces and $f$ is the unforced acceleration. Rank deficiency of $M^{-1}B$ suffices for underactuation in this input-affine model [1]."
+    },
+    {
+      "heading": "Where does authority over the pole disappear?",
+      "paragraphs": [
+        "Let the cart position be $x$ and the angle $\\theta$ be measured from the downward vertical. In the point-mass pendulum model, the passive hinge equation links angular acceleration to gravity and the horizontal acceleration of the pivot [2]. Treating the latter as a desired input is a partial feedback linearization: the physical actuator still applies a horizontal force, calculated using the coupled cart and pole equations.",
+        "At a horizontal pole configuration, horizontal pivot acceleration has no instantaneous tangential component. The pole accelerates angularly under gravity regardless of the selected finite cart acceleration. Attempting to prescribe angular acceleration by dividing through the cosine becomes singular there. A controller that instead commands cart acceleration can pass through the configuration while accepting the angular dynamics it inherits.",
+        "This is a local loss of influence over one acceleration, not a proof that the pole cannot pass the horizontal. Its velocity on arrival depends on previous input. A swing with adequate incoming energy can cross a configuration where the actuator has momentarily lost leverage. That is the key distinction between a forbidden instantaneous command and an unreachable state."
+      ],
+      "equation": "l\\ddot\\theta=-g\\sin\\theta-\\ddot x\\cos\\theta",
+      "explanation": "The pole length is $l$, and $g$ is gravity. This is the unactuated equation for the ideal cart-pole in [2], with a frictionless hinge and a point mass at the tip."
+    },
+    {
+      "heading": "Why control energy rather than angle during swing-up?",
+      "paragraphs": [
+        "Measure pendulum energy relative to its moving pivot using rotational kinetic energy plus gravitational potential measured from the bottom. Differentiating and inserting the hinge equation cancels the gravity terms. The remaining rate depends on cart acceleration, angular velocity and the cosine of the angle. A pivot acceleration can therefore add or remove energy depending on the phase of the swing [2].",
+        "Let the error be current pendulum energy minus its value at the upright equilibrium. Choosing cart acceleration proportional to that error times angular velocity times the cosine makes the derivative of squared energy error nonpositive. This is a useful directional result. It does not guarantee convergence from every state. At exact downward rest the proposed command vanishes, although the energy error is large. At the target energy, many angles and velocities belong to the same energy level.",
+        "The cart also has its own position and velocity. A pure energy objective can neglect track length. Adding a centering command changes the sign argument because its work on the pole enters the same energy derivative. Tedrake discusses augmenting swing-up and switching to a local balancing controller [2]. The switch requires a region from which that controller can capture the motion, rather than a test of energy alone."
+      ],
+      "equation": "\\dot E=-ml\\dot\\theta\\cos\\theta\\,\\ddot x",
+      "explanation": "Here $E=ml^2\\dot\\theta^2/2+mgl(1-\\cos\\theta)$ for tip mass $m$. The balance follows from [2] and excludes the translational kinetic energy of the cart and pivot."
+    },
+    {
+      "heading": "Can a collision stabilize motion without feedback?",
+      "paragraphs": [
+        "The rimless wheel replaces the continuous struggle to regulate an angle with a question asked once per step. Its hub descends a slope during forward walking, gaining kinetic energy, and loses energy when the next rigid spoke lands. For fixed slope and spoke geometry, the gravitational gain per completed step is constant. The ideal impact retains a constant fraction of the incoming kinetic energy [3].",
+        "Write $T_n$ for post-impact kinetic energy and $H$ for gravitational energy gained before the next impact. Then $T_{n+1}=a(T_n+H)$, where $a=\\cos^2(2\\alpha)$ for spoke separation $2\\alpha$. For $0<a<1$ the fixed value is $aH/(1-a)$. Subtracting that value from both sides shows that each completed forward step multiplies the energy error by $a$. The collision removes more absolute energy from a faster arrival.",
+        "This contraction holds only on a branch where the wheel reaches the next spoke in the assumed direction and completes the prescribed contact transition. A wheel with too little energy to crest the stance arc may never execute that map. On level ground $H$ vanishes and no positive fixed energy remains for a dissipative collision. Passive walking on a slope draws on gravitational potential; repeating the geometry on level ground removes its supply."
+      ]
+    },
+    {
+      "heading": "How fragile is the passive fixed point to a change of slope?",
+      "paragraphs": [
+        "Suppose one completed step delivers a gravitational gain differing from the nominal value by $\\Delta H$. With the same collision geometry, the next post-impact energy differs by $a\\Delta H$. If all later steps return to the nominal slope and remain on the forward branch, the disturbance shrinks by another factor of $a$ each time. A sustained change in gain has a different effect: repeated contributions shift the fixed energy by $a\\Delta H/(1-a)$.",
+        "The contrast matters when $a$ is near unity. Retaining almost all kinetic energy through a collision sounds attractive from the standpoint of dissipation. It also means weak correction of a speed perturbation from one step to the next. A persistent change in gravitational input can produce a large change in the fixed energy under the same assumptions [3].",
+        "This comparison holds the collision rule fixed to isolate one effect. A real change of terrain can alter the landing angle as well as the gravitational gain. In that case the multiplier changes, and even the assumption of a completed step needs rechecking. A disturbance analysis based only on a nominal return map could miss the most important failure mode."
+      ]
+    },
+    {
+      "heading": "What should the controller leave to the mechanics?",
+      "paragraphs": [
+        "The cart-pole uses active timing to redirect energy through a passive coordinate. The wheel uses a repeatable energy gain and a state-dependent loss to regulate a step sequence. An engineering question connecting them is whether a small actuator could restore missing step energy while preserving the contraction of the passive map. Matching the fixed point would be insufficient if the intervention changed how perturbations evolve.",
+        "The next test is therefore mode-specific: identify where control has leverage, which trajectories reach the next transition and how errors evolve across it. Underactuation constrains the acceleration available at an instant. The dynamics between those instants determine whether the constraint is an obstacle or a useful part of the motion."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Fully-actuated vs Underactuated Systems",
+      "url": "https://underactuated.mit.edu/intro.html",
+      "locator": "Russ Tedrake, Underactuated Robotics, chapter 1, acceleration definition and input rank condition"
+    },
+    {
+      "title": "Acrobots, Cart-Poles, and Quadrotors",
+      "url": "https://underactuated.mit.edu/acrobot.html",
+      "locator": "Russ Tedrake, Underactuated Robotics, chapter 3, cart-pole equations, partial feedback linearization and swing-up"
+    },
+    {
+      "title": "Simple Models of Walking and Running",
+      "url": "https://underactuated.mit.edu/simple_legs.html",
+      "locator": "Russ Tedrake, Underactuated Robotics, chapter 4, rimless wheel stance, collision and return map"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Available inputs",
+      "Coupled motion",
+      "Reachable behavior"
+    ],
+    "caption": "Available inputs constrain instantaneous acceleration, while coupling over time can carry an unpowered coordinate toward a desired behavior."
+  }
+}

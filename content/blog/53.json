@@ -1,0 +1,74 @@
+{
+  "id": 53,
+  "title": "Designing a RISC-V instruction that fits the registers",
+  "summary": "A SHA-256 example shows how the PicoRV32 coprocessor interface shapes what a custom Verilog instruction can actually compute.",
+  "tags": [
+    "RISC-V",
+    "Verilog",
+    "Digital design"
+  ],
+  "sections": [
+    {
+      "heading": "Count the words before choosing an opcode",
+      "paragraphs": [
+        "A Verilog module and a processor instruction can both be called a SHA-256 round and still describe very different machines. Look first at the computation in the Secure Hash Standard. Each round uses eight working words, conventionally named $a$ through $h$, a round constant and a word from the message schedule. Two intermediate sums determine the new values of $a$ and $e$. The other working words change places [1].",
+        "Now look at a particular open-source RISC-V core. With the Pico Co-Processor Interface (PCPI) enabled, PicoRV32 presents an instruction word and the values of two source registers to external logic. The coprocessor can supply one result for register writeback [2]. The instruction word tells the logic what to do. It does not carry the missing working state.",
+        "This is the first design decision. A module that has all ten words on its input pins cannot simply be connected to those two register ports. Some operands could be generated inside a larger unit or held across instructions. Either choice requires a description of how they got there, when they change and what software can observe."
+      ]
+    },
+    {
+      "heading": "Find a useful operation with one result",
+      "paragraphs": [
+        "Consider just the large sigma-zero function in SHA-256. It takes one 32-bit word, rotates it right by three different distances and combines the results with bitwise exclusive OR [1]. That is a natural fit for one source and one destination. All of the other working state can remain visible to ordinary software.",
+        "For a paper check, number bits from zero at the least significant end. Start with only bit zero set. Rotating right by two moves it to bit 30; rotating by thirteen moves it to bit 19; rotating by twenty-two moves it to bit 10. All three positions differ, so the exclusive OR retains all three. A logical shift in place of a rotation would lose the original bit. An all-zero input would never expose that mistake.",
+        "In Verilog each fixed rotation can be expressed by concatenating two slices of the input word in exchanged order. That describes connectivity. The time required for routing, the XOR network and the path back to the register file remains a physical implementation question."
+      ],
+      "equation": "\\Sigma_0(x)=R_2(x)\\oplus R_{13}(x)\\oplus R_{22}(x)",
+      "explanation": "Each $R_n$ rotates a 32-bit word right by $n$ places. This is FIPS 180-4 equation 4.4, distinct from the small sigma used in the message schedule [1]."
+    },
+    {
+      "heading": "Check the standard before inventing a private encoding",
+      "paragraphs": [
+        "The RISC-V opcode map distinguishes custom space from reserved space. Major opcodes marked custom-0 through custom-3 are intended for custom extensions in the base 32-bit instruction format [3]. A private encoding still needs agreement between the decoder and software. Another core can give the same private encoding an entirely different meaning.",
+        "There is a better starting point for this particular function. The scalar cryptography specification already defines sha256sum0. It also illustrates a different decomposition with aes32esi, which selects a byte from one operand and combines a transformed contribution with another operand [4]. Neither mnemonic implies that the core performs an entire hash or encrypts a whole block. For a teaching exercise, a private encoding can demonstrate decoding. For reusable software, first establish whether a standard extension covers the operation."
+      ]
+    },
+    {
+      "heading": "The handshake is part of correctness",
+      "paragraphs": [
+        "PicoRV32 distinguishes the presence of a request, a coprocessor asking for more time, completion and permission to write a result. The README documents pcpi_valid, pcpi_wait, pcpi_ready and pcpi_wr separately [2]. Software needs the right value on the right instruction, including when two successive instructions depend on one another. Checking an isolated combinational expression covers only part of that contract.",
+        "An honest comparison would keep the message and software baseline fixed, verify the complete digest, and count the remaining schedule work, memory traffic and register movement. It would also report the achievable clock after implementation. A shorter instruction sequence may still take longer if it lengthens the clock period enough. The useful unit of comparison is time for the same verified work."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Secure Hash Standard (SHS)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+      "locator": "NIST FIPS 180-4, 2015, §§4.1.2 and 6.2.2, SHA-256 functions and hash computation."
+    },
+    {
+      "title": "PicoRV32 – A Size-Optimized RISC-V CPU",
+      "url": "https://raw.githubusercontent.com/YosysHQ/picorv32/main/README.md",
+      "locator": "YosysHQ, README, Pico Co-Processor Interface (PCPI), operand ports and completion handshake."
+    },
+    {
+      "title": "RV32/64G Instruction Set Listings",
+      "url": "https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html",
+      "locator": "RISC-V International, ISA v20260120, §35.1, major opcode map and custom encoding guidance."
+    },
+    {
+      "title": "Cryptography Extensions: Scalar & Entropy Source Instructions, Version 1.0.1",
+      "url": "https://docs.riscv.org/reference/isa/v20260120/unpriv/scalar-crypto.html",
+      "locator": "RISC-V International, ISA v20260120, §31.1, sha256sum0 and aes32esi instruction definitions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Algorithm inputs",
+      "Register interface",
+      "Instruction contract"
+    ],
+    "caption": "Comparing the words needed by an algorithm with the ports available on the core reveals which operation can fit in a single instruction."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": 27,
+  "title": "Transmons and trapped ions: what does a distant gate cost?",
+  "summary": "Following one interaction across a processor reveals how transmons and trapped ions trade gate speed against routing and shared control.",
+  "tags": [
+    "Transmons",
+    "Trapped ions",
+    "Quantum hardware"
+  ],
+  "sections": [
+    {
+      "heading": "Ask the processor for one gate",
+      "paragraphs": [
+        "A circuit diagram can connect two qubits with a single vertical line even when the physical devices sit on opposite sides of a processor. What happens between the request and the operation? A useful comparison of superconducting transmons and trapped ions starts by following that line. A fast interaction between neighbors and a slower interaction between freely chosen partners solve different scheduling problems."
+      ]
+    },
+    {
+      "heading": "Why make an oscillator almost harmonic?",
+      "paragraphs": [
+        "A transmon stores information in the lowest two levels of a superconducting circuit. A Josephson junction gives the circuit a nonlinear restoring force. Without that nonlinearity the first two transition frequencies would coincide, so a pulse intended to take the ground state to the first excited state could readily keep climbing the ladder [1].",
+        "Koch and colleagues proposed increasing the ratio of Josephson energy to charging energy. That makes the transition frequency much less sensitive to stray offset charge. The cost is a more nearly harmonic spectrum. The attractive feature is the different rates at which the two effects change: charge dispersion falls exponentially in the square root of the energy ratio, while relative anharmonicity falls only algebraically [1]. A pulse designer still has to limit excitation of higher levels.",
+        "On a chip with fixed local connections, a calibrated drive can make one qubit’s evolution conditional on its neighbor. For example, a cross-resonance drive addresses one circuit near its partner’s transition frequency. The desired conditional rotation comes with other terms that must be controlled [2]. A useful implementation therefore depends on the particular pair, its frequencies and what nearby circuits are doing."
+      ]
+    },
+    {
+      "heading": "Count the extra operations",
+      "paragraphs": [
+        "Take a line of qubits with nearest-neighbor gates only. Suppose the two requested states start $d$ links apart. Move one state toward the other by swapping it with its neighbor until the pair is adjacent. Apply the requested gate and undo the swaps to restore every logical address. Each journey takes $d-1$ swaps. For a controlled-NOT request and a decomposition of each swap into three controlled-NOTs, the count is immediate.",
+        "At separation one the count is one. At separation two it is seven: three to move, one to interact and three to return. The last three can sometimes disappear if the compiler keeps track of the new addresses. A different native gate or a different layout changes the accounting again. These are circuit identities under stated assumptions, not measured error rates for a chip."
+      ],
+      "equation": "N_{\\mathrm{CNOT}}=1+6(d-1)",
+      "explanation": "Here $N_{\\mathrm{CNOT}}$ counts controlled-NOTs for this particular out-and-back route, and $d\\geq1$ counts links. The native superconducting controls discussed in [2] need not implement a controlled-NOT in one pulse."
+    },
+    {
+      "heading": "A bus made of motion",
+      "paragraphs": [
+        "In a trapped-ion processor the stored states can be internal atomic levels. The ions repel one another, so their small oscillations involve collective modes. A Mølmer–Sørensen interaction uses a force that depends on the internal state. Different spin configurations trace different paths in motional phase space. Ideally the paths close, returning the motion to a common state while leaving a relative phase that entangles the spins [3].",
+        "Two ions can participate in the same mode without sitting next to one another. That reach can remove swaps. But a mode used for one operation is a shared resource, and residual motion can retain information about the spins. As more modes crowd the spectrum, a pulse must account for unwanted couplings as well as the intended one [3]. Connectivity alone says little about which gates can run simultaneously.",
+        "Another approach moves the carriers themselves. Pino and colleagues integrated transport between small ion crystals with optical control in a cryogenic surface trap. They evaluated the programmable system with four- and six-qubit circuits [4]. The demonstration shows how an interaction graph can be reconfigured. Its scheduling costs include moving ions and arranging the right partners in an interaction zone."
+      ]
+    },
+    {
+      "heading": "Compare the finished schedules",
+      "paragraphs": [
+        "For a circuit dominated by local interactions, the transmon route may already cost one gate. For changing, distant pairings, the avoided swaps may justify considerable transport time. To decide, compile the same task, identify operations that can overlap, and include time spent waiting, measuring and resetting. Compare output quality at that schedule, since an isolated gate benchmark can miss simultaneous-control errors [2] [3].",
+        "Relaxation time measures loss of excitation; coherence time also reflects loss of phase. Neither measures how long the requested circuit takes. The meaningful comparison puts both clocks next to the time each state spends idle or undergoing control, including the trip hidden inside that single vertical line."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Charge insensitive qubit design derived from the Cooper pair box",
+      "url": "https://arxiv.org/abs/cond-mat/0703002",
+      "locator": "Koch et al. (2007), transmon design tradeoff between charge dispersion and anharmonicity."
+    },
+    {
+      "title": "A Quantum Engineer's Guide to Superconducting Qubits",
+      "url": "https://arxiv.org/abs/1904.06560",
+      "locator": "Krantz et al. (2019), superconducting circuit design, noise, qubit control and readout."
+    },
+    {
+      "title": "Trapped-Ion Quantum Computing: Progress and Challenges",
+      "url": "https://arxiv.org/abs/1904.04178",
+      "locator": "Bruzewicz et al. (2019), Mølmer–Sørensen state-dependent force, motional modes and scaling limitations."
+    },
+    {
+      "title": "Demonstration of the trapped-ion quantum-CCD computer architecture",
+      "url": "https://arxiv.org/abs/2003.01293",
+      "locator": "Pino et al. (2020 preprint), cryogenic surface trap, ion transport and four- and six-qubit circuit demonstrations."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Requested interaction",
+      "Physical routing",
+      "Scheduled circuit"
+    ],
+    "caption": "A requested pair of qubits must share a usable interaction. Routing, transport and waiting determine how much time the gate adds to a circuit."
+  }
+}

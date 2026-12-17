@@ -1,0 +1,91 @@
+{
+  "id": 25,
+  "title": "What a Zero-Knowledge Credential Leaves in View",
+  "summary": "A proof can hide a credential signature while disclosed attributes, message structure and status checks still connect identity presentations.",
+  "tags": [
+    "Zero-knowledge proofs",
+    "Digital identity",
+    "Selective disclosure"
+  ],
+  "sections": [
+    {
+      "heading": "Can a verifier recognize a person without recognizing a proof?",
+      "paragraphs": [
+        "A person seeking an age-restricted service may want to establish eligibility without presenting a date of birth. A second goal is harder: two services should not be able to recognize that the same credential was presented to both. How much of either goal follows from a zero-knowledge proof? The answer depends on the statement being proved and the information accompanying the proof.",
+        "The W3C credentials data model separates several sources of correlation, including identifiers, signatures and metadata [1]. This analysis follows one eligibility decision through a signature scheme, a credential representation and a status check. It uses a dated BBS protocol draft to identify the cryptographic statement [2], the W3C BBS candidate draft to examine how it is embedded in a document [3], and the bitstring status specification to examine validation [4]. The drafts illustrate technical properties; they do not establish interoperability between arbitrary implementations or versions."
+      ]
+    },
+    {
+      "heading": "What is the secret in a proof of signature possession?",
+      "paragraphs": [
+        "An issuer signs an ordered collection of messages. A holder can derive evidence that it possesses a valid signature covering particular disclosed messages along with others it keeps hidden. The verifier uses the issuer's public key and the disclosed information. The BBS draft describes zero-knowledge proofs of knowledge of the signature and an interface that includes the selected message indices and contextual headers [2]. The original signature need not become a stable value shown to every verifier.",
+        "In a simplified relation, the public statement fixes a key, selected positions and their values. The witness contains the signature and the missing messages. A full implementation also binds protocol-specific context. The equation below describes what must be true, not how the proof is computed. Merely exhibiting a signature would establish a related fact but would give the verifier a reusable identifier. The zero-knowledge aspect concerns what the proof adds beyond the public statement [2] [3].",
+        "Possession has a narrower meaning than personal identity. Verification establishes a relationship to signed material. Whether the presenter is the subject, an authorized representative or a service acting on someone's behalf is a separate policy question. The issuer's authority to make the claim and the accuracy of its original assessment also lie outside the signature equation [1] [3]."
+      ],
+      "equation": "\\exists\\,\\sigma,m_H:\\ V(pk,m,\\sigma)=1",
+      "explanation": "Here $m$ combines disclosed entries with hidden entries $m_H$ in their original order, $pk$ is the issuer key, $\\sigma$ the signature and $V$ ordinary signature verification. Headers are suppressed in this conceptual relation drawn from [2]."
+    },
+    {
+      "heading": "Who actually performs the age comparison?",
+      "paragraphs": [
+        "Selective disclosure chooses among signed statements. If an issuer signs only a birth date and the holder hides it, the verifier has learned no age comparison merely from the fact that a date was signed. If the holder discloses it, the verifier can perform the comparison but also learns more than eligibility. W3C's advice to favor abstract claims addresses precisely this mismatch between a decision and the underlying personal data [1].",
+        "One design places the comparison at issuance. The issuer attests that the subject has passed a defined age threshold. A verifier can request that claim rather than the underlying date. Its usefulness depends on agreement about the threshold, the effective date and the meaning of the issuer's assessment. A positive assertion that someone has reached a fixed age behaves differently over time from a negative assertion that someone has not yet reached it. The latter can become stale through the passage of time alone.",
+        "Another design would prove a relation between a hidden signed date and a public cutoff. That requires evidence binding the value used for comparison to the value authenticated by the issuer. It also requires a defined calendar convention. The basic possession relation above contains no inequality. Treating an ordinary derived BBS proof as if it automatically supplied that extra predicate would silently change the statement [2]."
+      ]
+    },
+    {
+      "heading": "How can a document disclose more than its visible fields?",
+      "paragraphs": [
+        "At the document layer, the W3C BBS draft provides for mandatory pointers as part of the base proof machinery [3]. Consequently, a holder's preferred minimum disclosure can differ from what a particular issued credential supports. The practical unit for privacy review is a complete derived presentation, including mandatory material. A user interface that displays only optional attributes would give an incomplete account of that presentation.",
+        "Section 6.1 also identifies a less obvious disclosure: the total number of signed messages can become known even though the signature itself has constant size [3]. If credential variants use different message counts, the count can reveal which variant was presented. Standardizing or padding the structure can address that signal, while leaving other distinctions, such as the issuer key or an uncommon combination of disclosed claims, intact.",
+        "The difference can be expressed without assuming a population distribution. Let each observed attribute define a set of people consistent with it. The people consistent with the joint observation form the intersection. Adding a field cannot enlarge that set when the observations are accurate and refer to the same subject. Its actual size depends on the population, so counting fields is no substitute for assessing which combinations are distinctive [1]."
+      ],
+      "equation": "S_{A,B}=S_A\\cap S_B\\subseteq S_A",
+      "explanation": "The sets contain subjects consistent with observations $A$ and $B$. This is a qualitative model of the correlation concern in [1], not an anonymity estimate or a cryptographic security definition."
+    },
+    {
+      "heading": "Does a shared status list solve the remaining privacy problem?",
+      "paragraphs": [
+        "A status list allows a verifier to consult a shared object rather than asking an issuer a question specific to one credential on every presentation. That changes what the list provider can observe. It need not change what two verifiers can compare. W3C identifies the list reference, entry identifier and status index as possible correlators [4]. A stable position within a particular list can be informative even if each cryptographic proof is fresh.",
+        "Caching addresses a different observation. Local reuse can reduce the relationship between remote fetch times and presentation times [4]. It cannot erase an index already revealed to a verifier. Moreover, a locally stored list speaks about status as represented by that version. How long the verifier can rely on it depends on the meaning of status and acceptable update delay. A design should state what happens when timely status evidence is unavailable rather than quietly interpreting missing evidence as a positive result."
+      ]
+    },
+    {
+      "heading": "Which privacy promise survives the entire transaction?",
+      "paragraphs": [
+        "A defensible promise names the observer. The verifier may learn eligibility without a birth date. The list provider may see fewer transaction-linked requests. The proof may avoid exposing a repeatable signature. Those are useful and independently testable improvements [1] [3] [4]. None establishes that two complete presentations are indistinguishable in their surrounding context.",
+        "The unresolved design question is which facts a service genuinely needs to retain after making its decision. If the service only needs evidence of a satisfied policy, retention of a full presentation may preserve correlation opportunities long after verification. Starting with the decision, then specifying its public inputs and the lifetime of each observation, makes the scope of zero knowledge intelligible to the person presenting the credential."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Verifiable Credentials Data Model v2.0",
+      "url": "https://www.w3.org/TR/vc-data-model-2.0/",
+      "locator": "W3C Recommendation, May 2025, sections 8.4–8.9 and 8.11 on correlation, abstract claims and validation."
+    },
+    {
+      "title": "The BBS Signature Scheme",
+      "url": "https://www.ietf.org/archive/id/draft-irtf-cfrg-bbs-signatures-09.html",
+      "locator": "Looker et al., July 2025 Internet-Draft 09, introduction on unlinkable proofs and the ProofGen interface; historical draft."
+    },
+    {
+      "title": "Data Integrity BBS Cryptosuites v1.0",
+      "url": "https://www.w3.org/TR/vc-di-bbs/",
+      "locator": "W3C Candidate Recommendation Draft, December 2026, mandatory pointers, proof of possession and section 6.1 on data leakage."
+    },
+    {
+      "title": "Bitstring Status List v1.0",
+      "url": "https://www.w3.org/TR/vc-bitstring-status-list/",
+      "locator": "W3C, sections 6.2–6.3 on unnecessary correlation and verifier caching, and 7.2 on validity periods."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Issuer’s signed claims",
+      "Derived proof",
+      "Verifier’s full view"
+    ],
+    "caption": "A holder derives a proof from signed claims, but the verifier also observes disclosed values and the context in which it checks the proof."
+  }
+}

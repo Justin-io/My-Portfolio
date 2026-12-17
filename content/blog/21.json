@@ -1,0 +1,70 @@
+{
+  "id": 21,
+  "title": "Retro-Bot v12.0: giving an ESP32 a sense of personal space",
+  "summary": "I built a desktop companion whose OLED face, motion-triggered greeting, focus timer and phone-controlled games share one ESP32.",
+  "tags": [
+    "ESP32",
+    "Retro-Bot",
+    "Embedded systems"
+  ],
+  "sections": [
+    {
+      "heading": "“Hi Sir” on a blank screen",
+      "paragraphs": [
+        "Leave my desktop companion alone for a while and its face disappears. Move in front of it and the first thing you may see is “Hi Sir” in large letters. The greeting gets the whole screen for a few seconds. Then the little eyes come back. That pause is doing a surprising amount of work for a robot with no moving head.",
+        "I’m Justin, and this is Retro-Bot v12.0, the Sentry Edition. I built it around an ESP32 DevKit V1, a 1.3-inch SH1106 OLED and a handful of sensors. The 128 by 64 display has to serve as a face, a message board, a timer and an arcade screen. I use Adafruit GFX and the SH1106G driver from Adafruit’s SH110x library to draw on the monochrome panel over I²C [1].",
+        "The personality comes from small rules. The eyes blink, the pupils move and the face shifts up and down by a few pixels to suggest breathing. A short line like “Bit crowded” gives a change of expression a reason. A person approaching the desk supplies the rest of the story."
+      ]
+    },
+    {
+      "heading": "Where personal space begins",
+      "paragraphs": [
+        "The HC-SR04 ultrasonic module gives me a way to make proximity visible. The sketch times an echo, estimates the distance and uses whole centimeters to choose a mood. In ordinary automatic face mode, a reading below 18 cm means panic. From 18 cm up to but excluding 40 cm, the eyes look suspicious. At 40 cm or more the face is happy. Those are character decisions, not specifications for the accuracy of the sensor.",
+        "Follow a slow approach across the two boundaries. The face first acknowledges that something is close, then asks for space. A sudden decrease in the range estimate can briefly select an angry expression instead. A manual mood command also temporarily overrides the ordinary distance choice. That is why a still photo of the face and a single distance reading don’t always tell the same story.",
+        "There’s a catch in how the sketch handles silence. If an echo times out, it uses 999 as a stand-in. That keeps a missing echo from looking like an object pressed against the sensor, but the ordinary mood logic then treats it like a distant object. A cleaner design would keep “no reading” separate from “far away.” The distinction matters even in a toy: getting a valid echo again can look like an abrupt approach."
+      ],
+      "equation": "d=\\frac{ct}{2}",
+      "explanation": "The sketch approximates sound speed $c$ as 0.034 centimeters per microsecond. Echo time $t$ covers the outward and return paths, so the one-way estimate $d$ in centimeters is half their combined length. A timeout supplies no distance."
+    },
+    {
+      "heading": "Sleep, focus and a very literal motion sensor",
+      "paragraphs": [
+        "The passive infrared sensor has a different job. In ordinary use, after about ten seconds without a motion indication, the sketch blanks the display. The ESP32 continues checking for motion and servicing the web dashboard. Sleep here is a behavior of the face. The controller still needs to be awake to say hello.",
+        "In focus mode the same input takes on a more mischievous role. The screen shows a countdown and a circle filling like a little tank of water. After roughly six seconds without a motion indication, a prompt such as “EYES HERE” can take over and the buzzer pulses. Sitting perfectly still while concentrating exposes the joke: the robot knows when it last saw motion, not whether I’m paying attention."
+      ]
+    },
+    {
+      "heading": "The phone becomes the controller",
+      "paragraphs": [
+        "The ESP32 creates its own Wi-Fi network, RetroBot_AP, and serves the dashboard itself. That is Espressif’s Soft-AP arrangement: the phone joins the board’s network [2]. From the phone I can change the mood, start a focus session or trade the face for a game. Tic-Tac-Toe, Snake and Pong all reuse the little OLED. The phone supplies the controls, leaving the pixels on the robot free for play.",
+        "The dashboard also exposes sensor readings. The DHT11 supplies a temperature input. The MQ-135 channel feeds a smoothed analog reading and can trigger the buzzer. Espressif distinguishes raw converter counts from calibrated millivolts [3]. Even millivolts would still need a separate sensor calibration to become a gas concentration. The sound is a project cue, not a smoke alarm.",
+        "That distinction captures what I mean by “Sentry Edition.” Retro-Bot notices changes around the desk and turns them into gestures. The most expressive one might still be the simplest: clear the entire screen, wait for someone to come back and give two words all 128 pixels of width."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Adafruit_SH110x",
+      "url": "https://github.com/adafruit/Adafruit_SH110x",
+      "locator": "Adafruit, Arduino library README and Adafruit_SH1106G.cpp driver listing for monochrome OLEDs."
+    },
+    {
+      "title": "Wi-Fi API",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html",
+      "locator": "Espressif Arduino-ESP32 documentation, Wi-Fi modes and softAP access point API."
+    },
+    {
+      "title": "ADC",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
+      "locator": "Espressif Arduino-ESP32 documentation, ADC OneShot mode: analogRead and analogReadMilliVolts."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Read the echo",
+      "Choose a mood",
+      "Draw the eyes"
+    ],
+    "caption": "In ordinary face mode, Retro-Bot converts an echo into a range estimate and uses distance bands to select the expression on its OLED."
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": 51,
+  "title": "When does a compliant body compute? A test based on accessible memory",
+  "summary": "A distinction between mechanical assistance and computation emerges by asking which input histories a fixed readout can distinguish.",
+  "tags": [
+    "morphological computation",
+    "physical reservoirs",
+    "feedback"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: Where is the memory of a movement?",
+      "paragraphs": [
+        "A compliant limb can soften an impact without a processor estimating the collision force. A different use of compliance is to measure the limb after a sequence of inputs and infer something about their order. Both exploit physics, but only the second specifies a temporal mapping whose implementation can be located and challenged. This analysis asks when a simple readout could recover such a mapping from a body. It develops a test based on pairs of histories, then examines how the argument changes when the readout drives the body again. The distinction matters because feedback can sustain behavior that a freely relaxing body would eventually forget."
+      ]
+    },
+    {
+      "heading": "Drawing the boundary around a claim",
+      "paragraphs": [
+        "Müller and Hoffmann distinguish physical arrangements that facilitate control, those that facilitate perception and cases they regard as computation proper, including reservoirs [1]. This distinction changes what counts as a successful comparison. If a compliant foot reduces the control effort needed to maintain contact, effort is an appropriate outcome. To claim that the same foot implements a filter, one must also name the input, output and time dependence of that filter. Both descriptions might be useful for the same mechanism.",
+        "Hauser and colleagues supply a tractable construction: nonlinear mass–spring dynamics paired with a static linear readout can emulate complex operators on input streams [2]. Nakajima and colleagues explore dynamical approximation and limit cycles in a model of an octopus-inspired soft arm [3]. A later argument about feedback by Hauser and colleagues separates responses to external signals from autonomous periodic pattern generation [4]. These sources were selected for their different roles: conceptual classification, a mathematical construction, a model case and a change in loop architecture. Their abstracts support a comparison of claims, not an estimate of performance on a shared benchmark."
+      ]
+    },
+    {
+      "heading": "A readout with nowhere to hide its history",
+      "paragraphs": [
+        "Suppose a prescribed input drives a body from a reproducible initial condition. At each instant, sensors provide a vector of readings. Allow a weighted sum of the current readings and a constant offset, with weights fixed during evaluation. Do not give the readout delayed samples, a recurrent state or a clock. This restriction, motivated by [2], makes it possible to ask which distinctions the body and its measurement system have already made available."
+      ],
+      "equation": "\\hat y(t)=w^\\top z(t)+c",
+      "explanation": "Here $z(t)$ is the measured state vector, $w$ the fixed weights, $c$ an offset and $\\hat y(t)$ the estimated scalar target. The static linear construction in [2] motivates this affine variant. Sensor dynamics are included in the measured system unless separately controlled."
+    },
+    {
+      "heading": "A pair of histories can disprove a proposed mapping",
+      "paragraphs": [
+        "Choose two input histories that end with the same present input but require different target values. If their measured vectors also coincide, the readout must give the same answer for both. At least one absolute error must be at least half the separation of the targets. Otherwise the two error intervals would be disjoint and could not contain the same prediction. This impossibility holds even for a nonlinear memoryless decoder. It says nothing about an observer allowed to retain previous readings.",
+        "Exact equality is an idealization. When readings differ slightly, a large weight can magnify their separation, but it also magnifies perturbations in the same direction. Subtract the two readout equations and apply the Cauchy–Schwarz inequality. This exposes a tradeoff between separation in the measured state and amplification in the decoder."
+      ],
+      "equation": "|\\Delta\\hat y|\\leq\\lVert w\\rVert_2\\lVert\\Delta z\\rVert_2",
+      "explanation": "The differences compare two histories at the same evaluation time. The Euclidean norms assume fixed sensor scaling. This bound follows from the readout above [2]; it makes no assumption that every disturbance aligns with the weights."
+    },
+    {
+      "heading": "A relaxing mode as a worked example",
+      "paragraphs": [
+        "Consider a single ideal mode whose response after a brief excitation decays exponentially with time constant $\\tau$. Two equal excitations delivered at different earlier times leave different residual amplitudes. A current reading can therefore carry information about timing even when the present drive is zero. If both excitations occurred much longer than $\\tau$ ago, their difference becomes small. If $\\tau$ is extremely long relative to the time difference, both residuals remain close to their initial amplitude and the contrast again becomes small.",
+        "Now allow the excitation magnitude to vary. A stronger earlier input can leave the same residual as a weaker later one. One mode no longer identifies timing independently of magnitude. Two modes with distinct time constants can help: for a single pulse with known relative coupling, the ratio of their residuals cancels the common amplitude and varies with elapsed time. That ratio is a nonlinear operation. Having enough information for a general decoder does not establish that the fixed linear readout can recover elapsed time exactly.",
+        "This example also distinguishes physical dimension from useful dimension. Several gauges reading scaled copies of one mode improve neither the ideal history separation nor the set of linear functions available. Conversely, a few locations that resolve different modes may support several targets. The soft-arm model in [3] gives a reason to investigate distributed dynamics, but the number of deformable coordinates alone cannot establish computational capacity."
+      ]
+    },
+    {
+      "heading": "Closing the loop changes the question",
+      "paragraphs": [
+        "A driven system with fading memory progressively loses the influence of remote input differences when subsequent inputs agree. If all drives settle to the same constant and the system converges to one equilibrium, a static readout eventually becomes constant too. It cannot preserve the phase of an indefinitely continuing rhythm selected by the earlier input. Feeding a state-dependent signal back into the body changes the subsequent drive, so the premise of identical future inputs no longer applies.",
+        "Hauser and colleagues analyze feedback for autonomous adaptive periodic patterns in their theoretical setting and demonstrate the idea with modeled spring networks [4]. Their necessity and sufficiency claim belongs to that setting. A body already containing a powered oscillator would violate the relaxing-system premise. A periodic external command would supply a clock. Neither case would show that a passive fading-memory response alone maintained autonomous phase. The limit-cycle question in [3] should therefore be read with attention to exactly which signals complete the loop."
+      ]
+    },
+    {
+      "heading": "What would isolate a contribution from the body?",
+      "paragraphs": [
+        "A discriminating comparison would hold sensor bandwidth, decoder class and evaluation histories fixed. Compare the instantaneous drive alone with body measurements, then with a bank of simple delayed drive samples. The first contrast asks whether history matters; the second asks whether the mechanics offer useful transformations beyond a straightforward memory. A sensor-only control with the same filtering is essential if the transducer itself relaxes. Otherwise the experiment credits the limb for a history retained in its electronics.",
+        "Generalization raises a further question. A load change can shift the very time constants that supply temporal contrast. Evaluating a fixed decoder before and after that change would test portability; retraining it would test whether a useful representation still exists. Those are different properties. For a closed loop, recovery after a phase perturbation is also more informative than reproduction of a familiar trace under continued external pacing."
+      ]
+    },
+    {
+      "heading": "Conclusion: Ask which distinctions survive",
+      "paragraphs": [
+        "Mechanical assistance deserves recognition on its own terms. A stronger computational interpretation becomes testable when a task requires distinct answers to specified histories, the measured body separates those histories and a declared readout uses that separation. For rhythms, the account must additionally identify what sustains phase. This way of assigning credit leaves room for contributions from morphology, sensors and feedback without counting the same memory three times."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "What Is Morphological Computation? On How the Body Contributes to Cognition and Control",
+      "url": "https://doi.org/10.1162/artl_a_00219",
+      "locator": "Müller and Hoffmann (2017), abstract: distinction between facilitation and reservoir computation."
+    },
+    {
+      "title": "Towards a theoretical foundation for morphological computation with compliant bodies",
+      "url": "https://doi.org/10.1007/s00422-012-0471-0",
+      "locator": "Hauser et al. (2011), abstract: mass–spring systems and static linear readouts."
+    },
+    {
+      "title": "A soft body as a reservoir: case studies in a dynamic model of octopus-inspired soft robotic arm",
+      "url": "https://doi.org/10.3389/fncom.2013.00091",
+      "locator": "Nakajima et al. (2013), abstract: octopus-inspired arm model, dynamical approximation and limit cycles."
+    },
+    {
+      "title": "The role of feedback in morphological computation with compliant bodies",
+      "url": "https://doi.org/10.1007/s00422-012-0516-4",
+      "locator": "Hauser et al. (2012), abstract: fading memory, feedback and autonomous periodic patterns."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Input history",
+      "Observable body state",
+      "Task readout"
+    ],
+    "caption": "A body can support a temporal computation when its measured state preserves distinctions between histories that matter to the requested output."
+  }
+}

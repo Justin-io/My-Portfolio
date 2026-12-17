@@ -1,0 +1,72 @@
+{
+  "id": 9,
+  "title": "React Server Components: What Actually Reaches the Browser?",
+  "summary": "Following a Markdown document through React and Next.js reveals which code stays on the server and how a client control becomes interactive.",
+  "tags": [
+    "React",
+    "Next.js",
+    "Rendering"
+  ],
+  "sections": [
+    {
+      "heading": "A parser and a button have different jobs",
+      "paragraphs": [
+        "Take the Markdown example in React’s Server Components documentation. A reader needs the formatted document. Unless the reader is editing it, the browser has little use for the parser that turned the source into headings and paragraphs. A button that expands a section has the opposite requirement: it needs to respond to a click after the page has arrived. The two jobs can live side by side in a React tree without shipping all their implementations together [1].",
+        "Start with the parser. A Server Component can read a file during a build, run the parser and return React elements. For changing content, a server can instead run a component in response to a request. These choices have different freshness properties. A build-time read captures what was available at the build; publishing a change requires a way to produce and serve fresh output. The component model alone supplies no publication schedule [1]."
+      ]
+    },
+    {
+      "heading": "Draw the line through imports",
+      "paragraphs": [
+        "Put the expand control in a module marked 'use client'. Its state can now track whether the section is open. React applies this directive to a module and the dependencies it imports transitively. If the control imports the parser to format its own children, the parser is back on the client side of the line. Moving the directive higher in the file tree can therefore undo the original saving [2].",
+        "There is another way to compose the same view. Let a server parent render the formatted article and pass that result as children to the expandable client control. The control decides whether to show its children without importing the article implementation. In the visible hierarchy the button’s container surrounds the article. In the module graph it has no dependency on the parser. This distinction explains why counting nested components tells you so little about bundle size [2] [3].",
+        "That arrangement also has a cost. Collapsing an already supplied article hides it; it does not defer the server work that produced it. If the goal is to avoid transferring content until someone asks for it, the design needs a later request. A visibility toggle cannot recover bytes already sent."
+      ]
+    },
+    {
+      "heading": "Separate the preview from the working control",
+      "paragraphs": [
+        "On a first visit in the Next.js App Router, the server produces a React Server Component payload. It describes rendered server output, where client components fit, references to their JavaScript and the props they receive. Next.js also uses the payload and client components to generate initial HTML. The browser can show that HTML before React has attached the behavior of the expand control, a process called hydration [3].",
+        "On a later navigation the router can use a prefetched or newly fetched payload to update the tree without loading a new HTML document. That difference matters when inspecting a network trace. Looking only at document size misses both the component data and the JavaScript. Props crossing the boundary must use React-supported serializable values. A formatted element can cross; an ordinary local click callback defined in the server parent cannot [2] [3]."
+      ]
+    },
+    {
+      "heading": "What is actually waiting?",
+      "paragraphs": [
+        "A browser that first downloads a component, then requests the document in an Effect, then mounts another component that requests related content has introduced a chain of waits. A server render can start independent reads together. If the second read genuinely needs an identifier from the first, moving both reads to the server leaves that dependency intact [1].",
+        "Suspense gives a separate choice: what may appear while a supported data source is pending? A boundary around related content lets the article appear with a temporary fallback beside it. A single boundary around both can hold back the article too. React explicitly excludes fetching inside an Effect from the work Suspense detects [4].",
+        "Evaluate the result with three separate questions. When can the reader see the article? When does the button work? How much code and data did each navigation require? Keeping the parser off the device answers part of the third question. The other answers depend on the data dependencies, boundary placement and delivery path."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Server Components",
+      "url": "https://react.dev/reference/rsc/server-components",
+      "locator": "React reference, Server Components without a Server and Server Components with a Server."
+    },
+    {
+      "title": "'use client' directive",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "locator": "React reference, module dependencies and Serializable types returned by Server Components."
+    },
+    {
+      "title": "Server and Client Components",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "locator": "Next.js App Router, first load, subsequent navigations and interleaving components."
+    },
+    {
+      "title": "<Suspense>",
+      "url": "https://react.dev/reference/react/Suspense",
+      "locator": "React reference, Revealing nested content as it loads and supported data sources."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Server render",
+      "Component payload",
+      "Interactive view"
+    ],
+    "caption": "React describes the rendered tree and its client boundaries in a payload. Next.js can also supply initial HTML while JavaScript makes the controls interactive."
+  }
+}

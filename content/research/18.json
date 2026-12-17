@@ -1,0 +1,131 @@
+{
+  "id": 18,
+  "title": "What a differential privacy budget actually protects",
+  "summary": "Following a recurring count from raw records to publication shows how adjacency, composition and implementation determine its privacy guarantee.",
+  "tags": [
+    "Differential privacy",
+    "Privacy accounting",
+    "Statistical disclosure"
+  ],
+  "sections": [
+    {
+      "heading": "Can a count protect a person across repeated publications?",
+      "paragraphs": [
+        "Consider a service that publishes the number of visits recorded during each reporting period. A visit is a row. A person may contribute many rows and return in later periods. If the service advertises a privacy budget, does that number describe the protection of one visit, one person's activity during a period, or everything that person ever contributed?",
+        "The answer depends on three decisions made before anyone reads the published count: which pairs of histories must be hard to distinguish, what the mechanism can reveal about each pair, and which releases an observer can combine. A precise bound on one row can coexist with a weak bound on a person's history. Even an impeccable bound on that history can coexist with poor estimates for the populations the publication is meant to serve.",
+        "This analysis follows the same proposed statistic through those decisions. Dwork and Roth supply the distributional definition and basic mechanisms [1]. NIST SP 800-226 supplies evaluation questions about units, trust and bias [2]. Mironov supplies a second mathematical language for accounting across releases [3]. The counts below are symbolic. The analysis establishes bounds under explicit assumptions; it does not estimate disclosure rates or empirical accuracy."
+      ]
+    },
+    {
+      "heading": "The comparison comes before the number",
+      "paragraphs": [
+        "Write $D\\sim D'$ for neighboring databases. For the first policy, one database can be obtained from the other by adding or removing one visit. For the second, the change comprises all visits by one person within the declared horizon. Either relation can be symmetric. Replacing one person's entire contribution with another's is yet another convention: it can require a removal followed by an addition under the second policy. Sensitivity must be derived for the chosen relation, even when two conventions happen to give the same answer for a particular query [1] [2].",
+        "For every ordered neighboring pair, consider any event in the released output. An event might be a count falling above a policy threshold, or an entire sequence of dashboard updates falling in specified ranges. Probability here is over the mechanism's random choices with the database fixed. There is no requirement that participants were randomly sampled, that people behave independently or that the observer starts out ignorant [1]."
+      ],
+      "equation": "P_D(S)\\le e^\\varepsilon P_{D'}(S)+\\delta",
+      "explanation": "$P_D(S)$ is the probability that mechanism $M$ on $D$ produces an output in measurable set $S$. The inequality must hold for every such set and neighbor pair; $\\varepsilon$ controls a multiplicative factor and $\\delta$ an additive allowance [1]."
+    },
+    {
+      "heading": "What can an observer conclude?",
+      "paragraphs": [
+        "With pure privacy, $\\delta=0$. Symmetry supplies the reverse inequality. For an event with positive probability under both histories, divide through to bound the likelihood ratio between $e^{-\\varepsilon}$ and $e^\\varepsilon$. If an observer compares exactly these two fixed histories, Bayes' rule multiplies prior odds by this likelihood ratio. This is a useful interpretation precisely because it names the hypotheses. Strong prior odds can remain strong. Two hypotheses that also change many other people's records need not be neighbors [1].",
+        "For approximate privacy, division introduces $\\delta/P_{D'}(S)$. A rare event can therefore have a large relative discrepancy while satisfying the definition. If the denominator vanishes, the event can still have probability up to $\\delta$ under the first database. These are bounds for a specified pair. They do not identify a fixed fraction of participants who are unprotected, or assign a universal probability that a database will be disclosed. Treating the additive term as such a probability obscures exactly which events deserve attention [1] [2].",
+        "The distinction also explains why a useful population result may be unsettling. A publication can support a strong prediction about a participant from patterns shared by many people. If the prediction would be nearly as strong without that person's contribution, the prediction alone does not contradict differential privacy. A policy against certain uses of predictions needs an additional justification beyond participation protection [1]."
+      ]
+    },
+    {
+      "heading": "Changing the unit changes the statistic",
+      "paragraphs": [
+        "The raw visit total changes by one under row addition. Under person addition it can change by the person's entire contribution. Without a public limit on contributions there is no finite global sensitivity for the unrestricted total over arbitrarily large histories. The largest contribution seen in the confidential data is not automatically a public bound: a neighboring history may have a larger one, and the choice itself can convey information [1] [2].",
+        "One solution is to choose a public positive integer cap $b$, group visits by person, and count at most $b$ per person. Assume stable grouping, with adding one person leaving every other group unchanged. The contribution of the new group lies between zero and $b$, and a group reaching the cap attains the upper endpoint. Hence the global absolute sensitivity is $b$. If identity resolution can reassign other people's visits, that proof no longer follows from the cap alone.",
+        "The price is a different estimand. Let $n_u$ be visits by person $u$. The gap from the uncapped total is exactly the sum of all excesses above the cap. At $b=1$ the statistic becomes a count of distinct visitors with at least one visit. It can answer a reach question well while answering a workload question badly. That disagreement exists before random noise enters the analysis [2]."
+      ],
+      "equation": "q_b(D)=\\sum_u\\min(n_u,b)",
+      "explanation": "The sum ranges over people in the reporting period. Bounding each person's contribution gives sensitivity $b$ for add-or-remove person adjacency, under the grouping assumption above [1] [2]."
+    },
+    {
+      "heading": "A derivation that separates clipping from random error",
+      "paragraphs": [
+        "Release the capped count plus independent, centered Laplace noise with scale $s=b/\\varepsilon$, for $\\varepsilon>0$. At a possible output $y$, the density is proportional to the exponential of $-|y-q_b(D)|/s$. When comparing neighbors the normalizing constants cancel. The triangle inequality bounds the log density ratio by the absolute difference between the two capped counts divided by $s$. This is at most $\\varepsilon$. Integrating over any output event proves pure privacy in the ideal real-valued model [1].",
+        "To evaluate the release against the original visit total, write $B$ for the nonnegative clipping gap and $Z$ for the noise. The signed error is $Z-B$. Conditional on the database, $B$ is fixed, so the cross term in the expected squared error vanishes. The remaining terms are squared clipping bias and the Laplace variance. Increasing the cap reduces the first term weakly but increases the second at fixed privacy budget. Epsilon alone cannot tell a publisher which cap serves its purpose.",
+        "This decomposition also identifies a reporting trap. Publishing an exact clipping gap alongside the private total would disclose another function of the raw records. The ability to derive the gap internally for analysis does not give permission to publish it for free. Selecting a cap from confidential measurements likewise needs an analysis covering that selection [1] [2]."
+      ],
+      "equation": "\\mathbb E[(Z-B)^2]=B^2+2s^2",
+      "explanation": "The expectation holds the data fixed. The variance follows by integrating the centered Laplace density from the mechanism in [1]. This expression excludes sampling error and any subsequent rounding or truncation."
+    },
+    {
+      "heading": "One person's history versus a series of queries",
+      "paragraphs": [
+        "There are two different reasons a guarantee can weaken. First, an existing mechanism may protect a visit when the question concerns a group of visits. Link histories by adding one visit at a time. Substituting each neighboring inequality into the preceding one multiplies the factors and accumulates the additive terms geometrically. For pure privacy the resulting epsilon bound is $k\\varepsilon$ for $k$ visits. An unlimited number of visits leaves no fixed person-level bound from this argument [1].",
+        "Second, the same person can appear in many publications. Even when each release has a direct person-level proof, the observer sees the joint transcript. For pure privacy and a fixed schedule, factor its likelihood into successive conditional likelihoods. If each next mechanism satisfies its stated bound for every common prior transcript, the factors multiply and the epsilons add. Basic approximate composition also allows adding the deltas under the appropriate per-step guarantees [1] [3].",
+        "The first argument changes the input distance for one mechanism. The second changes how many outputs are observed. Confusing them can lead a publisher to use a sophisticated composition theorem to justify a change of protected unit that the theorem never addressed."
+      ],
+      "equation": "\\delta_k=\\delta\\sum_{j=0}^{k-1}e^{j\\varepsilon}",
+      "explanation": "This is the additive term obtained by iterating the neighboring inequality along a path of $k$ changes, alongside $k\\varepsilon$. It is a sufficient bound, potentially vacuous when it reaches one [1]."
+    },
+    {
+      "heading": "Why disjoint months need not be parallel",
+      "paragraphs": [
+        "Suppose each visit belongs to exactly one period and each period's calculation uses only its own rows and fresh independent randomness. Changing one visit by addition or removal touches only one output distribution. In a joint density ratio all unchanged factors cancel, leaving at most the largest period budget. This reasoning relies on the partition remaining stable and on the absence of a shared data-dependent preprocessing step [1].",
+        "Now remove one person's history. The months are still disjoint sets of visits, but several output factors can change. A per-month cap bounds the contribution inside each month; it does not limit how many months a person can affect. A defensible lifetime statement therefore needs a horizon, a bound on participation across periods, or an accounting rule that addresses continued publication. Resetting a dashboard's budget display cannot erase earlier observations.",
+        "There is a useful design alternative if the desired output is a trend. Privatize a suitable vector of period statistics once, with sensitivity derived for the entire vector, then calculate charts from that release. This does not guarantee less noise: under person adjacency the vector's total absolute change can itself grow with the number of affected periods. Its advantage is that every later view has an identifiable source [1]."
+      ]
+    },
+    {
+      "heading": "What a Rényi accountant adds",
+      "paragraphs": [
+        "Mironov bounds Rényi divergence between neighboring output distributions at an order $\\alpha>1$. At a fixed order, valid per-step bounds add under adaptive composition. An accountant can retain bounds at several orders and convert the composed result at a chosen target delta. Each order supplies a valid upper bound; the smallest of those bounds can be reported when the accounting inputs are fixed independently of confidential values [3].",
+        "This can preserve information that would be lost by converting every intermediate mechanism separately. It does not imply a universal improvement. For the pure Laplace example, simply adding pure epsilons already gives a guarantee with zero delta. A conversion introducing positive delta answers a different question. Comparison requires holding the privacy unit, transcript and target delta fixed, and retaining the direct bound if it is better [1] [3]."
+      ],
+      "equation": "\\varepsilon_\\delta=\\rho_\\alpha+\\frac{\\log(1/\\delta)}{\\alpha-1}",
+      "explanation": "Here $\\rho_\\alpha$ is the composed order-$\\alpha$ divergence bound and $0<\\delta<1$. This is the sufficient conversion in Mironov's Proposition 3, not a claim of optimality [3]."
+    },
+    {
+      "heading": "Where does publication end?",
+      "paragraphs": [
+        "Rounding the noisy count or replacing negative outputs with zero uses only the released value. Post-processing preserves the privacy bound because the probability of each transformed event is determined by the original output distribution and a data-independent transformation [1]. Accuracy need not survive. At a true capped count of zero, replacing negative noise by zero leaves a nonnegative variable with strictly positive expectation. Relative error at zero is undefined. An error summary for large totals can hide this behavior in sparse groups [2].",
+        "Suppressing an entry according to the noisy count is similarly post-processing. Suppressing it according to the exact original count changes the observable mechanism. Even the list of categories shown can depend on confidential data. An evaluation should therefore specify whether the category universe is public, privately selected, or implicitly disclosed. The same question applies to corrections, refreshed exports and decisions to stop publication.",
+        "The real-valued proof also assumes a distribution that the implementation must justify. NIST discusses floating-point effects and observable implementation behavior [2]. Rounding a proven private output is conceptually different from changing the sampler so that the set of representable outputs depends on the confidential input in an unanalyzed way. A mathematical density calculation alone cannot certify the latter."
+      ]
+    },
+    {
+      "heading": "Who sees the uncapped records?",
+      "paragraphs": [
+        "The proposed mechanism assumes a trusted curator can link visits, enforce the cap and generate noise before publication. It addresses what recipients learn from the release. Staff or services with access to the raw visit table occupy a different trust position. A local model that randomizes contributions before collection changes that position, but also changes which component can reliably link records and enforce a person-level limit [2]. A central proof cannot simply be transferred with the arithmetic intact.",
+        "Three questions remain for an actual publication. Can grouping be justified across changes in identifiers without silently splitting a person? Which decisions depend on the high-frequency visits removed by clipping? How will later corrections be charged when previous exports remain available? The first concerns the validity of the proof, the second the value of the statistic, and the third the lifetime of the promise. None has a universal answer in the cited mathematics."
+      ]
+    },
+    {
+      "heading": "Conclusion: a claim a reader can interpret",
+      "paragraphs": [
+        "A meaningful release statement names the protected history and horizon, defines the capped quantity, reports the joint privacy parameters and identifies who sees the underlying records. It explains which outputs were derived from earlier private releases and which required new access. An accompanying accuracy statement distinguishes error against the capped quantity from error against the original total.",
+        "For the visit series, the decisive choice is whether the publication measures reach or workload and whether protection follows a row or a person over time. Once those choices are explicit, the inequalities have a clear job: constrain how much the distribution of everything published can change when the protected contribution changes. They cannot decide which statistic society needs or which parties should be trusted to compute it."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The Algorithmic Foundations of Differential Privacy",
+      "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+      "locator": "Cynthia Dwork and Aaron Roth, 2014, Definition 2.4, Proposition 2.1 and Theorems 3.6 and 3.16"
+    },
+    {
+      "title": "Guidelines for Evaluating Differential Privacy Guarantees",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-226.pdf",
+      "locator": "NIST SP 800-226, 2025, sections 2.4, 3.3 and 4.2, and discussion of floating-point arithmetic"
+    },
+    {
+      "title": "Rényi Differential Privacy",
+      "url": "https://arxiv.org/pdf/1702.07476",
+      "locator": "Ilya Mironov, 2017, Propositions 1 and 3 on adaptive composition and conversion"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Protected change",
+      "Output distributions",
+      "Cumulative guarantee"
+    ],
+    "caption": "The protected change selects the distributions to compare, and the joint distribution of all releases determines the cumulative guarantee."
+  }
+}

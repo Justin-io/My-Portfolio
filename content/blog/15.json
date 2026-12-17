@@ -1,0 +1,73 @@
+{
+  "id": 15,
+  "title": "Why a Kubernetes Rollout Can Stop with Every Pod Running",
+  "summary": "A stalled rollout reveals how Deployment limits, readiness probes, Service endpoints and disruption budgets govern different parts of availability.",
+  "tags": [
+    "Kubernetes",
+    "Deployments",
+    "Availability"
+  ],
+  "sections": [
+    {
+      "heading": "What the controller is trying to preserve",
+      "paragraphs": [
+        "A rollout can stop for a good reason: the old version is the only one ready to serve. Kubernetes can have the requested number of available replicas, a running instance of the new version and no room to move forward. To understand why, follow the decisions the Deployment controller is allowed to make [1].",
+        "A Deployment describes a desired replica count and a template for Pods, the units that run the application containers. Changing the template starts a rollout. The Deployment controller manages ReplicaSets for the different versions, scaling them up and down to approach the desired state. A running container is only one sign of progress. The controller also tracks how many replicas are available [1]."
+      ]
+    },
+    {
+      "heading": "Work through a one-slot rollout",
+      "paragraphs": [
+        "Let the desired count be $N$, with all old replicas available. Choose a rolling update with maxUnavailable set to zero and maxSurge set to one. The first setting asks the controller to preserve $N$ available replicas during the rollout. The second permits one extra replica while versions overlap. Assume the cluster can schedule that extra Pod and no other disruption occurs [1].",
+        "The controller can now add one new replica. Its container starts but its readiness check keeps failing. The total has reached $N+1$ and only the original $N$ are available. Retiring an old replica would take availability below the requested floor. Adding another new one would exceed the surge allowance. Waiting respects both constraints. The fact that all containers have started changes neither calculation.",
+        "Once the new Pod becomes ready, it may still have to stay ready for the configured minReadySeconds before counting as available. Only then does the controller have room to retire an old replica while preserving the floor. The arithmetic describes the rollout policy; terminating Pods can continue consuming resources during their grace periods. The surge setting alone is therefore an incomplete capacity estimate [1]."
+      ]
+    },
+    {
+      "heading": "Should this process receive traffic or restart?",
+      "paragraphs": [
+        "Readiness answers the traffic question. For an ordinary selector-based Service using ready endpoints, a failing readiness probe takes the Pod out of the set of backends used for new traffic. The Service gives callers a consistent destination as individual Pods change. A readiness failure by itself leaves the process running so it can become ready later [2].",
+        "Liveness asks whether restarting the container could help. Kubernetes warns that poorly chosen liveness checks can cause cascading failures under load [2]. If every replica slows down because a shared dependency is busy, restarting replicas can remove capacity at exactly the wrong moment. A useful review question is what local condition a restart would actually clear.",
+        "Startup probes give slow initialization its own allowance. When configured, the startup probe must succeed before readiness and liveness probes begin [2]. That lets a service spend time initializing without permanently making its liveness policy slow to respond. It still needs a meaningful test for when it can serve requests."
+      ]
+    },
+    {
+      "heading": "Which policy can move the rollout forward?",
+      "paragraphs": [
+        "When a Deployment exceeds its progress deadline, Kubernetes reports a condition with reason ProgressDeadlineExceeded. The Deployment controller does not automatically roll it back [1]. An operator or delivery system can use that signal to decide whether to restore an earlier template or resolve the cause of the delay. If the extra Pod could never be scheduled, changing a readiness check would address the wrong problem.",
+        "A PodDisruptionBudget governs a different decision. It can constrain voluntary evictions through the Eviction API during maintenance. It cannot prevent an involuntary node failure, and workload controllers do not consult it as the limit for their rolling upgrades. Unavailable Pods from an upgrade can nevertheless reduce the budget available for maintenance [3].",
+        "Finally, the argument assumes interchangeable replicas. A StatefulSet gives a replacement Pod a stable identity and can preserve its association with storage [4]. That helps a stateful application recognize a returning member. Whether the member has caught up with its peers and can safely serve is an application question. A meaningful readiness decision is where that knowledge meets the rollout policy."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "locator": "Kubernetes documentation, Rolling Update Deployment, Failed Deployment and Min Ready Seconds."
+    },
+    {
+      "title": "Liveness, Readiness, and Startup Probes",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "locator": "Kubernetes documentation, readiness and EndpointSlices, startup gating and liveness failure cautions."
+    },
+    {
+      "title": "Disruptions",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+      "locator": "Kubernetes documentation, voluntary and involuntary disruptions, Eviction API and PodDisruptionBudgets."
+    },
+    {
+      "title": "StatefulSets",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "locator": "Kubernetes documentation, Using StatefulSets, Pod identity and persistent storage."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "New Pod starts",
+      "Readiness check",
+      "Rollout progress"
+    ],
+    "caption": "A new Pod can be running before it is ready for traffic. Its availability determines when a rolling Deployment can retire more old replicas."
+  }
+}

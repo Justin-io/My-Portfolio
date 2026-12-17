@@ -1,0 +1,73 @@
+{
+  "id": 3,
+  "title": "When does a Rust borrow end?",
+  "summary": "Following a string through a move, a loan and a mutation shows which memory rules Rust checks before a program runs.",
+  "tags": [
+    "Rust",
+    "Ownership",
+    "Concurrency"
+  ],
+  "sections": [
+    {
+      "heading": "A string has two kinds of cost",
+      "paragraphs": [
+        "A function that counts the bytes in a string needs to inspect the contents. A function that adds a suffix needs permission to change them. A queue that keeps the string after the caller returns needs a way to keep the contents alive. In Rust those differences show up in the types that cross the function boundary. Getting the signature right can remove the temptation to copy a buffer just to satisfy the compiler [1] [2].",
+        "Start with an owned String. The value keeps track of a heap buffer, its length and its capacity. Assigning the value to another variable moves ownership. The assignment need not duplicate the bytes on the heap. Instead the first binding becomes unavailable for use, leaving the new owner responsible for dropping the value. When the owner goes out of scope in the ordinary course of execution, Rust runs the cleanup [1].",
+        "Contrast that with assigning an integer. Types that implement Copy can leave the first binding usable after assignment. And if the program really needs two independently editable strings, cloning a String explicitly duplicates its contents. Move, copy and clone express different choices about what the caller can still do and what work must happen [1]."
+      ]
+    },
+    {
+      "heading": "Move one read and the answer changes",
+      "paragraphs": [
+        "Suppose a parser borrows a slice from an owned string to inspect its first field. A slice is a view into existing data. It can avoid allocating another string, but it depends on the original bytes remaining valid. Appending a suffix to the owner may require a larger allocation. A view into the old allocation would then be useless [2].",
+        "Consider the order of operations. First borrow the field, then print it, then append the suffix through a mutable reference. If printing is the last use of the shared borrow and nothing else keeps it live, Rust can accept this sequence. The variable that held the view need not have reached the closing brace of its block [2].",
+        "Now move the print to after the append. The shared borrow must remain valid across the mutation because the print still needs it. The ordinary mutable borrow required by the append conflicts with that requirement. Reserving extra capacity is no solution: the borrowing rule is about exclusive access, not a prediction that this particular append will move the allocation [2].",
+        "Which repair is right depends on the meaning of the field. For a report about the initial contents, finish the read first or deliberately keep an owned snapshot. For a report about the edited contents, borrow again after the edit. Both designs can compile. Only the application can say which version of the field the reader should see."
+      ]
+    },
+    {
+      "heading": "Some checks move to runtime",
+      "paragraphs": [
+        "Rust also offers interior mutability. A RefCell can grant access to its contents through a shared reference to the container. It tracks outstanding borrows at runtime. If a program calls borrow_mut while a shared borrow of the contents is still held, that call panics. This is a concrete cost and a concrete failure mode, even though the program passed the compiler’s checks [3].",
+        "The distinction matters when a value passes through several layers of code. A guard returned by a RefCell keeps the dynamic borrow active until the guard is dropped. Finishing the last read through a named guard is not necessarily the same as dropping it. Keeping the guard in a small scope makes the release point easier to see [3]."
+      ]
+    },
+    {
+      "heading": "Moving between threads is a separate question",
+      "paragraphs": [
+        "Send describes whether ownership of a value can safely cross a thread boundary. Sync describes whether shared references to it can safely cross that boundary. RefCell is not Sync: its borrowing machinery is designed for single-threaded use. Choosing a shared container therefore requires another decision about synchronization [3] [4].",
+        "These guarantees concern safe Rust relying on sound implementations of its abstractions. They do not decide whether two correctly synchronized operations happen in the order the application intended. Just as with the parser, the compiler can protect the validity of a read while leaving its meaning to the programmer."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "What is Ownership?",
+      "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+      "locator": "The Rust Project, The Rust Programming Language, §4.1: move, clone, Copy and drop."
+    },
+    {
+      "title": "References and Borrowing",
+      "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+      "locator": "The Rust Project, The Rust Programming Language, §4.2: mutable references and last use."
+    },
+    {
+      "title": "RefCell<T> and the Interior Mutability Pattern",
+      "url": "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html",
+      "locator": "The Rust Project, The Rust Programming Language, §15.5: dynamic borrow checks and Ref guards."
+    },
+    {
+      "title": "Extensible Concurrency with Send and Sync",
+      "url": "https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html",
+      "locator": "The Rust Project, The Rust Programming Language, §16.4: transfer and shared references."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Borrow a view",
+      "Finish the read",
+      "Mutate the owner"
+    ],
+    "caption": "When no later use keeps the shared view live, an exclusive borrow can follow in the same block."
+  }
+}

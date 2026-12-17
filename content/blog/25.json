@@ -1,0 +1,69 @@
+{
+  "id": 25,
+  "title": "How a curve in anti-de Sitter space measures entanglement",
+  "summary": "A boundary interval gives a concrete test of holographic entropy and clarifies what island calculations say about evaporating black holes.",
+  "tags": [
+    "AdS/CFT",
+    "Entanglement",
+    "Black holes"
+  ],
+  "sections": [
+    {
+      "heading": "What changes if an interval doubles in length?",
+      "paragraphs": [
+        "Take a quantum field in its ground state on an infinite line. Give an observer access to just one interval. Even if the entire state is pure, measurements inside that interval can be consistent with a mixed state because the degrees of freedom inside and outside are entangled. How much more entanglement does the observer find if the interval doubles in size?",
+        "For certain theories we can answer by drawing a curve in a space with an extra dimension. The calculation illustrates why holography interests physicists: two descriptions with very different ingredients predict the same dependence on length. It also illustrates how much has to be specified before an area can represent an entropy."
+      ]
+    },
+    {
+      "heading": "Which two descriptions?",
+      "paragraphs": [
+        "Maldacena proposed a correspondence between certain theories with gravity and quantum field theories on their boundaries. A central example pairs type IIB string theory on a product of five-dimensional anti-de Sitter space and a five-sphere with four-dimensional supersymmetric Yang–Mills theory [1]. The five-sphere is part of the gravitational description. The boundary theory does not need a separate ordinary spatial coordinate for each direction on it.",
+        "The full equivalence is a conjecture. The useful approximation in which one can work with a smooth classical gravitational geometry is more restrictive still. In the Yang–Mills example one takes many colors and strong effective coupling, with quantum and string corrections under control [1]. Neither the proposed dictionary nor the approximation identifies our observed universe with that particular spacetime.",
+        "For the interval problem, switch to a lower-dimensional pair: a conformal field theory with one space and one time dimension, and a three-dimensional anti-de Sitter bulk. Ryu and Takayanagi proposed that at leading order in a static classical bulk one computes entropy using the least-area admissible surface anchored on the edge of the chosen boundary region [2]. The region and surface must together bound a bulk region. Here the edge consists of two endpoints and the surface is a curve."
+      ]
+    },
+    {
+      "heading": "The finite answer inside a divergent length",
+      "paragraphs": [
+        "On a constant-time slice the curve of shortest proper length is a geodesic. In coordinates where the boundary is a horizontal line, the geodesic for our interval looks like a semicircle. Measuring it with an ordinary flat ruler would give a length proportional to its radius. The anti-de Sitter metric instead weights distances more and more heavily near the boundary. The length diverges as the curve reaches either endpoint [2].",
+        "Stop both ends at the same small depth. Dividing the regulated length by four times the bulk Newton constant in natural units gives the interval result below. The logarithm matters: doubling the interval adds $c\\ln(2)/3$ to its entropy. The unknown additive constant cancels, as does the common short-distance cutoff. That subtraction only works if we keep the regulator fixed while comparing the intervals."
+      ],
+      "equation": "S(L)=\\frac{c}{3}\\ln\\frac{L}{\\epsilon}+C",
+      "explanation": "Here $c$ is the boundary central charge, $L$ the interval length, $\\epsilon$ a short-distance cutoff and $C$ a regulator-dependent constant. This vacuum expression applies for $L\\gg\\epsilon$ on the infinite line [2]."
+    },
+    {
+      "heading": "When the surface changes",
+      "paragraphs": [
+        "The factor of one quarter recalls black hole horizon entropy. Yet the semicircle calculation required no black hole. Its surface was selected by what the observer could access. A different question, the entropy of radiation collected from an evaporating black hole, requires another prescription that includes quantum fields as well as geometry [3].",
+        "In the island calculation one considers candidate interior regions alongside the collected radiation. One adds the area cost of an island boundary to the quantum entropy of radiation and island together, finds stationary candidates, then compares their generalized entropies. In models reviewed by Almheiri and colleagues, a growing contribution without an island can give way to a smaller one with an island [3]. The switch changes the predicted entropy curve. No piece of the interior has to break off and fly outward.",
+        "This behavior is consistent with unitary evaporation in those models. An entropy curve alone does not reconstruct the radiation state or tell an observer how to recover a particular message. As with the doubled interval, the strength of the calculation lies in identifying precisely which quantity the geometry computes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The Large N Limit of Superconformal Field Theories and Supergravity",
+      "url": "https://arxiv.org/abs/hep-th/9711200",
+      "locator": "Maldacena (1997), large-N conjecture, near-horizon limit and four-dimensional super Yang–Mills example."
+    },
+    {
+      "title": "Holographic Derivation of Entanglement Entropy from AdS/CFT",
+      "url": "https://arxiv.org/abs/hep-th/0603001",
+      "locator": "Ryu and Takayanagi (2006), minimal surface proposal and the AdS3 geodesic calculation for two-dimensional conformal theory."
+    },
+    {
+      "title": "The entropy of Hawking radiation",
+      "url": "https://arxiv.org/abs/2006.06872",
+      "locator": "Almheiri et al. (2020), section 8, island formula (8.2) and competing radiation entropy contributions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Boundary interval",
+      "Bulk geodesic",
+      "Entropy difference"
+    ],
+    "caption": "In a static holographic vacuum, the endpoints of an interval anchor a bulk geodesic. Comparing regulated lengths gives a finite change in entanglement entropy."
+  }
+}

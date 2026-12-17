@@ -1,0 +1,99 @@
+{
+  "id": 47,
+  "title": "Voltage, charge and the moving boundary of a dielectric elastomer",
+  "summary": "An energy calculation separates voltage-driven thinning from charge control and explains why electrode coverage changes the displacement of a real film.",
+  "tags": [
+    "Dielectric elastomers",
+    "Electroelasticity",
+    "Stability"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: why does the same initial field give different stability?",
+      "paragraphs": [
+        "Two identical elastomer films can have the same thickness, charge and voltage at one instant. Leave one connected to an ideal voltage source and isolate the other with its total charge fixed. A small increase in electrode area now changes their electric fields in opposite directions. The force at the original configuration can agree while the incremental response differs. This distinction is fundamental to predicting whether a film returns after a perturbation [1].",
+        "The argument below uses a homogeneous membrane to isolate the electrical constraint. It then examines why a framed circular actuator has a displacement optimum that a free-film calculation cannot supply. A final comparison separates loss of mechanical equilibrium, loss of membrane tension and dielectric breakdown, three limits that require different evidence [1] [2]."
+      ]
+    },
+    {
+      "heading": "What the sources resolve",
+      "paragraphs": [
+        "Su and colleagues review finite electroelasticity and distinguish voltage and charge boundary conditions as well as spatial bifurcation modes [1]. Koenigsdorff and colleagues combine modeling with measurements of circular dot actuators, varying the relative size of active and passive regions [2]. Wang and colleagues analyze a minimum-energy bending structure using mechanical, electrical and thermal contributions, including time-dependent response [3]. Zhang and colleagues measure breakdown and actuation in multilayer composites with different thickness ratios [4].",
+        "The first source motivates a deliberately restricted stability calculation. The circular devices test how an elastic surround changes an observable. The bending study is theoretical and the multilayer experiments involve an electrically heterogeneous material. Their results cannot be combined into a universal threshold field. Together they identify assumptions that must be made explicit before comparing actuators."
+      ]
+    },
+    {
+      "heading": "A capacitor whose geometry is a state variable",
+      "paragraphs": [
+        "Consider a flat film with reference electrode area $A_0$ and thickness $H$. The electrodes follow the film without adding stiffness. Assume uniform equal in-plane stretch $\\lambda$, incompressibility, constant absolute permittivity $\\varepsilon$ and a field normal to the film with negligible edge effects. The current area is $A_0\\lambda^2$ and the current thickness is $H\\lambda^{-2}$. Both changes increase capacitance. Using only the area increase would miss half of the exponent [1] [2].",
+        "At fixed voltage $V$, the current field magnitude is $V\\lambda^2/H$. At fixed total free charge $Q$, it is $Q/(\\varepsilon A_0\\lambda^2)$ under the uniform assumption. Thus a prescribed nominal field $V/H$ is not the field in the deformed polymer. Reporting voltage and initial thickness without the stretch state leaves the current field undetermined."
+      ],
+      "equation": "C=\\frac{\\varepsilon A_0}{H}\\lambda^4",
+      "explanation": "Capacitance $C$ follows from current area divided by current thickness. The fourth power is specific to homogeneous equibiaxial stretch of an incompressible film [1] [2]."
+    },
+    {
+      "heading": "Why the source changes the sign of the energy term",
+      "paragraphs": [
+        "For isolated electrodes the stored electrical energy is $Q^2/(2C)$. At fixed voltage the capacitor alone stores $CV^2/2$, but the source transfers work $V\\,dQ$ as the geometry changes. Subtracting that work gives the appropriate electrical contribution $-CV^2/2$ to the potential minimized at prescribed voltage. Using the positive capacitor energy while holding voltage fixed would predict a force favoring reduced capacitance [1] [3].",
+        "At a common state with $Q=CV$, the derivative of either proper potential with respect to stretch is $-V^2 C'/2$. The second derivatives differ. At that state the fixed-charge electrical curvature exceeds the fixed-voltage curvature by $V^2(C')^2/C$. This positive difference explains how identical instantaneous forces can coexist with different incremental stability. No assumption about the detailed rubber law is needed for that comparison, only a smooth positive capacitance depending on the one coordinate.",
+        "The familiar effective Maxwell pressure $\\varepsilon E^2$ describes a normal versus lateral stress difference for an ideal dielectric. The factor one half in the capacitor energy is consistent with it. In equal biaxial extension the energy derivative includes work in two in-plane directions; the pressure difference and the energy density are not interchangeable labels [1] [2]."
+      ]
+    },
+    {
+      "heading": "A turning point in a deliberately simple film",
+      "paragraphs": [
+        "Take a neo-Hookean solid with shear modulus $\\mu$, no imposed mechanical load and no passive surround. Per reference volume its mechanical energy is $\\mu(2\\lambda^2+\\lambda^{-4}-3)/2$. Subtract $\\varepsilon(V/H)^2\\lambda^4/2$ for the voltage source. Setting the derivative to zero and dividing by $2\\mu\\lambda^3$ yields the equilibrium relation below. This is a restriction of finite electroelastic energy to one deformation, not a full field solution [1].",
+        "The right side starts at zero at unit stretch and reaches a maximum when $\\lambda^6=4$. The second derivative of the voltage-controlled potential vanishes there along this homogeneous mode. On the increasing branch it is positive. Beyond the maximum the simple model cannot continue a stable homogeneous equilibrium by increasing voltage. A material that stiffens sharply, a prestressed frame or a nonuniform perturbation can change which limit appears first.",
+        "Under fixed charge the electrical energy per reference volume instead scales as $\\lambda^{-4}$ with positive coefficient. Its second derivative is positive, as is the mechanical curvature for this example. The same scalar turning-point mechanism is absent. This does not exclude localized modes when charge can redistribute over conducting electrodes. Su and colleagues distinguish such boundary conditions and discuss bifurcations that a uniform scalar stretch cannot represent [1]."
+      ],
+      "equation": "\\frac{\\varepsilon V^2}{\\mu H^2}=\\lambda^{-2}-\\lambda^{-8}",
+      "explanation": "Both sides are dimensionless. The left side uses reference thickness, while the stretch dependence accounts for the changing field and elastic response [1]."
+    },
+    {
+      "heading": "The passive annulus changes what the camera sees",
+      "paragraphs": [
+        "In a framed dot actuator only a central region carries electrodes. As it expands, the annulus between electrode and frame must accommodate its motion. Koenigsdorff and colleagues find that increasing radial coverage reduces the achievable active strain in their circular configuration, while the absolute displacement reaches a maximum near half radial coverage [2]. Radial coverage is a radius ratio. Half the radius corresponds to one quarter of the circular area, a substantial distinction when reproducing a geometry.",
+        "The competing effects can be seen without fitting their data. A small electrode edge moves by its initial radius times its fractional radial expansion. A very small patch therefore gives little absolute travel even at appreciable strain. At full coverage the electrode edge coincides with the fixed frame and cannot move radially. If fractional expansion fell linearly with radial coverage $a$, the resulting displacement would be proportional to $a(1-a)$ and peak at one half. This interpolation explains the competition; the measured optimum, rather than that assumed line, is the evidence for their devices [2].",
+        "The authors also flag loss of tension in the passive area at high active strain [2]. A slack annulus changes the membrane boundary problem even if the dielectric remains insulating. In a minimum-energy structure the frame itself can bend, and Wang and colleagues model how prestretch and temperature affect both static and dynamic response [3]. Transferring the dot optimum to that architecture would assume away its principal motion."
+      ]
+    },
+    {
+      "heading": "Breakdown requires another measurement",
+      "paragraphs": [
+        "For ideal dielectric layers in series with no free interfacial charge, the normal electric displacement is continuous. Local field therefore varies inversely with permittivity and the voltage is the sum of the layer field–thickness products. A mean field based on total thickness can obscure the field in a lower-permittivity layer. Zhang and colleagues vary the thickness ratio of insulating and filled silicone layers and characterize breakdown separately from actuation [4]. Their results show why improving electrical sensitivity alone cannot establish the maximum usable strain.",
+        "One open question for a framed multilayer actuator is whether a displacement plateau comes from the surround, changes in material stiffness or electrical limitations. Simultaneous measurements of electrode radius, thickness and charge would test the ideal capacitance relation. Mapping tension or wrinkles in the passive region would probe a different failure of the model. Independent dielectric characterization is still needed for breakdown. A single voltage–displacement trace cannot distinguish these mechanisms.",
+        "The practical conclusion is to name the held electrical variable, the permitted deformation and the measured output together. A voltage-controlled free sheet, a charge-constrained plate and a framed active patch can share a material and yet answer different stability questions."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Electromechanical Deformations and Bifurcations in Soft Dielectrics: A Review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11012969/",
+      "locator": "Su et al. (2024), §§2.1, 3.1.1–3.1.2 and 4.2–4.3: electroelastic energy, electrical controls and bifurcation modes."
+    },
+    {
+      "title": "Influence of Active-to-Passive Ratio on the Deformation in Circular Dielectric Elastomer Actuators",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154525/",
+      "locator": "Koenigsdorff et al. (2024), §§2–5: membrane and lumped models, characterization and coverage dependence."
+    },
+    {
+      "title": "Effect of temperature and pre-stretch on the dynamic performance of dielectric elastomer minimum energy structure",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11224424/",
+      "locator": "Wang et al. (2024), Strain energy of DE membrane, DE membrane electrostatic energy and Dynamic governing equations."
+    },
+    {
+      "title": "Multilayer Dielectric Elastomer Actuator with Enhanced Breakdown Strength via Regulating the Layer Thickness Ratio",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12223814/",
+      "locator": "Zhang et al. (2025), Introduction: layer fields; Instrumentation and Characterization and Results and Discussion: breakdown tests."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Electrical constraint",
+      "Thickness feedback",
+      "Membrane motion"
+    ],
+    "caption": "Voltage or charge control determines how the field changes during thinning, while the surrounding membrane determines how that feedback appears as motion."
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": 26,
+  "title": "When Has a Cyber-Physical Service Actually Recovered?",
+  "summary": "A service deficit measured over time can distinguish partial recovery from downtime, provided physical constraints and user needs stay explicit.",
+  "tags": [
+    "Cyber-physical systems",
+    "Resilience",
+    "Service continuity"
+  ],
+  "sections": [
+    {
+      "heading": "What event should stop the recovery clock?",
+      "paragraphs": [
+        "A building automation service can resume communication before occupied rooms return to acceptable conditions. Conversely, a building can retain comfortable conditions for a time while a digital service is unavailable. Which clock measures recovery? The answer depends on whether the claim concerns a component, a physical process or a service people can use.",
+        "NIST's cyber-physical systems framework includes human, digital, analog and physical components in the system boundary [1]. Its operational technology guidance places performance, reliability and safety alongside security [2]. Taken together, these perspectives motivate a recovery measure based on delivered function. This paper develops a service-deficit calculation for that purpose and identifies the conditions under which averaging would hide a decisive failure. The calculation is an analytical proposal, not a NIST scoring standard."
+      ]
+    },
+    {
+      "heading": "How do engineering and community definitions fit together?",
+      "paragraphs": [
+        "The method compares the unit of analysis in four NIST publications. The cyber-physical framework organizes concerns such as timing, composition and boundaries across conceptualization, realization and assurance [1]. Operational technology guidance identifies the connection to physical change, explicitly including building automation [2]. Cyber-resiliency engineering asks how a system can anticipate, withstand, recover from and adapt to adverse conditions in light of mission risk [3]. Community planning begins with stakeholder performance goals for the social and economic functions supported by infrastructure [4].",
+        "These documents differ in scope. Community planning addresses disruptions well beyond cyber events, while the cyber-resiliency publication is concerned with dependence on cyber resources [3] [4]. The bridge between them is a service requirement. If a building supports a public function, the relevant question for users may be whether designated rooms can be occupied during scheduled hours. A network service can be necessary to sustain that outcome without being an adequate measure of it.",
+        "This distinction also separates recovery from adaptation. Restoring a service under the original arrangement is one outcome. Changing the arrangement so that future disruptions have smaller consequences is another. A single recovery timestamp cannot establish that the second has occurred. Evidence for adaptation would need to identify the dependency that changed and why the revised arrangement better supports the required function [3]."
+      ]
+    },
+    {
+      "heading": "How should partial service count?",
+      "paragraphs": [
+        "Define a nonnegative requirement that can vary over time, such as the number of suitable spaces required for a scheduled activity. Define delivery in the same units, counting only spaces that actually satisfy the stated conditions. For each instant, subtract delivery from demand and retain only positive shortfalls. Integrating the result measures unserved demand over the observation period. The units in the space example are room-hours, rather than hours of computer downtime.",
+        "Taking the positive part before integrating is a substantive choice. If an unused room tomorrow cannot compensate for unavailable space today, a later surplus should not erase the earlier loss. For a deferrable service, such as processing a queue of nonurgent requests, completion later may meet the actual requirement. That case calls for a deadline or backlog model. A deficit integral is appropriate only after deciding which service opportunities expire [4]."
+      ],
+      "equation": "L_T=\\int_0^T [r(t)-y(t)]_+\\,dt",
+      "explanation": "Here $r$ is required service, $y$ qualifying delivery, $T$ the horizon and $[z]_+=\\max(z,0)$. The proposed loss $L_T$ translates the performance-goal perspective in [4] into units of service times time."
+    },
+    {
+      "heading": "Can two very different recoveries have the same loss?",
+      "paragraphs": [
+        "Hold demand constant. A total interruption lasting some interval gives a rectangle whose area equals demand times duration. Supplying half the requirement for twice that interval produces the same deficit area. If the rest of the horizon is fully served, the integral cannot distinguish the two cases. It has captured total missing service exactly while discarding the sequence in which the loss occurred.",
+        "That sequence can determine whether an activity remains possible. A service requiring a minimum simultaneous capacity might continue during the partial interruption and stop entirely during the shorter one. Conversely, a prolonged reduction may extend into a period with more stringent requirements. Alongside total deficit, report the longest continuous interval below a defined minimum and whether applicable deadlines were met. Those measures answer questions that area alone cannot answer.",
+        "Normalizing the loss by total required service yields a dimensionless fraction useful for some comparisons. The denominator must be positive. A period with no scheduled demand supplies no evidence about the ability to meet future demand. Similarly, revising demand down to observed usage after people have left would make the service appear more resilient by removing unmet needs from the denominator. A credible baseline records what was required independently of what happened to be supplied [4]."
+      ]
+    },
+    {
+      "heading": "Which conditions should never be averaged away?",
+      "paragraphs": [
+        "Physical acceptability can be a prerequisite to service. If use of a room is permissible only within agreed operating conditions, a room outside those conditions contributes no qualifying capacity. Even that rule may be insufficient for a separate safety obligation. A facility can satisfy aggregate demand using other rooms while still having an unacceptable condition that requires independent attention. Performance and safety must therefore be reported separately, consistent with the multiple requirements emphasized in [2].",
+        "Aggregation across people raises a similar question. Meeting an overall room count is inadequate if the available rooms cannot support the particular activity or access needs of the group scheduled to use them. A more faithful measure partitions demand into genuinely substitutable classes, assigns available capacity once and reports unmet demand by class. Otherwise the same flexible room could be credited to multiple simultaneous obligations. The service boundary is partly a decision about substitution, not simply a list of equipment [1] [4]."
+      ]
+    },
+    {
+      "heading": "What if the recovery observations are incomplete?",
+      "paragraphs": [
+        "Loss of current observations introduces uncertainty about the physical state. Treating missing readings as normal would overstate demonstrated service; equating them with certain physical failure would confuse lack of evidence with evidence of loss. If delivery is known only to lie between lower and upper bounds, the shortfall is smallest at the upper delivery bound and largest at the lower. The inequality follows directly because shortfall decreases as delivery increases.",
+        "For an affected interval, integrate both bounds and keep the resulting range. If admissible operation itself requires current evidence, the organization may have to withhold a service even when the underlying conditions are acceptable. That is a real service consequence with a different cause from physical degradation. Records should preserve the distinction so that subsequent changes address the right dependency [1] [2]."
+      ],
+      "equation": "[r-y_{\\max}]_+\\leq [r-y]_+\\leq [r-y_{\\min}]_+",
+      "explanation": "For delivery between $y_{\\min}$ and $y_{\\max}$ at one time, the inequality bounds unserved demand. This extension of the proposed measure represents uncertainty about a physical outcome in the system boundary of [1]."
+    },
+    {
+      "heading": "What evidence supports a durable recovery claim?",
+      "paragraphs": [
+        "Define recovery as meeting the specified service conditions for an agreed interval under relevant demand. A brief crossing of a threshold may then count as progress without ending observation. The appropriate interval remains an open design question: it must reflect physical settling, service schedules and the consequences of premature closure. A report ending before that interval is observed should say that sustained recovery remains unconfirmed.",
+        "The resulting account includes when digital functions returned, what physical service was available, how much demand went unmet and which obligations could be confirmed independently. This preserves the useful component timeline while linking it to a mission outcome [3]. It also gives stakeholders a basis for revisiting the performance goal itself, the starting point of the community planning approach [4]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Framework for Cyber-Physical Systems: Volume 1, Overview",
+      "url": "https://www.nist.gov/publications/framework-cyber-physical-systems-volume-1-overview",
+      "locator": "Griffor, Greer, Wollman and Burns, NIST SP 1500-201, 2017, abstract on human and physical components, facets and aspects."
+    },
+    {
+      "title": "Guide to Operational Technology (OT) Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+      "locator": "Stouffer et al., NIST SP 800-82 Rev. 3, 2023, abstract on physical interaction, building automation and performance constraints."
+    },
+    {
+      "title": "Developing Cyber-Resilient Systems: A Systems Security Engineering Approach",
+      "url": "https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final",
+      "locator": "Ross et al., NIST SP 800-160 Vol. 2 Rev. 1, 2021, abstract on the four resilience capabilities and mission risk."
+    },
+    {
+      "title": "Community Resilience Planning Guide for Buildings and Infrastructure Systems, Volume I",
+      "url": "https://www.nist.gov/publications/community-resilience-planning-guide-buildings-and-infrastructure-systems-volume-i",
+      "locator": "McAllister, NIST, 2015, abstract on stakeholder performance goals and resumption of social and economic functions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Required service",
+      "Delivered function",
+      "Recovery evidence"
+    ],
+    "caption": "Comparing delivered function against a time-dependent requirement reveals the remaining deficit and the evidence needed to declare recovery."
+  }
+}

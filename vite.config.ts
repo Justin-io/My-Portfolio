@@ -2,7 +2,6 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { existsSync } from 'node:fs';
-import posts from './src/blog/posts.json' with { type: 'json' };
 import vercel from './vercel.json' with { type: 'json' };
 
 export default defineConfig({
@@ -44,8 +43,9 @@ export default defineConfig({
           const path = url.pathname.replace(/\/$/, '');
           if (
             path !== '/blog.html' &&
-            path !== '/blog' &&
-            !path.startsWith('/blog/')
+            !/^\/(blog|research|topics|references|publications)(\/|$)/.test(
+              path,
+            )
           )
             return next();
           const redirect = vercel.redirects.find((r) => r.source === path);
@@ -55,12 +55,15 @@ export default defineConfig({
               .end();
             return;
           }
-          const post = posts.find((p) => path === '/blog/' + p.slug);
-          if (!post && path !== '/blog') {
-            res.writeHead(404).end('Article not found');
-            return;
-          }
           try {
+            const { pages } = await server.ssrLoadModule(
+              '/src/blog/catalog.ts',
+            );
+            const post = pages.find((p: { path: string }) => p.path === path);
+            if (!post) {
+              res.writeHead(404).end('Publication not found');
+              return;
+            }
             const { renderBlog } = await server.ssrLoadModule(
               '/src/blog/render.tsx',
             );

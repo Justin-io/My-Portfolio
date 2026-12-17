@@ -1,0 +1,73 @@
+{
+  "id": 43,
+  "title": "Exactly Once in Kafka and Flink: What Survives a Restart?",
+  "summary": "Following a windowed count through recovery shows how Kafka offsets, Flink checkpoints and transactional output protect different parts of a stream.",
+  "tags": [
+    "Kafka",
+    "Apache Flink",
+    "RocksDB"
+  ],
+  "sections": [
+    {
+      "heading": "Why processing a record twice can be correct",
+      "paragraphs": [
+        "Consider a Flink job reading Kafka records and maintaining a count per account in a time window. A worker increments the count and fails before the next checkpoint completes. After recovery the worker reads the record again. Has the job counted it twice?",
+        "The answer depends on the state restored alongside the input position. If the restored count predates the increment and the source resumes before the record, replay supplies the missing increment. If the count already includes the record but the input position moves backward, replay adds an extra increment. Flink’s checkpoint captures a consistent relationship between source positions and operator state [1]. That relationship lets an operation run again without leaving a second effect in recovered state.",
+        "There is a separate issue at the source. If two distinct Kafka records describe the same business event, counting each record once still counts that event twice. Event identity and the duration for which the application remembers it belong in the business logic."
+      ]
+    },
+    {
+      "heading": "How a checkpoint cuts across inputs",
+      "paragraphs": [
+        "With aligned checkpoints, barriers travel with records from the sources. A barrier marks the boundary for one input channel. When an operator receives a barrier on one channel, it pauses consumption there while the other channels catch up. After the corresponding barriers arrive, the operator can capture its state for that checkpoint and forward the barrier [1].",
+        "Without that alignment, a fast channel could contribute later records while a slow channel was still supplying earlier ones. Restoring only the earlier source positions with that mixed count would break the replay argument. Flink also supports checkpoints without alignment, so the pause described here is specific to the aligned mechanism [1].",
+        "Capturing a consistent state and writing all its bytes to durable storage are different activities. Asynchronous snapshotting lets processing continue while persistence proceeds. A checkpoint that has merely started cannot serve as the completed recovery point in the example."
+      ]
+    },
+    {
+      "heading": "Where RocksDB fits",
+      "paragraphs": [
+        "An active window may need only a count per key. A computation retaining individual events for later comparison has a different storage cost, even at the same arrival rate. Estimate active keys, overlapping windows and the data retained for each before choosing a state backend.",
+        "Flink’s embedded RocksDB backend stores working state locally and serializes values on the way in and out. Its incremental checkpoints can reuse previously persisted state rather than writing an independent full copy each time [2]. Local disk capacity helps accommodate working state, but serialization, file maintenance and durable checkpoint transfers still consume resources. A small incremental upload does not imply that restoring a fresh worker requires only that increment."
+      ]
+    },
+    {
+      "heading": "When can a consumer see the result?",
+      "paragraphs": [
+        "Now let the operator emit its count before failure. An ordinary external write can survive even though Flink rolls back the state that produced it. Replaying the input then risks a second visible write. The Kafka sink’s exactly-once mode ties transactional output to checkpoint completion. Consumers must read committed records to benefit from that visibility boundary [3].",
+        "This changes the latency question. A record can reach the broker well before a downstream consumer can see it. The connector documentation calls for distinct transactional ID prefixes across applications and a transaction timeout that covers checkpointing and restart delays [3]. A separate notification sent outside that transaction needs its own duplicate-handling policy.",
+        "Kafka producer batching introduces another wait: a partition batch can fill or reach its linger interval, and backpressure can delay it further [4]. Measure broker arrival, checkpoint completion and committed consumer visibility separately. A faster producer cannot shorten a checkpoint stalled on a slow input, and a fast checkpoint cannot correct a mistaken definition of event identity."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Stateful Stream Processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "locator": "Apache Flink documentation, State Persistence, Barriers and snapshot recovery."
+    },
+    {
+      "title": "State Backends",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/state_backends/",
+      "locator": "Apache Flink documentation, EmbeddedRocksDBStateBackend and Incremental Checkpoints."
+    },
+    {
+      "title": "Apache Kafka Connector",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/",
+      "locator": "Apache Flink documentation, Kafka sink delivery guarantees, isolation and transaction timeouts."
+    },
+    {
+      "title": "Producer Configs",
+      "url": "https://kafka.apache.org/40/configuration/producer-configs/",
+      "locator": "Apache Kafka 4.0, batch.size, linger.ms and enable.idempotence."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Source positions",
+      "Window state",
+      "Committed output"
+    ],
+    "caption": "A checkpoint pairs input positions with operator state; a participating Kafka sink coordinates transaction visibility with checkpoint completion."
+  }
+}

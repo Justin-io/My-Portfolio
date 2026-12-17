@@ -1,0 +1,104 @@
+{
+  "id": 14,
+  "title": "Cryptographic agility is tested when the old algorithm leaves",
+  "summary": "A transition model separates implemented algorithms from permitted choices and tests whether required services survive retirement of an old profile.",
+  "tags": [
+    "Cryptographic agility",
+    "Interoperability",
+    "Protocol migration"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: Can the old profile actually be retired?",
+      "paragraphs": [
+        "What would demonstrate that a system can change cryptography without losing a required service? Installing support for a new algorithm is an incomplete test because another participant may still depend on the old one. This analysis reads IETF protocol guidance alongside NIST implementation guidance and the terminology for post-quantum hybrids. It models migration as a succession of permitted exchanges. The decisive condition is whether each required relationship retains an acceptable way to operate when the outgoing choice is withdrawn, including after recovery from an earlier software release."
+      ]
+    },
+    {
+      "heading": "Why separate implementation from use?",
+      "paragraphs": [
+        "RFC 7696 explains why a protocol needs common strong algorithms that implementations are required to support. It also states that every deployment need not use that common choice. The distinction lets a specification provide an interoperability baseline while deployments select according to their own requirements. The RFC recommends that a companion algorithms document can carry changing requirements separately from the base protocol [1].",
+        "The NIST crypto-agility paper extends the question beyond protocol design. A library may expose a new option while a hardware component, application interface or firmware path remains tied to a previous representation. Organizational policies and acquisition decisions determine which of those dependencies can change and when [2]. Taken together, the sources suggest three different observations: what the implementation contains, what local policy allows, and what two participants actually select.",
+        "These observations can diverge for entirely ordinary reasons. A new implementation may ship before its credentials are issued. A peer may understand a format but lack a trust anchor appropriate for the new credentials. A preference change may leave the previous profile permitted for interoperability. None of these states is accurately described by a single field labeled migrated."
+      ]
+    },
+    {
+      "heading": "What should count as a common choice?",
+      "paragraphs": [
+        "Define a profile as a complete compatible combination for one exchange: protocol version, algorithm identifiers, parameters, encodings and required credential type. Treat the two participants as having complementary roles in that common description. An issuer need not perform the same operation as a verifier. It must produce an object that the other side can consume under the current rules. This definition avoids inferring compatibility from two product sheets that happen to name the same primitive [1] [2].",
+        "For a required exchange, first filter each participant’s capabilities by credentials actually available and operational restrictions. Intersect those usable sets with the profiles allowed for that exchange. If the result is empty, successful compliant operation is impossible under the model. If it is nonempty, the participants still have to agree on a member, validate the exchange and complete it within operational limits."
+      ],
+      "equation": "V_{ij}=U_i\\cap U_j\\cap P_{ij}",
+      "explanation": "Here $U_i$ and $U_j$ contain profiles usable in the respective roles and $P_{ij}$ captures joint policy. This necessary compatibility condition is an analytical interpretation of [1] [2], not a protocol negotiation algorithm."
+    },
+    {
+      "heading": "Why is a viable end state insufficient?",
+      "paragraphs": [
+        "Consider a producer of signed documents and a population of independent readers. The initial population accepts the old format, and the intended final population accepts the replacement. If production switches before all required readers can validate the replacement, both endpoint designs can be sound while the intermediate state interrupts service. Adding reader capability first can preserve continuity if the old choice remains authorized for the overlap interval.",
+        "The ordering changes when policy requires the old choice to end before the last reader can change. Extending the overlap then violates a requirement rather than solving the scheduling problem. The available decisions concern the service itself: replace the reader, delay an authorized workflow or provide a separately qualified path. An automatic return to an excluded profile would make a successful transaction indistinguishable from a policy failure in a simple availability report [1] [2].",
+        "Stored objects complicate the sequence because production and consumption occur at different times. Stopping new signatures under an outgoing scheme need not coincide with ending every authorized historical verification. Those are distinct purposes with different trust requirements. An archive policy must say what evidence supports a historical decision. Continuing to parse a historical identifier is different from authorizing newly created objects under it."
+      ]
+    },
+    {
+      "heading": "What makes negotiation part of the transition?",
+      "paragraphs": [
+        "RFC 7696 calls for integrity protection of the algorithm selection and specifically highlights the mechanism protecting that choice. NIST discusses the case where the participants establish initial key material before authenticating the negotiation. In that case failure of authentication requires restarting the negotiation [1] [2]. The operational consequence is that an unauthenticated tentative selection is inadequate evidence of a completed change.",
+        "An assessment should therefore tie its record of the selected profile to a completed authenticated exchange. It should distinguish an unsupported profile, a policy refusal and an incomplete exchange. Those outcomes may all appear as an unavailable service to the caller, but each points to a different decision. A count of successful connections alone omits the participants that stopped connecting altogether."
+      ]
+    },
+    {
+      "heading": "Does combining two algorithms simplify the decision?",
+      "paragraphs": [
+        "RFC 9794 distinguishes a post-quantum traditional hybrid composite presented through one algorithm interface from other arrangements. It also separates hybrid confidentiality, hybrid authentication and interoperability. The properties depend on the composition and the use of its outputs. Support for two algorithms as alternatives does not establish a security property that relies on their combination [3].",
+        "In the profile model, a required combination is a separate member of the set. A participant able to perform both constituent operations may still lack the combined encoding or verification semantics. A participant that accepts either constituent alone might interoperate more widely while failing a requirement for joint protection. The set intersection becomes useful only after these policy distinctions are encoded explicitly [3].",
+        "Representation constraints are concrete. FIPS 204 specifies 2,420-byte signatures for ML-DSA-44 and 4,627-byte signatures for ML-DSA-87 [4]. A fixed field that fits the former need not fit the latter, even before a container adds identifiers or another signature. These values describe the signature objects, not complete certificates. The length accepted by a parser, a storage schema and a transport envelope must each be evaluated against the actual profile."
+      ]
+    },
+    {
+      "heading": "How can retirement be measured without hiding exceptions?",
+      "paragraphs": [
+        "Let the required relationships include infrequent activities such as renewal and restoration. Remove the retiring profile from the permitted choices for new use. Count the relationships that now have no usable choice. This exposes a dependency that a traffic-weighted percentage can hide: one rarely exercised but indispensable relationship can prevent withdrawal even when almost all routine volume has moved [2]."
+      ],
+      "equation": "B=\\sum_{e\\in E}\\mathbf{1}\\{V_e\\setminus O=\\varnothing\\}",
+      "explanation": "For the required exchange set $E$, $V_e$ is the viable set above and $O$ the retiring profiles. $B$ counts modeled blockers. A zero count depends on the completeness of the inventory emphasized in [2] and does not prove successful execution."
+    },
+    {
+      "heading": "What evidence survives a rollback?",
+      "paragraphs": [
+        "A restored application may carry an earlier default policy or depend on a credential that has since expired. The important test is whether the supported restoration path returns to an authorized working state under current policy. Restoring a software version and restoring permission to use a retired algorithm are separate decisions. A recovery design that couples them has made policy dependent on release history [2].",
+        "The remaining uncertainty is coverage. A period without old-profile traffic is weak evidence for annual or event-triggered exchanges. Each required relationship needs either a completed demonstration under the target policy or an explicit unresolved status. Unknown capability should stay visible rather than being counted as success.",
+        "Cryptographic agility becomes observable when the organization can introduce a replacement, preserve authenticated operation during the transition and remove the former authorization while retaining required services. That test rewards a small, well-understood set of working profiles more than a long catalogue of nominally supported algorithms."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Guidelines for Cryptographic Algorithm Agility and Selecting Mandatory-to-Implement Algorithms",
+      "url": "https://www.rfc-editor.org/rfc/rfc7696.txt",
+      "locator": "Housley, IETF RFC 7696, 2015. Sections 2.2 and 2.4, common support and protected transitions."
+    },
+    {
+      "title": "Considerations for Achieving Crypto Agility: Strategies and Practices",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.39-upd1.pdf",
+      "locator": "Barker et al., NIST CSWP 39-upd1, 2025, updated June 2026. Sections 3.2.3–3.2.4, 4.4–4.5 and Fig. 3, negotiation, embedded systems, hardware and strategic planning."
+    },
+    {
+      "title": "Terminology for Post-Quantum Traditional Hybrid Schemes",
+      "url": "https://www.rfc-editor.org/rfc/rfc9794.txt",
+      "locator": "Driscoll, Parsons and Hale, RFC 9794, 2025. Definitions of composite schemes, hybrid confidentiality, authentication and interoperability."
+    },
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "locator": "NIST FIPS 204, 2024. Table 2 and Section 5, signature sizes and external functions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Implemented profiles",
+      "Permitted choices",
+      "Retirement evidence"
+    ],
+    "caption": "Implemented profiles define the available choices. Policy narrows them, and evidence from required exchanges shows whether service can continue after an old choice disappears."
+  }
+}

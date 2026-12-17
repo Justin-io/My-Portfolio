@@ -1,0 +1,100 @@
+{
+  "id": 2,
+  "title": "Learning with errors: what the noise distribution buys",
+  "summary": "Two limiting distributions, a variance calculation and a reading of the original reductions separate LWE hardness from decoding reliability.",
+  "tags": [
+    "Learning with errors",
+    "Probability",
+    "Lattice reductions"
+  ],
+  "sections": [
+    {
+      "heading": "Why add uncertainty to a computation that must agree?",
+      "paragraphs": [
+        "Learning with errors (LWE) poses an inference problem about a shared unknown vector observed through noisy modular equations. A cryptographic construction built on this idea must satisfy a second demand: an intended recipient needs to make a reliable decision despite residual uncertainty. Increasing noise can erase useful information altogether. The two objectives therefore cannot be summarized by a single instruction to maximize noise [1].",
+        "The analysis below compares Regev’s formulation with the module extension of Langlois and Stehlé, then follows the actual coefficient sampler and decoding model in ML-KEM. Two limiting cases establish what the observations contain. An elementary moment calculation explains what a quoted noise width can predict, and why a standard’s probability of disagreement needs a separate analysis [1] [2] [3]."
+      ]
+    },
+    {
+      "heading": "What is random, and what stays fixed?",
+      "paragraphs": [
+        "In the finite version, fix an unknown vector $s$ of length $n$. Draw a fresh uniform vector $a$ modulo $q$ for each observation, and independently draw an error $e$ according to a specified law. The observed pair contains $a$ and a scalar $b$. All observations in the same instance use the same $s$. That last condition gives the equations their common subject [1].",
+        "Search LWE asks for the unknown vector. Decision LWE asks whether samples come from the structured distribution or a uniform alternative, with the secret sampled as prescribed. These are different success criteria. A reduction between them specifies when an efficient procedure for one would imply a procedure for the other. Regev’s treatment of variants makes the modulus and sample distributions part of the argument [1].",
+        "The marginal distribution of a single scalar can conceal the distinction. Over a prime field, for fixed nonzero $s$, the linear functional on uniform $a$ takes each value equally often. Adding independent noise leaves $b$ uniform. Yet the pair still contains a relationship: conditional on $a$, that same scalar follows a translated error distribution. A histogram of the scalar alone discards precisely the conditioning that defines the problem."
+      ],
+      "equation": "b=\\langle a,s\\rangle+e\\pmod q",
+      "explanation": "The inner product is a sum of coordinate products. The law of $b$ conditional on $a$ and $s$ is the error law shifted by the inner product, with wraparound modulo $q$ [1]."
+    },
+    {
+      "heading": "Which extremes clarify the role of error?",
+      "paragraphs": [
+        "If the error is always zero, the observations are exact linear constraints. Over a field, a full column rank observation matrix determines one secret. With insufficient rank, several secrets remain consistent even in the absence of error. The resulting ambiguity comes from missing independent constraints and is distinct from uncertainty introduced by the sampler [1].",
+        "If the error is independent and uniform over all residues, translation changes nothing. For every fixed input vector and every secret, the conditional probability of any given output is $1/q$. The whole collection of fresh independent observations has the same distribution for every secret. Decision becomes information-theoretically impossible, and the observations contribute no information to search. That limit would also erase a message represented only by a shift of the same uniform quantity.",
+        "Between these extremes, concentrated errors leave a statistical dependence without giving exact constraints. Its presence alone says little about efficient computation. In particular, a distribution with high variance need not be close to uniform on a circle: support concentrated at two distant residues can have high ordinary variance and leave most residues impossible. One must specify the probability law and the coordinate convention for measuring it."
+      ]
+    },
+    {
+      "heading": "What does the reduction actually promise?",
+      "paragraphs": [
+        "Regev’s informal Theorem 1.1 considers a particular rounded Gaussian family with width parameter $\\alpha$ and modulus $p$ satisfying $\\alpha p>2\\sqrt n$. An efficient solver for the indicated LWE problem would imply an efficient quantum algorithm for worst-case approximate GapSVP and SIVP, with approximation factor of order $n/\\alpha$ up to logarithmic factors. The former concerns distinguishing ranges of shortest-vector length; the latter concerns finding independent short vectors [1].",
+        "The logical direction matters. Confidence in the difficulty of those worst-case tasks supports an average-case assumption for the stated samples. The theorem does not establish a lower bound on the work required for one deployed key. The quantum step concerns the reduction itself. It does not require a quantum machine to generate the samples or to perform ordinary public-key operations [1].",
+        "The module formulation replaces scalar coordinates by elements of an algebraic ring. Theorem 4.7 of Langlois and Stehlé relates a worst-case problem on module lattices to search with specified error families and adds conditions for a decision reduction. Its separate hypotheses on degree, rank and modulus explain why counting all polynomial coefficients and inserting that count into a plain LWE theorem is inadequate [2]."
+      ]
+    },
+    {
+      "heading": "How much does one sampled coefficient vary?",
+      "paragraphs": [
+        "ML-KEM uses a centered binomial distribution. In the ideal independent-bit model, subtract one sum of $\\eta$ fair bits from another. The means cancel, while the variances of all $2\\eta$ bits add because changing a sign leaves variance unchanged. Each bit contributes one quarter. The support extends from $-\\eta$ through $\\eta$ [3] [4].",
+        "For ML-KEM-768, both sampler parameters equal two, so each ideal draw has variance one. ML-KEM-512 instead assigns three to its first sampler parameter and two to its second. The two roles cannot automatically be merged in an analysis. Even matching the variance of a Gaussian would leave different tails: the centered binomial has finite support [3].",
+        "Conditioning on fixed integer weights helps explain the next stage. For independent centered draws of common variance $v$, a weighted sum has variance $v$ times the sum of squared weights. In one coefficient of a polynomial product, the fixed factor supplies signed weights. Across multiple output coefficients the same inputs recur. Applying a one-coordinate calculation repeatedly therefore does not establish independence across an entire polynomial."
+      ],
+      "equation": "\\operatorname{Var}(e)=\\eta/2",
+      "explanation": "Here $e$ is one integer coefficient before modular reduction. This is a moment of the centered binomial sampler, not the variance of a complete decryption residual [3]."
+    },
+    {
+      "heading": "Can a coefficient bound be lifted to a whole message?",
+      "paragraphs": [
+        "Let $E_j$ denote an incorrect decision at bit position $j$ of an internal message. For every outcome the indicator of any error is at most the sum of the individual indicators. Taking expectations bounds the probability of at least one bit error by the sum of the marginal probabilities, regardless of their dependence. For the 256 message bits of K-PKE, a uniform upper bound on one position would therefore give a whole-message upper bound at most 256 times as large [3].",
+        "That inequality may be loose when several positions tend to fail together. Replacing it with an exact product of success probabilities requires additional evidence about joint behavior. Neither calculation supplies the original one-position tail probability."
+      ]
+    },
+    {
+      "heading": "Why a disagreement rate is a separate result",
+      "paragraphs": [
+        "In the Kyber encryption structure, the leading matrix products cancel during decryption. Products of small polynomials, a fresh error and distortions from ciphertext compression remain. Rounding the resulting residue to a message symbol depends on whether this combined quantity crosses a decision boundary. Compression is a function of its input, so simply adding independent uniform rounding noise would introduce a modeling assumption [3] [4].",
+        "FIPS 203 Table 1 reports a decapsulation failure rate of $2^{-164.8}$ for ML-KEM-768 under the standard’s stated randomness model. The event is disagreement for honestly generated inputs. This is neither an observed device failure frequency nor a measure of the difficulty of recovering the secret. In particular, the exponent cannot be read off from the coefficient variance of one [3].",
+        "The open modeling question when adapting an argument to another sampler is which dependencies and tail estimates remain justified. The reductions address structured inference; the decoding calculation addresses a rare event after arithmetic and quantization. Keeping both statements attached to their distributions explains how deliberate uncertainty can coexist with reliable agreement without making either property a consequence of the other."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "On Lattices, Learning with Errors, Random Linear Codes, and Cryptography",
+      "url": "https://cims.nyu.edu/~regev/papers/qcrypto.pdf",
+      "locator": "Regev, 2009 manuscript, introduction, Theorem 1.1 and §4 on decision and search"
+    },
+    {
+      "title": "Worst-Case to Average-Case Reductions for Module Lattices",
+      "url": "https://perso.ens-lyon.fr/damien.stehle/downloads/MSIS.pdf",
+      "locator": "Langlois and Stehlé, §§2–4, Definitions 3.5 and 4.6, Theorems 3.6 and 4.7 (author manuscript)"
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203 (2024), §§2.4, 3–8, Tables 1–3, Algorithms 13–21 and Appendix C"
+    },
+    {
+      "title": "CRYSTALS-Kyber Algorithm Specifications and Supporting Documentation (version 3.02)",
+      "url": "https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf",
+      "locator": "Avanzi et al. (2021), §§1.1–1.4 and design rationale on Module-LWE"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Error distribution",
+      "Noisy observations",
+      "Inference problem"
+    ],
+    "caption": "The error law determines how each modular observation is distributed around a linear prediction and therefore what evidence the samples carry."
+  }
+}

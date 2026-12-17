@@ -1,0 +1,101 @@
+{
+  "id": 52,
+  "title": "From first touch to release: What adaptive soft grippers must preserve",
+  "summary": "Comparing compliant claws and suction membranes reveals why contact adaptation must be evaluated during loading, transport and release.",
+  "tags": [
+    "soft grippers",
+    "adaptive contact",
+    "suction"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: Can a grasp become harder to release as it adapts?",
+      "paragraphs": [
+        "A soft gripper can succeed at pickup by settling into a surface feature or sealing a membrane against an irregular contour. The same contact can resist disengagement when the object reaches its destination. This paper treats adaptation as a sequence of changes in the directions of force a contact can transmit. It compares compliant claws, a self-sealing membrane and a curvature-controlled underwater sucker. A force and moment balance shows why successful vertical lifting leaves important failure modes untested. The central design question is whether the gripper can enter, maintain and deliberately leave a useful contact state without requiring the object to absorb excessive deformation."
+      ]
+    },
+    {
+      "heading": "Two ways to make surface texture matter",
+      "paragraphs": [
+        "Su and colleagues describe six claws with compliance at their roots. The claws can accommodate differences in geometry, and hooks can engage features on rough objects. Their analysis considers form closure and force equilibrium in an underactuated grasp, using a sampling method to investigate solutions [1]. Here a surface irregularity can provide a direction of reaction that was unavailable at first touch. A feature that helps one claw may be out of reach of another.",
+        "In the suction gripper of Song and colleagues, texture poses a sealing problem. A thin elastic membrane conforms to the part, and the effective suction area adapts with applied load. The authors report sealing even on parts smaller than the gripper diameter and fourfold higher adhesion than a version without the membrane on the textured surfaces studied [2]. That comparison isolates a design change within their device. It cannot rank suction against claws across arbitrary surfaces.",
+        "Wang and colleagues add a way to change the contact deliberately. Their hydrogel gripper incorporates a membrane of tunable curvature, a negative-pressure cavity and a pneumatic chamber in an underwater system. They demonstrate switchable adhesion in tasks including handling tofu and egg yolks [3]. The three abstracts were selected to contrast accommodation through compliant joints, passive evolution of a seal and active alteration of interface geometry. The demonstrations use different objects and environments, so the comparison follows load paths rather than treating payload as a common score."
+      ]
+    },
+    {
+      "heading": "Acquisition: The first contact changes the next one",
+      "paragraphs": [
+        "Imagine closing a linked set of fingers around an offset object. With a single imposed motion, an early contact can arrest a rigid linkage before another finger reaches the far surface. If the first branch can deflect, some additional travel may instead permit a second contact. This is one benefit of root compliance of the kind described in [1]. It is conditional on the remaining linkage actually transmitting motion to the unseated branch. Compliance can also absorb travel without acquiring any new contact.",
+        "Whether the object moves during this process matters. A supported object can supply a reaction against which the gripper seats. A freely moving object may be pushed away by the same first contact. An approach recorded only from the final grasp misses this distinction. A useful acquisition test would report initial pose tolerance and object displacement before lift, along with the seating force. That separates genuine accommodation from realignment imposed by a table or fixture."
+      ]
+    },
+    {
+      "heading": "Transport: Why force balance is only half the test",
+      "paragraphs": [
+        "For slow transport, replace each small contact by a force at a known point and neglect inertia. Its direction must be admissible for the interface: a unilateral smooth contact can push along its normal, friction permits a range of tangential forces and a sealed cavity can supply attraction. Static support requires an admissible set of forces whose sum balances the external load and whose moments also balance. The second condition becomes decisive when the object hangs off-center."
+      ],
+      "equation": "\\sum_i \\mathbf r_i\\times\\mathbf f_i=-\\mathbf M_e",
+      "explanation": "Here $\\mathbf r_i$ points from a common origin to contact $i$, $\\mathbf f_i$ is its force on the object and $\\mathbf M_e$ is the external moment about that origin. This discrete balance, motivated by [1], omits independent contact couples; a broad patch can be represented by many small elements."
+    },
+    {
+      "heading": "A thought experiment with an eccentric load",
+      "paragraphs": [
+        "Hold object weight fixed and move its line of action away from the center of a horizontal suction patch. The vertical supporting force required stays constant. The required moment increases as weight times the horizontal offset. If all supporting tractions in an idealized patch point upward, their resultant lies inside the convex hull of the loaded area: its position is a weighted average of the contributing points. Beyond that boundary the patch cannot balance the load under the stated assumptions.",
+        "A real rim may exert compressive reactions opposite the attractive action of the cavity, allowing a couple outside this simple picture. The rim can also begin to peel, changing the patch itself. The thought experiment identifies what to measure rather than predicting a universal offset limit. A centered pull test lacks the information needed to distinguish a broad stable seal from one vulnerable to edge lift."
+      ]
+    },
+    {
+      "heading": "Where the suction area comes from",
+      "paragraphs": [
+        "For a planar sealed region under a spatially uniform pressure difference, integrating the pressure traction gives a normal force contribution proportional to the enclosed projected area. The membrane in [2] makes the area a state variable. A nominal cup diameter therefore need not specify the working area, particularly when the part is smaller than the gripper."
+      ],
+      "equation": "F_p=\\Delta p\\,A_{\\mathrm{eff}}",
+      "explanation": "Here $F_p$ is the pressure contribution, $\\Delta p$ the outside pressure minus cavity pressure and $A_{\\mathrm{eff}}$ the sealed projected area normal to the pull. This idealization of [2] excludes elastic rim forces and requires an intact seal."
+    },
+    {
+      "heading": "Release is a separate mechanical task",
+      "paragraphs": [
+        "If increasing load expands a seal, the pressure contribution can grow without any increase in pressure difference. If an edge opens and admits fluid, both terms can instead change adversely. A force trace alone cannot identify which occurred. Synchronized cavity pressure and contact imaging would help separate loss of seal from geometric redistribution. On a compliant object, imaging should also track object deformation because the apparent growth of a patch may come from the target yielding.",
+        "The curvature control in [3] suggests a release strategy based on changing the interface rather than pulling harder. For hooked contacts the analogous question is whether retreat reverses engagement or drives the feature deeper. In either case, the object may need support before disengagement. A gripper that lets go only when a fixture supplies a large opposing force has a different operating range from one that can separate from an unsupported delicate surface."
+      ]
+    },
+    {
+      "heading": "What counts as gentle handling?",
+      "paragraphs": [
+        "The food demonstrations in [3] and delicate-part examples in [2] establish feasibility for particular objects. They do not supply a transferable damage threshold. Equal total forces can produce different local stresses near a rim or small feature. An informative comparison would examine peak indentation, recovery after release and residual displacement of the placed object alongside lift success. For underwater work the net load must account for buoyancy, and motion through the fluid adds forces absent in a static hold.",
+        "The open question is whether a contact state that tolerates large approach errors also tolerates a shift in load direction and a low-force release. Measuring all three on the same grasp would show whether adaptation persists through the task or simply moves the difficulty from one phase to another."
+      ]
+    },
+    {
+      "heading": "Conclusion: Evaluate the complete contact history",
+      "paragraphs": [
+        "The most useful adaptation depends on what the interface must do next. A rough feature can become a support for a claw or a leak path for a seal. A growing patch can improve support while complicating separation. Recording how the contact forms, which moments it carries and how it disappears turns “adaptive” into a claim that can be tested across an entire manipulation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Modeling and analysis of a passively adaptive soft gripper with the bio-inspired compliant mechanism",
+      "url": "https://doi.org/10.1088/1748-3190/ac07f7",
+      "locator": "Su et al. (2021), abstract: claw-root compliance, form closure and equilibrium analysis."
+    },
+    {
+      "title": "Adaptive Self-Sealing Suction-Based Soft Robotic Gripper",
+      "url": "https://doi.org/10.1002/advs.202100641",
+      "locator": "Song et al. (2021), abstract: load-dependent suction area and membrane comparison on textured surfaces."
+    },
+    {
+      "title": "Octopus-Inspired Self-Adaptive Hydrogel Gripper Capable of Manipulating Ultra-Soft Objects",
+      "url": "https://doi.org/10.1007/s40820-025-01880-4",
+      "locator": "Wang et al. (2025), abstract: curvature-tunable hydrogel sucker and underwater demonstrations."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Acquire contact",
+      "Support a wrench",
+      "Disengage cleanly"
+    ],
+    "caption": "The contact geometry acquired during approach must support force and moment during transport yet permit separation at the intended destination."
+  }
+}

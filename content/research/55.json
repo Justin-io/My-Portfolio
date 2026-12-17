@@ -1,0 +1,101 @@
+{
+  "id": 55,
+  "title": "When feedback trusts a drifting finger: Control under material uncertainty",
+  "summary": "Force and position loops respond differently when a soft actuator changes compliance and when its embedded sensor changes calibration.",
+  "tags": [
+    "soft robot control",
+    "material uncertainty",
+    "feedback"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: If the error vanishes, what has converged?",
+      "paragraphs": [
+        "A compliant finger regulates contact force through a sensor embedded in the same material that transmits the load. A change in the host can alter the force produced by a command, the reading produced by a force, or both. This analysis asks which changes ordinary feedback can correct and which it can conceal. A local static calculation separates actuator uncertainty from measurement drift. A sampled dynamic model then shows why a gain that improves steady tracking can leave little room for changes in material response. Three control studies illustrate distinct locations for adaptation: the state estimate, a nested drive loop and the joint dynamics. Their outcomes require different independent checks."
+      ]
+    },
+    {
+      "heading": "Evidence arranged by the variable inside the loop",
+      "paragraphs": [
+        "George Thuruthel and colleagues use a long short-term memory network to estimate state from time-varying embedded soft sensors and close a force loop on an anthropomorphic finger. Their abstract reports a control frequency of 25 Hz and average accuracy of 0.17 N in the experimental study [1]. These describe a particular implementation and the authors’ accuracy measure. Neither quantity specifies peak error during contact onset or the bandwidth over which the loop rejects disturbances.",
+        "Zhao and colleagues separate pneumatic drive displacement control from endpoint position control in a continuum robot. Their inner loop regulates soft-drive displacement; the outer loop addresses endpoint position using a piecewise constant curvature representation and an adaptive control law. They report a Lyapunov convergence argument and experiments [2]. The distinction between drive displacement and endpoint position is essential whenever an external load can bend the body without a corresponding change at the drive.",
+        "Sanders and colleagues use model reference adaptive control for a pneumatic arm, targeting second-order critically damped joint behavior. They separately report joint tracking and the landing performance of a ball under a trajectory generator [3]. These abstracts were selected because they place the controlled variable at different points along a mechanical chain. An earlier study of embedded resistive sensing with motion-capture reference data [4] provides a comparison for the estimation problem. The analysis does not convert newtons, radians and endpoint distances into a shared performance score."
+      ]
+    },
+    {
+      "heading": "A static calculation with two routes for uncertainty",
+      "paragraphs": [
+        "Work near a sustained contact where an incremental command $u$ produces incremental force $F=gu+d$. Let $g$ be a positive local gain and $d$ a constant load disturbance. Suppose the estimated force is $F+b$, with calibration bias $b$ in force units. A proportional controller applies $u=K(r-F-b)$ for requested incremental force $r$. Substituting the command into the local force relation and gathering terms gives the physical error below."
+      ],
+      "equation": "r-F=\\frac{r-d}{1+gK}+\\frac{gK}{1+gK}b",
+      "explanation": "Here $K$ converts force error to command, so $gK$ is dimensionless. This illustrative equilibrium model is motivated by force feedback in [1]. It assumes an attainable command, fixed contact, no saturation and a stable route to equilibrium; it is not the study’s controller equation."
+    },
+    {
+      "heading": "A small indicated error can hide a large physical error",
+      "paragraphs": [
+        "As the positive loop gain grows, the contribution from the load disturbance shrinks. The contribution from bias approaches the bias itself. A sensor that reads too high makes the controller settle at too little actual force. The estimated force can converge closely to the request throughout. Adding integral action to drive the indicated steady error to zero still enforces $F+b=r$ under these assumptions. It supplies no new information about the physical offset.",
+        "A calibration change can also be multiplicative. If the reading is $hF$ with unknown positive sensitivity $h$, tight tracking of the reading gives $F$ near $r/h$. In an unloaded-offset test that sensor can still read zero correctly. Checking zero alone therefore misses precisely the uncertainty that scales with the requested force. A separate known load is needed to distinguish sensitivity from offset under an affine calibration assumption.",
+        "There is a deeper ambiguity if only command and indicated force are recorded. With no offset or disturbance, the measured change per command is $hg$. Increasing actuator gain while reducing sensor gain by the reciprocal factor leaves that product fixed. The same command and reading histories can then describe different physical forces in the static model. Adaptation driven solely by those histories cannot determine which component changed. An independent reference breaks the symmetry."
+      ]
+    },
+    {
+      "heading": "Why the steady-state limit is not a gain prescription",
+      "paragraphs": [
+        "Consider a sampled first-order approximation in which a fraction $a$ of the present force persists to the next sample and a command contributes $cu$ to that next force. Close the same proportional loop and hold the reference and bias constant. Subtract two trajectories with different initial forces. The constant terms cancel, leaving one multiplier for the separation between trajectories."
+      ],
+      "equation": "\\delta F_{k+1}=(a-cK)\\delta F_k",
+      "explanation": "Here $k$ indexes samples, $0<a<1$ is the retained fraction, $c>0$ the one-step command gain and $\\delta F_k$ a perturbation. This reduced model illustrates why the update rate reported in [1] alone cannot establish stability; it omits additional delays and estimator states."
+    },
+    {
+      "heading": "The contact transition changes the problem",
+      "paragraphs": [
+        "Perturbations decay in this scalar model only when $|a-cK|<1$. A negative multiplier alternates the sign of the error. For a positive controller gain, the upper limit is $(1+a)/c$. If the one-step gain increases enough after a change in loading, a previously acceptable choice can cross that limit. With independently bounded coefficients, the smallest allowed $a$ and largest allowed $c$ give a conservative upper bound. This argument concerns a single measured state with instantaneous feedback. A recurrent estimator or pneumatic delay adds dynamics that require their own analysis.",
+        "Before contact, a finger can move appreciably while exerting no normal force on the intended object. The positive local force gain assumed above then ceases to describe the motion. After seating, object compliance becomes part of the response. An error measured during a steady hold cannot bound approach speed or peak force at contact. Separate records of approach, initial contact, hold and release would expose errors that a long quiet interval can dilute."
+      ]
+    },
+    {
+      "heading": "What adaptation can reasonably promise",
+      "paragraphs": [
+        "History-sensitive estimation in [1] addresses a situation where the same instantaneous signal may correspond to different loading paths. Vision-referenced learning in [4] illustrates how external observations can anchor an estimate during training. Whether an estimator remains anchored after a change in material or mounting is a separate question. A revealing test would withhold complete loading histories, then compare the estimate and an independent force reference throughout a sustained hold and subsequent unloading.",
+        "The nested arrangement in [2] places a useful diagnostic boundary at drive displacement. Accurate drive tracking alongside poor endpoint tracking would direct attention downstream, toward body deformation, contact or position measurement. A convergence argument for the modeled endpoint error should be interpreted with its assumptions about measurements and dynamics. It cannot establish that every intermediate segment follows a desired shape or that a separate contact force is bounded.",
+        "The joint and landing outcomes in [3] illustrate another boundary. A small angular tracking error does not specify release velocity, timing or the sensitivity of landing position to either. A task-level error may persist even if the adaptive controller matches its reference dynamics closely. Repeating the same reference while independently measuring the state at release would help distinguish a tracking limitation from a trajectory-generation limitation."
+      ]
+    },
+    {
+      "heading": "Conclusion: Keep a reference outside the loop",
+      "paragraphs": [
+        "The practical test of robustness is whether the physical objective survives a change that the controller cannot identify from its own signal alone. Perturbing the mechanical load and checking calibration separately would reveal whether correction comes from actuator regulation or trustworthy estimation. The open question for deployment is how often an independent check is needed as the material evolves. A vanishing internal error cannot answer it, because the same vanishing error is compatible with accurate regulation and a drifting reference."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Closing the Control Loop with Time-Variant Embedded Soft Sensors and Recurrent Neural Networks",
+      "url": "https://doi.org/10.1089/soro.2021.0012",
+      "locator": "Thuruthel et al. (2022), abstract: recurrent estimation and experimental closed-loop finger force control."
+    },
+    {
+      "title": "Double Closed-Loop Adaptive Position Control Method for Continuum Robot With Soft Drives",
+      "url": "https://doi.org/10.1109/tcyb.2025.3633656",
+      "locator": "Zhao et al. (2026), abstract: inner drive displacement, outer endpoint control and convergence claim."
+    },
+    {
+      "title": "Adaptive Control and Optimal Trajectory Generation for Highly Dynamic Tasks on a Soft Robot",
+      "url": "https://doi.org/10.1177/21695172251383350",
+      "locator": "Sanders et al. (2025), abstract: model reference adaptive control, joint tracking and landing performance."
+    },
+    {
+      "title": "Soft robot perception using embedded soft sensors and recurrent neural networks",
+      "url": "https://doi.org/10.1126/scirobotics.aav1488",
+      "locator": "Thuruthel et al. (2019), abstract: vision-referenced kinematics and interaction force estimation."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Material or sensor change",
+      "Feedback correction",
+      "Independent task error"
+    ],
+    "caption": "A feedback correction can reduce the indicated error while leaving a physical error that only an independent task measurement reveals."
+  }
+}

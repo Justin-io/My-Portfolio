@@ -1,0 +1,63 @@
+{
+  "id": 31,
+  "title": "Who can declare an incident over?",
+  "summary": "Incident governance separates service recovery, public commitments and unresolved harm so each decision has a responsible owner.",
+  "tags": [
+    "Incident governance",
+    "Accountability",
+    "Recovery"
+  ],
+  "sections": [
+    {
+      "heading": "One word, several promises",
+      "paragraphs": [
+        "“Resolved” means something different to the person who depends on a service than it does to the manager responsible for its availability. The manager might mean that normal service has resumed. The customer might reasonably hear a promise that an earlier transaction has been accounted for. A single status can be accurate in the first sense and misleading in the second.",
+        "That ambiguity matters even when everyone agrees on the facts. A decision to end recovery allocates responsibility for whatever remains. If the organization has no separate home for customer claims, the last person to sign off on recovery may inadvertently be deciding the fate of those claims too.",
+        "NIST’s incident response guidance describes responsibilities shared among leadership, technical staff, legal counsel, communications specialists and outside parties [1]. The Cybersecurity Framework gives that division of labor a sharper purpose. It calls for understood and enforced authorities, and separately ties the end of recovery to criteria and completed documentation [2]. Read together, those passages raise a question that an organizational chart alone cannot answer: what exactly may each person declare?"
+      ]
+    },
+    {
+      "heading": "Where a recommendation ends",
+      "paragraphs": [
+        "Expertise and delegated authority solve different problems. A specialist may have the strongest basis for judging whether a service is available. A business owner may be responsible for the consequences of accepting limited service. A communications lead may be authorized to speak for the organization without being authorized to accept either risk. The same person can occupy several roles, but each judgment still needs its own basis.",
+        "The distinction also applies to automated recommendations. A recommendation can summarize evidence relevant to an agreed criterion. Its confidence tells the reader nothing about whether the organization has authority to waive a commitment to someone else. Assigning that choice to a person is meaningful only if the person can disagree, explain the disagreement and refer a decision beyond their remit to someone who can make it."
+      ]
+    },
+    {
+      "heading": "The unfinished transaction",
+      "paragraphs": [
+        "Consider the logical gap between two claims: a service can accept new transactions, and every earlier transaction has a known outcome. The first concerns present capacity. The second concerns the completeness of a historical record. Neither proposition implies the other. Even perfect knowledge of present capacity would leave the historical question open.",
+        "If the service promise covers only new submissions, the first claim could support a narrowly worded declaration of availability. If the promise includes reliable access to prior decisions, the same evidence falls short. The relevant difference is the promise made to users. Calling the remaining uncertainty minor would itself be a judgment about their interests.",
+        "There is a further distinction in the standards. NIST identifies criteria for initiating recovery [1], while the framework separately addresses declaring its end [2]. Permission to begin recovering a service does not predetermine the standard for completion. Neither decision, by itself, settles duties arising under a contract or a particular law."
+      ]
+    },
+    {
+      "heading": "Closure that survives a change of owner",
+      "paragraphs": [
+        "A useful closure record reads like a limited statement of responsibility. It says which commitment has been met, whose authority supports the conclusion and which facts remain uncertain. Outstanding obligations deserve an owner who has accepted them, a reason for the next review and a way for affected people to obtain a decision. Merely naming another department leaves the transfer incomplete.",
+        "Outside providers complicate the picture because their commitments may cover only part of the customer experience. A provider’s declaration can support a judgment about its own service. The organization that made the broader promise still owes its customers an explanation in terms they recognize.",
+        "This approach permits a precise public statement even when the full history remains unsettled. It also gives a successor enough context to distinguish a genuinely completed commitment from a question that lost its owner when recovery ended."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "locator": "NIST SP 800-61 Rev. 3 (2025), §2.2, Incident Response Roles and Responsibilities; RS.MA-05 on initiating recovery."
+    },
+    {
+      "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "locator": "NIST (2024), Appendix A, GV.RR-02 on authorities and RC.RP-06 on the end of recovery."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Recovery criteria",
+      "Authorized decision",
+      "Open obligations"
+    ],
+    "caption": "An authorized decision can end recovery under agreed criteria while other obligations remain with named owners."
+  }
+}

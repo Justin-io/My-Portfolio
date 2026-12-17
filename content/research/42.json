@@ -1,0 +1,97 @@
+{
+  "id": 42,
+  "title": "Beyond rigid links: which deformations must a soft robot model retain?",
+  "summary": "Pressure work and a contact thought experiment expose when a reduced soft robot model can match a free trajectory yet mispredict force.",
+  "tags": [
+    "Soft robotics",
+    "Virtual work",
+    "Model reduction"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: what survives when a bending finger touches an object?",
+      "paragraphs": [
+        "A finger curls through a repeatable sequence of shapes as a chamber inflates. It is tempting to replace the entire structure with a hinge whose angle is a function of pressure. That replacement may be adequate for placing an unloaded fingertip. Hold the fingertip against a surface and the same rule prescribes motion into the obstacle. Nothing in the rule determines the reaction or tells us whether the chamber can still expand elsewhere [1].",
+        "The issue is the distinction between a fitted trajectory and an admissible set of motions with forces defined on it. This analysis uses pressure work to compare three descriptions: a chain with elastic joints, a deformable backbone and a three-dimensional solid. A two-coordinate thought experiment shows why matching one free path leaves an entire family of contact predictions possible. It also identifies circumstances in which a small model deserves more confidence than an elaborate one."
+      ]
+    },
+    {
+      "heading": "How the evidence is compared",
+      "paragraphs": [
+        "Gilbert distinguishes a kinematic hypothesis from the equations of motion and describes how distributed actuator work projects into generalized coordinates [1]. Rao and colleagues compare backbone descriptions under changing tendon constraints and loads [2]. Their benchmark concerns tendons; its relevance here is the dependence of a reduction on loading. It cannot establish numerical errors for pneumatic chambers.",
+        "Two pneumatic studies supply the complementary device perspective. Moutousi and Polygerinos compare computed and measured trajectories and probe stiffness with a translation stage and force sensor [3]. Bhat and colleagues distinguish bending validation from gripping force validation in a segmented finger [4]. These are different mechanical questions even when answered using the same geometry. The analysis treats the choice of observable in each study as evidence about what a model must represent, rather than pooling results from dissimilar actuators."
+      ]
+    },
+    {
+      "heading": "Rigid components can describe a compliant system",
+      "paragraphs": [
+        "A rigid link preserves distances within itself. A chain of such links can still deform at its joints, store energy in springs and transmit load. In a pseudo-rigid-body approximation those joints stand in for distributed deformation. Their positions and stiffnesses express a hypothesis about where rotation can occur. In a piecewise circular model rotation instead accumulates continuously within each arc. Both can have only a few coordinates, yet they impose different motions on a point midway between neighboring endpoints [1] [2].",
+        "That difference becomes important if the side of a finger touches an object before the tip does. A contact force acts through the displacement of its own application point. Two reductions with identical tip maps can give different velocities at the side, hence different virtual work for the same side force. Adding a contact force to the tip because its position is easily measured silently changes both the point of application and the moment about the base.",
+        "A rod description keeps position and orientation along the backbone. A solid description instead tracks material points throughout a volume. The solid can represent wall bulging or local indentation if its discretization and constitutive law permit them. A rod can include a calibrated inflation variable, and a joint model can include a measured volume map. The useful distinction is which motions have been excluded, not how many elements appear on a screen [1] [3]."
+      ]
+    },
+    {
+      "heading": "Following pressure through the reduction",
+      "paragraphs": [
+        "Consider a sealed chamber boundary with controlled uniform gauge pressure $p$. An outward normal displacement sweeps out an incremental volume. Adding the work of pressure over the boundary gives $p\\,\\delta V$. If the modeled configuration is $q$, the same work must be obtained by varying the coordinates. A rotational coordinate consequently receives a moment, while a translational coordinate receives a force. Assigning the same numerical input gain to both without a geometric conversion is dimensionally inconsistent [1].",
+        "For several independent chambers, the contributions add. A pressure combination that produces little bending can still change axial extension or load a wall. A bending-only model may project that whole combination to zero. If the task involves blocked pressure loading, the omitted motion or its constraint reaction may be the quantity of interest. This is one reason to look at chamber geometry alongside the trajectory measurements in an actuator study [3]."
+      ],
+      "equation": "Q_i=p\\frac{\\partial V}{\\partial q_i}",
+      "explanation": "Here $Q_i$ is the generalized pressure load associated with coordinate $q_i$ and $V$ is enclosed volume. The derivative holds the other coordinates fixed; it is not a derivative along the free inflation path [1]."
+    },
+    {
+      "heading": "What a free trajectory cannot identify",
+      "paragraphs": [
+        "Let $x$ denote fingertip travel and $z$ an independent wall expansion, measured as lengths. In a local linearization write $V=V_0+ax+bz$ and take stored energy $U=(kx^2+hz^2)/2$, with positive stiffnesses. No contact is present initially. Stationarity of $U-pV$ gives $x=pa/k$ and $z=pb/h$. Thus even perfect measurements of free tip travel at every pressure in this approximation give only $a/k$. Multiplying both $a$ and $k$ by the same positive factor preserves the entire observed curve [1].",
+        "Now impose $x=0$ at the reference configuration. The reaction opposing motion has magnitude $pa$ for positive pressure and positive $a$. It changes by that same scale factor, although the free curve has not changed. The wall still moves. Measuring its motion could help identify $b/h$, but that alone does not resolve the ambiguity in $a$ and $k$. A passive force versus displacement test with zero gauge pressure would determine $k$ in this idealization. A blocked test would directly probe $a$.",
+        "There is a subtler case. Add a coupling term $cxz$ to the energy, with $c^2<kh$ for positive stiffness. Eliminating the free wall coordinate gives the expression below. A single-coordinate model could now be exact for static tip behavior if the wall always equilibrates freely. Pressing the wall against another obstacle changes that elimination. A fitted effective spring belongs to a boundary condition as much as to a material."
+      ],
+      "equation": "\\left(k-\\frac{c^2}{h}\\right)x=p\\left(a-\\frac{cb}{h}\\right)",
+      "explanation": "The effective stiffness and pressure gain follow by substituting $z=(pb-cx)/h$ into tip equilibrium. This analytical reduction assumes constant pressure and the virtual-work convention of [1]."
+    },
+    {
+      "heading": "Which measurements challenge the model?",
+      "paragraphs": [
+        "The loading stage in the omnidirectional actuator study is particularly informative because it perturbs a configuration away from its inflation trajectory [3]. The finger study’s gripping test introduces object constraints [4]. These checks are complementary: a local force slope at one posture does not determine the onset of contact or the distribution of surface traction during a grasp. Conversely, an integrated gripping force can hide a misplaced contact patch.",
+        "A useful validation sequence would reserve one contact location and pressure range from fitting. Compare the free centerline first, then the pressure-dependent change in force under a small imposed displacement, then the reaction at the reserved contact. If the centerline agrees but the force slope does not, test the passive compliance and pressure-to-volume relation separately. If both agree but moving the obstacle changes the error sharply, inspect the permitted local motion and contact geometry before changing a global modulus [1] [3] [4]."
+      ]
+    },
+    {
+      "heading": "Limits and conclusion: when is one hinge enough?",
+      "paragraphs": [
+        "For slow motions with a repeatable free path, known loading and no requirement to estimate reactions, a fitted hinge may answer the entire question. Rapid inflation introduces another uncertainty: the pressure supplied at a regulator need not equal the instantaneous pressure used in the work expression. A sealed gas quantity also makes pressure depend on volume. Neither effect can be corrected reliably by adding more bending joints to a model with the wrong input [1].",
+        "The open problem for compact models is how to choose measurements that reveal a missing deformation before contact changes the task. A practical criterion is to ask whether every important load has a represented displacement through which it can do work, or an explicit constraint carrying its reaction. A chain, a rod and a solid can each pass that test. The unloaded tip path by itself cannot."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "On the Mathematical Modeling of Slender Biomedical Continuum Robots",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8523898/",
+      "locator": "Gilbert (2021), Kinematic Descriptions, Perspective on Discretization and Configuration Spaces, Mechanics and Actuator Models."
+    },
+    {
+      "title": "How to Model Tendon-Driven Continuum Robots and Benchmark Modelling Performance",
+      "url": "https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2020.630245/full",
+      "locator": "Rao et al. (2021), §§3, 5 and 6: backbone representations, tendon constraints and reference-model comparisons."
+    },
+    {
+      "title": "Omnidirectional soft pneumatic actuators: a design and optimization framework",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11419958/",
+      "locator": "Moutousi and Polygerinos (2024), §§2.1, 2.3 and 4: section geometry, trajectory and stiffness experiments, fabrication variability."
+    },
+    {
+      "title": "Numerical and experimental methods for the assessment of a human finger-inspired soft pneumatic actuator for gripping applications",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11731513/",
+      "locator": "Bhat et al. (2025), Finite element model development and Method validation: Yeoh constants, bending and grip tests."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Pressure work",
+      "Admissible motion",
+      "Contact reaction"
+    ],
+    "caption": "Pressure can do work only through volume changes allowed by the model; restricting motion at contact changes which loads the supports must carry."
+  }
+}

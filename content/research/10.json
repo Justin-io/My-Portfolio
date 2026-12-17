@@ -1,0 +1,92 @@
+{
+  "id": 10,
+  "title": "What a logical qubit count leaves out of fault tolerance",
+  "summary": "Logical memory, encoded gates and postselected sampling support different claims about how a processor handles faults during computation.",
+  "tags": [
+    "Logical qubits",
+    "Fault tolerance",
+    "Postselection"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: What service does a logical qubit provide?",
+      "paragraphs": [
+        "How much computation is guaranteed by a report of many logical qubits? A count specifies the dimension available for encoded information, but a user also needs to know which operations preserve that information and what happens to unsuccessful attempts. Comparing a neutral-atom processor, a threshold proof and a superconducting memory exposes three distinct questions: how many states can be represented, how faults propagate during a circuit, and how often a run delivers a usable answer. An acceptance-weighted calculation shows why improved fidelity among retained samples need not imply faster delivery of useful results."
+      ]
+    },
+    {
+      "heading": "How many independent states fit in a block?",
+      "paragraphs": [
+        "The notation $[[n,k,d]]$ describes a quantum code that embeds $k$ logical qubits into $n$ physical qubits with distance $d$. A physical qubit is a controllable two-level degree of freedom in the device model. A logical qubit is one encoded degree of freedom in a chosen subspace. In particular, it need not occupy a disjoint group of hardware elements. Bluvstein and colleagues used blocks with parameters $[[8,3,2]]$ for their largest reported sampling circuits. Each such block encodes three logical qubits together [1].",
+        "The abstract state space of those three logical qubits has dimension eight. The eight physical two-level systems have joint dimension 256. Restricting the allowed states leaves room for errors to move a state outside the code space in a detectable way. It does not leave three independent copies of a secret state that an experimenter can read and compare. An ideal check determines whether a constraint is satisfied without identifying which superposition inside the code space was stored [1].",
+        "Distance two explains a consequential limitation. A single-qubit Pauli error cannot implement a nontrivial undetected logical operation. But two distinct single-qubit errors can have the same syndrome and differ by a logical operation. Indeed, split a minimum-weight logical Pauli into its two single-site factors. The product has zero syndrome, so the two factors have the same syndrome. Knowing that something went wrong does not always tell the processor how to continue [1]."
+      ],
+      "equation": "R=\\frac{k}{n}",
+      "explanation": "The block rate $R$ measures encoded qubits per data qubit in a code with parameters $[[n,k,d]]$ [1]. It omits auxiliary systems, any spare capacity and the time taken to obtain check outcomes."
+    },
+    {
+      "heading": "Why does a gate need its own fault argument?",
+      "paragraphs": [
+        "An ideal logical gate has the right action on the code space. That algebraic statement leaves its physical implementation open. Consider a check that couples an auxiliary system successively to several data sites. If a single fault on the auxiliary system can propagate through later couplings, several data sites may be affected before the next recovery. A guarantee stated in terms of the number of damaged data qubits cannot simply be read as a guarantee about the number of faulty circuit locations.",
+        "This distinction motivates the choice of Aliferis, Gottesman and Preskill as the theoretical comparator. They prove a threshold result for recursive simulations using concatenated codes, including codes that correct only one error. The inductive step needs criteria for the behavior of circuits. Otherwise the next level would have no reason to treat a lower-level encoded operation as a dependable component. The authors also distinguish the noise models to which their proof applies from the particular stochastic model used for a numerical lower bound [2].",
+        "The proof clarifies what evidence to seek without supplying a numerical threshold for either experiment considered here. For an encoded entangling operation, one would ask which input errors are allowed, which faults inside the operation are tolerated and what residual errors reach each output block. For a measurement with feedforward, one must include the reliability of the classical decision that selects the next operation. A memory benchmark leaves both questions open [2] [3]."
+      ]
+    },
+    {
+      "heading": "Which achievements belong to the same experiment?",
+      "paragraphs": [
+        "The neutral-atom paper reports operation with up to 280 physical qubits and several different encodings. It reports improvement of a two-qubit logic gate as surface-code distance increases from three to seven, as well as sampling circuits with up to 48 logical qubits in the eight-qubit blocks. The latter circuits include 228 logical two-qubit gates and 48 logical CCZ gates. The distance-seven result does not describe the protection of those 48 logical qubits [1].",
+        "The superconducting memory study instead reports a distance-seven logical memory whose lifetime exceeds that of its best physical constituent. The research question is how well a state survives repeated correction. Its distance-five real-time decoder result adds evidence about the control loop. Neither result specifies the quality of a many-block sampling circuit. Conversely, a successful sample from an encoded circuit gives little information about how long an unknown state could wait for another subsystem [3].",
+        "These differences suggest a useful reporting convention: attach every maximum to its own configuration. The hardware population, number of active blocks, distance, operation set and rule for retaining trials should travel together. Combining the best value in each column from different runs would describe a processor that the experiments never tested."
+      ]
+    },
+    {
+      "heading": "When is discarding a run worthwhile?",
+      "paragraphs": [
+        "In the neutral-atom sampling experiment, selecting records by stabilizer outcomes improved agreement with the target distribution. The authors discuss both the cost of discarding samples and a setting where improved signal can compensate for that cost [1]. A useful comparison therefore needs a quantity tied to the intended task. For an application with a binary success criterion, the relevant event is that an attempt is both accepted and correct."
+      ],
+      "equation": "P(A\\cap C)=P(A)P(C\\mid A)",
+      "explanation": "Here $A$ denotes acceptance and $C$ an application-defined correct result, with $P(A)>0$. This probability identity interprets selection in [1]; the paper’s cross-entropy benchmark is not a probability of correctness."
+    },
+    {
+      "heading": "What changes when the output is a distribution?",
+      "paragraphs": [
+        "For independent attempts with fixed acceptance probability $a>0$, obtaining one accepted record takes $1/a$ attempts on average. If each attempt takes the same time, tightening the acceptance rule costs time even before classical processing is counted. A stricter rule can still help if it sufficiently reduces the number of accepted records needed for a target precision. The comparison must include both quantities [1].",
+        "There is a subtler issue for sampling. Let $x$ denote an output string. Bayes’ rule weights its original probability by $P(A\\mid x)/P(A)$ in the retained distribution. Selection can remove faulty outcomes, but it can also weight otherwise legitimate outcomes unequally. One should compare the retained distribution with the intended target and report the acceptance fraction at the same setting. A single overlap statistic cannot reconstruct every outcome-dependent change [1].",
+        "An unknown input supplied by another quantum process changes the economics again. If that input cannot be prepared anew, rejecting the attempt may lose the only available instance. In contrast, a repeatable state-preparation routine can discard a flagged state before a downstream computation starts. The same detection capability has different value depending on where the rejection occurs."
+      ]
+    },
+    {
+      "heading": "What would establish a reusable logical operation?",
+      "paragraphs": [
+        "The informative next comparison would hold the operation and acceptance rule fixed while increasing circuit length and varying the encoding. Reporting residual errors after recovery, waiting times and the fraction of runs that continue would make it possible to ask whether consecutive operations compose as intended. An open question is how those quantities change when several encoded blocks share control resources.",
+        "A logical count is meaningful as a statement of encoded capacity. Fault tolerance concerns the behavior of a specified implementation under faults, and delivery concerns what survives an application’s acceptance rule. Keeping these claims together, with their distinct evidence, makes both memory and sampling milestones more useful to someone choosing a computation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Logical quantum processor based on reconfigurable atom arrays",
+      "url": "https://arxiv.org/pdf/2312.03982",
+      "locator": "Bluvstein et al., 2023 preprint. Abstract, discussion of error detection and postselection, and Extended Data Fig. 9."
+    },
+    {
+      "title": "Quantum accuracy threshold for concatenated distance-3 codes",
+      "url": "https://arxiv.org/abs/quant-ph/0504218",
+      "locator": "Aliferis, Gottesman and Preskill, 2005 preprint v3. Abstract: recursive simulations, noise assumptions and threshold bound."
+    },
+    {
+      "title": "Quantum error correction below the surface code threshold",
+      "url": "https://arxiv.org/pdf/2408.13687",
+      "locator": "Google Quantum AI and Collaborators, 2024 preprint. Abstract, Fig. 4 and supplementary discussion of decoding latency and throughput."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Physical faults",
+      "Encoded operation",
+      "Accepted result"
+    ],
+    "caption": "An encoded operation can contain, correct or flag physical faults. The acceptance rule determines which attempts contribute to the reported result."
+  }
+}

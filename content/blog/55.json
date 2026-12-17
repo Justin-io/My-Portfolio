@@ -1,0 +1,75 @@
+{
+  "id": 55,
+  "title": "What a flocking rule needs that a radio range cannot tell you",
+  "summary": "A classroom geometry exercise separates the information in a UWB distance from the positions and headings assumed by a flocking model.",
+  "tags": [
+    "Robotics",
+    "UWB",
+    "Geometry"
+  ],
+  "sections": [
+    {
+      "heading": "Start with a drawing of a flock",
+      "paragraphs": [
+        "Draw two dots on a sheet of paper. Add an arrow to each dot to show the direction it faces. Already the drawing gives you more information than a pair of radios reporting their distance apart. That difference matters when reading about autonomous drone swarms: a beautifully coherent animation can conceal a very demanding assumption about what each participant knows.",
+        "Craig Reynolds introduced his distributed behavioral model in a computer graphics paper. The aim was to animate a group whose motion looked convincing without having to script a separate path for every member. The individual actors responded to their surroundings. The collective pattern emerged from their interactions [1]. That is a result about how to describe motion. How a physical robot might perceive its surroundings is a separate question."
+      ]
+    },
+    {
+      "heading": "Read the rules as requests for information",
+      "paragraphs": [
+        "Reynolds’s retrospective names three behaviors: separation, alignment and cohesion. Separation expresses a preference for personal space. Alignment concerns the headings of nearby flockmates. Cohesion draws an individual toward the local group’s center. Even the choice of who counts as nearby can involve an angle relative to the individual’s direction of travel [2].",
+        "Cover the arrows on the page. The center of the group is still visible, but there is no way to decide whether the members face the same way. Now cover the dots too, leaving only a written distance between them. You can tell whether that distance is small compared with a chosen length. You have lost the direction of the other dot. These two erasures remove different kinds of information.",
+        "In the graphical model, local behavior is a restriction on which parts of the scene an actor considers. Reynolds explicitly describes access to the geometry of the scene [2]. In a classroom robot, the geometry itself has to be inferred. A short list of neighbors does not settle how expensive or reliable that inference will be."
+      ]
+    },
+    {
+      "heading": "The circle left by one measurement",
+      "paragraphs": [
+        "Put the first dot at the origin and assume the paper is flat. Fix a positive distance to the second dot. Every point on a circle gives exactly the same reading. A dot directly left of the origin and one directly right agree in distance even though their directions are opposite. This ambiguity survives a perfect instrument.",
+        "Repeating the same measurement while both dots remain still might reduce random scatter. It cannot select one of the two sides. Allow the second dot to leave the plane and the circle becomes a sphere. This is why precision in units of length cannot be quoted as though it were the accuracy of a complete three-dimensional position."
+      ],
+      "equation": "x^2+y^2=r^2",
+      "explanation": "The coordinates $x$ and $y$ describe the second dot relative to the first. The circle follows from the Pythagorean theorem for a distance $r$, the type of quantity reported in two-way ranging [3]."
+    },
+    {
+      "heading": "Where a real positioning system gets its reference",
+      "paragraphs": [
+        "Bitcraze’s Loco Positioning system for the Crazyflie family illustrates the extra assumptions. Its ultra-wideband (UWB) documentation distinguishes fixed anchors in a room from mobile tags. In two-way ranging the tag measures distances to anchors. The known locations of those anchors give the distances a spatial context. The documentation separately describes modes based on differences in arrival time [3]. Those observations have a different interpretation from a list of direct distances between moving peers.",
+        "There is a useful test for the distinction. Rotate the whole drawing on the desk. All distances between dots stay the same, but their locations relative to the classroom door change. Fixed room references can distinguish those drawings. A table containing only distances between dots cannot."
+      ]
+    },
+    {
+      "heading": "A preference for space is not a safety guarantee",
+      "paragraphs": [
+        "Two dots can be equally far apart now while moving together, drifting apart or closing on one another. A snapshot cannot distinguish these histories. Nor does it say anything about the size of the bodies represented by the dots, the age of a reading or the presence of an obstacle outside the group.",
+        "For a classroom discussion, ask three different questions of the same picture. Does the group look like a flock? Does the available evidence locate each member? Is there evidence that physical contact will be avoided? Reynolds supplies a vocabulary for the first question, and the positioning documentation exposes assumptions behind the second. Neither establishes the third. Keeping those questions separate is the most useful lesson a paper flock can offer."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Flocks, Herds, and Schools: A Distributed Behavioral Model",
+      "url": "https://www.red3d.com/cwr/papers/1987/boids.html",
+      "locator": "Craig W. Reynolds, SIGGRAPH 1987, pp. 25–34; author’s abstract on local behavior and animation."
+    },
+    {
+      "title": "Boids: Background and Update",
+      "url": "https://www.red3d.com/cwr/boids/",
+      "locator": "Craig Reynolds, the three steering behaviors, geometric neighborhood and computational complexity."
+    },
+    {
+      "title": "Loco Positioning system",
+      "url": "https://www.bitcraze.io/documentation/system/positioning/loco-positioning-system/",
+      "locator": "Bitcraze, Anchors and Tags; comparison of TWR and TDoA positioning modes."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Range reading",
+      "Possible positions",
+      "Missing direction"
+    ],
+    "caption": "A single distance admits an entire circle of positions on a flat floor, leaving the direction to a neighbor unresolved."
+  }
+}

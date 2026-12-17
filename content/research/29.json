@@ -1,0 +1,95 @@
+{
+  "id": 29,
+  "title": "When different Denavit–Hartenberg tables describe the same arm",
+  "summary": "A comparison of joint-axis conventions shows how to distinguish harmless frame choices from genuine errors in a serial manipulator model.",
+  "tags": [
+    "Denavit–Hartenberg",
+    "Serial manipulators",
+    "Forward kinematics"
+  ],
+  "sections": [
+    {
+      "heading": "Is a link length a dimension on the drawing?",
+      "paragraphs": [
+        "A dimension between two housings can be easy to measure and irrelevant to the link length in a Denavit–Hartenberg table. Conversely, two tables can disagree about where a joint offset belongs and still predict the same tool motion. What would establish that a translated model represents the original mechanism?",
+        "This analysis compares the frame construction in Appendix C of Modern Robotics [1], the homogeneous chain treatment in LaValle [2] and the fixed-transform interface documented by MathWorks [3]. It treats a table as a factorization of a function from joint coordinates to tool pose. That viewpoint gives two tests: whether the constant intermediate frame changes cancel, and whether the variable factors generate the correct physical motions. Neither test can be replaced by checking the pose at encoder zero alone."
+      ]
+    },
+    {
+      "heading": "How four numbers replace a general rigid transform",
+      "paragraphs": [
+        "An arbitrarily placed frame on a link generally needs three translation and three rotation coordinates relative to its neighbor. The DH construction limits where the frames may be placed. In the convention illustrated by Lynch and Park, $z_i$ follows joint axis $i$. For two skew revolute axes, the shortest segment perpendicular to both fixes a common normal. Its length is the link parameter $a_{i-1}$, and its direction supplies the transverse axis used to measure the twist $\\alpha_{i-1}$ [1].",
+        "The remaining displacement along the joint axis is $d_i$, and the turn around that axis is $\\theta_i$, called $\\phi_i$ in the appendix. Selecting positive directions fixes the signs. For a revolute joint, the angle changes with the coordinate and the offset is fixed. For a prismatic joint, the translation varies instead. LaValle likewise separates the joint-dependent parameter from the fixed geometry and explicitly considers more complex joints that may require multiple factors [2].",
+        "Four parameters suffice here because the frames were constructed for the mechanism. A camera bracket, fixture datum or tool center defined independently of the last axis need not satisfy those restrictions. A separate fixed transform can represent that endpoint without forcing a physical flange dimension into a common-normal parameter."
+      ]
+    },
+    {
+      "heading": "The order hidden by a table header",
+      "paragraphs": [
+        "Use column vectors and let $A_i$ map coordinates in frame $i$ into frame $i-1$. Write $X(a,\\alpha)$ for a translation along and rotation about the same local x-axis; define $Z(d,\\theta)$ analogously. Translation and rotation along a common axis commute. Factors about different axes generally do not. The indexing in Figure C.1 leads to the following factorization [1].",
+        "An alternative, often called standard DH, takes the preceding z-axis as the current joint axis and writes the row as $Z_iX_i$. One way to understand the relation is to expand the whole alternating sequence of fixed and joint blocks. Moving the row boundary past a fixed block changes whether that block ends the preceding row or starts the next one. The leading and trailing blocks must be handled as well. Swapping the order within every row while keeping the same numeric indices does something different.",
+        "For a direct geometric distinction, set the twist and axial offset to zero. In $Z_iX_i$ a transverse displacement of length $a$ contributes $(a\\cos\\theta_i,a\\sin\\theta_i,0)$ to the row translation. In $X_iZ_i$ it contributes $(a,0,0)$. At zero angle the translations agree; their angular derivatives there differ whenever $a$ is nonzero. This simple product identifies an error that a home-pose comparison cannot see [1] [2]."
+      ],
+      "equation": "A_i=X(a_{i-1},\\alpha_{i-1})Z(d_i,\\theta_i)",
+      "explanation": "The first block carries the preceding link geometry; the second contains motion about or along joint axis $i$. The subscript placement is part of this convention [1]."
+    },
+    {
+      "heading": "Which ambiguities belong to the geometry?",
+      "paragraphs": [
+        "For distinct parallel revolute axes, the perpendicular separation is fixed but the common normal can slide along the axes. Choosing a different height changes neighboring axial offsets. For intersecting nonparallel axes, the separation is zero, yet a transverse direction can be selected from the cross product of the axis directions. Coincident axes leave even more freedom: no displacement between the lines selects a unique transverse direction [1].",
+        "These cases have different consequences. An arbitrary sliding origin is a coordinate freedom. Two consecutive coaxial revolute joints with no intervening motion off the axis also create a physical ambiguity in endpoint observations: rotations about that line add. Increasing one coordinate and decreasing the other by the same amount preserves the terminal pose. Observing an intermediate link can distinguish configurations that the endpoint alone cannot.",
+        "Near parallelism creates a subtler problem. A unit normal obtained by dividing an axis cross product by its norm becomes sensitive to small direction errors as that norm approaches zero. In a planar section, two lines separated at a datum by a distance $b$ and converging at a small angle $\\epsilon$ meet a distance $b/\\tan\\epsilon$ away along the reference direction. A remote intersection can therefore produce large frame offsets for nearby hardware. The conclusion concerns parameter sensitivity; it does not imply that the physical arm has lost mobility."
+      ]
+    },
+    {
+      "heading": "An equivalence proof for intermediate frames",
+      "paragraphs": [
+        "Let $D_i$ map coordinates in a replacement link frame to the original link frame. If both frames are rigidly attached to the same link, $D_i$ is independent of joint configuration. Inserting these maps on either side of each relative transform gives the identity below. In the ordered product every interior $D_i$ meets its inverse and cancels. Only the endpoint changes survive [1] [2].",
+        "When the base and tool frames are fixed, the terminal product is identical for every configuration. If the endpoints were redefined, comparisons must first express both predictions in the same base and tool frames. This argument establishes a sufficient condition for equivalence. An arbitrary choice of $D_i$ need not leave every individual row expressible in DH form; the cancellation applies to general rigid transforms.",
+        "The condition that $D_i$ be constant matters. A mismatch in encoder sign or a missing gear relation changes how the link moves as the reported coordinate changes. A fitted endpoint transform may hide that mismatch at one posture. It cannot generally remove the resulting configuration dependence across independently varied joints."
+      ],
+      "equation": "A'_i=D_{i-1}^{-1}A_iD_i",
+      "explanation": "Here the prime denotes a replacement frame assignment. This change-of-coordinates identity follows from the ordered relative transforms in equation C.1 of [1]."
+    },
+    {
+      "heading": "What a software import actually promises",
+      "paragraphs": [
+        "The MathWorks fixed-transform interface accepts both conventions with the same argument ordering: length, twist, offset, angle. Its documentation places the fixed transform on different sides of the joint for the two options. It also states that the supplied angle is ignored for revolute joints and the supplied axial displacement is ignored for prismatic joints [3]. A correct parameter order therefore does not establish that an encoder zero offset survived the import.",
+        "Write a revolute model coordinate as $\\theta_i=s_iq_i+\\beta_i$, where $q_i$ is the encoder coordinate in radians, $s_i$ sets direction and $\\beta_i$ is the fixed angular offset. The model must account for that offset exactly once. One can compare the predicted joint line and direction under isolated joint motion with the intended geometry. A revolute motion leaves points on its axis fixed; a prismatic motion changes every downstream point by the same displacement without rotating its frame [1].",
+        "An independent representation helps when both implementations inherited the same table. Home screw axes obtained from physical joint lines and a separately specified home pose define a product-of-exponentials model [1]. Comparing derivatives as well as poses can distinguish a fixed endpoint discrepancy from a misplaced joint axis. Agreement between models built from the same mistaken drawing still cannot establish physical accuracy."
+      ]
+    },
+    {
+      "heading": "Conclusion: compare functions before parameters",
+      "paragraphs": [
+        "The meaningful object is the calibrated motion from reported joint coordinates to a defined tool frame. A common-normal length need not match a housing dimension, and a row boundary can shift without altering that motion. The decisive questions are which axis moves, where the fixed transforms sit and what happens to endpoint conventions.",
+        "For calibration, the unresolved issue is which discrepancies can actually be identified from the available measurements. Parallel-axis frame freedom and coaxial joint redundancy already give distinct reasons for nonunique parameters. Additional observations should be chosen according to which ambiguity they resolve, rather than according to the number of entries in the table."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Modern Robotics: Mechanics, Planning, and Control",
+      "url": "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf",
+      "locator": "Lynch and Park, 2017 preprint, Appendix C, especially C.1 and Figure C.1, and §4.1 on space screws."
+    },
+    {
+      "title": "Planning Algorithms: The homogeneous transformation matrix",
+      "url": "https://lavalle.pl/planning/node111.html",
+      "locator": "Steven M. LaValle, §3.3.2, equations 3.56–3.57 and Figures 3.16–3.17: serial chains and joint variables."
+    },
+    {
+      "title": "setFixedTransform — Set fixed transform properties of joint",
+      "url": "https://www.mathworks.com/help/robotics/ref/rigidbodyjoint.setfixedtransform.html",
+      "locator": "MathWorks, Robotics System Toolbox, Description and note on joint-dependent inputs for DH and modified DH."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Physical joint axes",
+      "Link frame choices",
+      "Tool pose"
+    ],
+    "caption": "Joint axes constrain the intermediate frames. Consistent changes of those frames cancel inside the chain, leaving the calibrated tool pose unchanged."
+  }
+}

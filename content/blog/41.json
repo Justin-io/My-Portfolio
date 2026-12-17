@@ -1,0 +1,73 @@
+{
+  "id": 41,
+  "title": "Auto-Data-Scientist: Where an Automated ML Pipeline Can Leak Answers",
+  "summary": "An AutoML design for tabular data keeps feature synthesis, Optuna trials and model selection inside the training boundary before export.",
+  "tags": [
+    "AutoML",
+    "Optuna",
+    "Model validation"
+  ],
+  "sections": [
+    {
+      "heading": "What is the pipeline allowed to know?",
+      "paragraphs": [
+        "Auto-Data-Scientist starts with a tempting idea: give a program a table and let it profile the columns, synthesize features, tune models and package a predictor. The hardest design choice comes before any of those operations. What information would have been available at the moment each prediction was needed?",
+        "A table of completed cases can contain fields that appear ordinary yet describe decisions made after the outcome. Neither a missingness report nor a list of highly predictive columns can establish when those fields became available. Record the prediction time, outcome window and unit of prediction in the task definition. Use them to decide whether evaluation requires later observations, previously unseen entities or both.",
+        "Profiling still has a useful job. It can flag constant columns, unusual ranges and categories with few observations. Once a profile determines which columns to drop or which transformation to use, that decision becomes part of training. Repeat it within the training portion of each split rather than selecting a feature set from the entire table."
+      ]
+    },
+    {
+      "heading": "A category that gives away the label",
+      "paragraphs": [
+        "Target encoding replaces a category with a statistic derived from outcomes in that category. Consider an unsmoothed category mean when a category occurs only once. Its mean equals the label of that row. Training on the encoded value would give the predictor information it could never obtain for a genuinely new case.",
+        "Smoothing toward an overall mean weakens this effect but can still leave a row influencing its own representation. Cross-fitting changes which labels enter the calculation. Divide the training rows into folds, calculate category statistics on the other folds and use those statistics to encode the omitted rows. The scikit-learn TargetEncoder documentation explicitly distinguishes this fit_transform operation from fitting and transforming the same data in separate calls [1].",
+        "For new rows, the encoder can use statistics fitted on the full training partition. Scikit-learn uses the training target mean for unseen categories [1]. Check the inner splits as carefully as the outer ones: excluding the current row is insufficient if its encoding can still see outcomes from the future."
+      ]
+    },
+    {
+      "heading": "Who evaluates the search?",
+      "paragraphs": [
+        "An Optuna study can select among feature recipes, tree depths and learning rates. Every trial that reads a validation score influences which candidate wins. Reporting the winning score as an independent estimate rewards the search for finding configurations that suit those particular validation rows. The scikit-learn nested cross-validation example demonstrates why an outer evaluation is useful [2].",
+        "Within each outer training partition, run the search using inner splits. Refit the chosen pipeline on that outer training partition and score it on the untouched outer rows. The resulting scores describe a selection procedure whose winners may differ across folds. If those scores guide another round of design changes, reserve a fresh evaluation for the revised procedure.",
+        "Sampling and stopping are separate decisions. Optuna’s tree-structured Parzen estimator proposes parameters. Median pruning and Hyperband are distinct ways to stop trials. The tutorial shows how an iterative objective reports intermediate results and checks whether to prune [3]. Compare trials at meaningful stages; a slow-starting learning schedule may look poor early even when it would finish well."
+      ]
+    },
+    {
+      "heading": "Package the transformations too",
+      "paragraphs": [
+        "Stacking adds another training boundary. Fit a combiner on predictions made for rows that the corresponding base learners did not train on. Keep this entire operation inside model selection and compare it with a single model under the same outer splits. The added complexity needs a demonstrated benefit.",
+        "Register the input schema, transformations, category fallback, model and decision rule together. ONNX can support serving without Python, but converter coverage varies and custom estimators may need additional work [4]. Before promotion, compare the exported pipeline with the training implementation on held-out inputs, including missing values and unseen categories. An export that omits the encoder changes what a column means, even if the model weights survive intact."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "TargetEncoder",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html",
+      "locator": "scikit-learn API, Notes on fit_transform, cross fitting and unknown categories."
+    },
+    {
+      "title": "Nested versus non-nested cross-validation",
+      "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
+      "locator": "scikit-learn model selection example, inner search and outer performance estimation."
+    },
+    {
+      "title": "Efficient Optimization Algorithms",
+      "url": "https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/003_efficient_optimization_algorithms.html",
+      "locator": "Optuna tutorial, sampling algorithms, pruning algorithms and Activating Pruners."
+    },
+    {
+      "title": "Model persistence",
+      "url": "https://scikit-learn.org/stable/model_persistence.html",
+      "locator": "scikit-learn user guide, summary of persistence methods and ONNX limitations."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Outer training split",
+      "Inner model selection",
+      "Outer evaluation"
+    ],
+    "caption": "Each outer training split contains the full search; its held-out rows evaluate the selected pipeline only after that search ends."
+  }
+}

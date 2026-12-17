@@ -1,0 +1,67 @@
+{
+  "id": 37,
+  "title": "What a release approval says about software quality",
+  "summary": "A release decision answers a narrower question than a quality review, especially when rejected work disappears from the record.",
+  "tags": [
+    "Quality assurance",
+    "Release governance",
+    "Software engineering"
+  ],
+  "sections": [
+    {
+      "heading": "The releases nobody sees",
+      "paragraphs": [
+        "A history of published software tells customers what became available. It can be a poor history of quality decisions. Work withheld because it failed to meet a commitment may vanish from that history, along with the cost of reconsidering it. A later reader sees a succession of approvals and has no basis for judging how much disagreement preceded them.",
+        "An instructive contrast comes from an industry that explicitly separates authority over individual releases from the review of quality standards over time. US drug manufacturing regulations give a quality control unit authority to approve or reject specified items and responsibility for decisions about drug products made under contract [1]. Software teams can borrow the distinction between producing work and owning a judgment about its acceptability. The pharmaceutical rules discussed here apply in their own domain; this comparison proposes no corresponding legal duty for software publishers."
+      ]
+    },
+    {
+      "heading": "Approval has a subject and a date",
+      "paragraphs": [
+        "A release approval answers a bounded question. Given a particular edition, a set of commitments and the evidence available at the time, was distribution justified? The answer can be reasonable even when later information changes the organization’s position. Without the original basis for the decision, hindsight makes it difficult to distinguish new information from an unexplained change in standards.",
+        "Section 211.192 distinguishes review before release from responsibilities that persist after distribution. It addresses unexplained discrepancies and failures to meet specifications, including written conclusions and follow-up, with attention to potentially related products or batches [2]. The useful analogy for software is temporal: publishing an edition ends one decision, while accountability for the assumptions behind it can continue.",
+        "Take a commitment about the duration of customer support. Approval may have depended on a supplier’s promise to maintain a shared component. If the promise changes, the relevant question extends to other editions that relied on it. The release dates alone cannot tell a successor which commitments shared that premise. A short explanation of the original decision can."
+      ]
+    },
+    {
+      "heading": "The denominator hidden in a release archive",
+      "paragraphs": [
+        "Imagine asking what share of release decisions resulted in approval. An archive that admits only published editions has already selected on the outcome. Every entry may truthfully show approval, yet the archive cannot distinguish a policy that refused many proposals from one that refused none. The missing population consists of decisions, not additional details about the successful releases.",
+        "The distinction becomes more subtle when a proposal returns for reconsideration. A proposal declined and later approved represents one eventual publication but two decisions. A count by proposal answers whether work ultimately reached users. A count by decision describes the burden of reconsideration. Neither count alone explains whether the policy was good. A refusal may reflect a valuable standard, an unclear requirement or a change of business priorities.",
+        "Section 211.180(e) requires records usable for at least annual evaluation of drug product quality standards. It calls for a representative review encompassing approved and rejected batches and consideration of other records such as complaints [3]. The important lesson for software is the choice of evidence. The regulatory calendar does not establish the right review interval for another industry."
+      ]
+    },
+    {
+      "heading": "A different question for the policy owner",
+      "paragraphs": [
+        "The release owner needs a defensible reason for a particular decision. The quality policy owner needs to know whether the reasons recur, whether commitments are understandable and whether later customer experience supports the judgments made. A record that distinguishes rejection, deferral and commercial cancellation makes those questions easier to answer without treating every delay as evidence of poor engineering.",
+        "The strongest reason to retain a declined proposal’s rationale is that it may contain the clearest account of what the organization values. A published edition shows where the line was passed. A reasoned refusal can explain where the line was drawn."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "21 CFR § 211.22 — Responsibilities of quality control unit",
+      "url": "https://www.law.cornell.edu/cfr/text/21/211.22",
+      "locator": "US FDA, 21 CFR §211.22(a), authority over approval, rejection and contracted work."
+    },
+    {
+      "title": "21 CFR § 211.192 — Production record review",
+      "url": "https://www.law.cornell.edu/cfr/text/21/211.192",
+      "locator": "US FDA, 21 CFR §211.192, production record review and written conclusions and follow-up for discrepancies."
+    },
+    {
+      "title": "21 CFR § 211.180 — General requirements",
+      "url": "https://www.law.cornell.edu/cfr/text/21/211.180",
+      "locator": "US FDA, 21 CFR §211.180(e)(1)–(2), periodic quality evaluation and records of approved and rejected batches."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Release decision",
+      "Decision history",
+      "Quality policy"
+    ],
+    "caption": "Retaining reasons for approvals and rejections gives a later quality review evidence about the policy behind individual decisions."
+  }
+}

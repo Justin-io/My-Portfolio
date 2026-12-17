@@ -1,0 +1,96 @@
+{
+  "id": 30,
+  "title": "At full reach: what a singular inverse kinematics solver can recover",
+  "summary": "The straight elbow separates three distinct limits on inverse kinematics: reachability, instantaneous motion and acceptable joint speed.",
+  "tags": [
+    "Inverse kinematics",
+    "Singularities",
+    "Damped least squares"
+  ],
+  "sections": [
+    {
+      "heading": "Why can a reachable target produce a zero step?",
+      "paragraphs": [
+        "Place the tip of a planar two-link arm at full extension and ask it to move a short distance straight back toward its base. The target lies inside the workspace. Nevertheless, a Jacobian pseudoinverse can return exactly zero motion. Adding damping can return the same zero. An outward request, which is geometrically impossible, produces the same local answer.",
+        "This distinction can be resolved by reading the analytical branches in Hauser [1] alongside the velocity and force interpretation in Modern Robotics [2] and the singular value analysis of Buss [3]. The first describes where the arm can go. The second describes velocities it can produce now. The third quantifies which components of a requested step a numerical method suppresses. The straight elbow exposes the limits of all three interpretations when used alone."
+      ]
+    },
+    {
+      "heading": "Where the two elbow branches meet",
+      "paragraphs": [
+        "Take positive link lengths $a,b$, shoulder angle $q_1$ and relative elbow angle $q_2$. Assume unrestricted revolute joints and ask for planar position only. The endpoint is the sum of vectors at angles $q_1$ and $q_1+q_2$. Squaring its distance $r$ from the shoulder eliminates the shoulder angle. The result gives the familiar annulus of reachable radii from $|a-b|$ to $a+b$ [1].",
+        "For an interior radius the two signs of the elbow sine generally yield two solutions modulo full turns. Choosing the shoulder angle then aligns the vector sum with the target direction. At the outer boundary both branches meet at the straight elbow. At the inner boundary with unequal lengths they meet in the folded posture. With equal lengths and a target at the origin, any shoulder angle works when the elbow folds fully. A formula asking for the direction of that zero vector has lost its meaning.",
+        "Joint limits can remove either branch without changing the analytical radius test. A required tip orientation adds another equation. A statement about the reachability of a point is consequently weaker than a statement about an admissible pose or a continuous path on one branch [1]."
+      ],
+      "equation": "r^2=a^2+b^2+2ab\\cos q_2",
+      "explanation": "The law of cosines here uses zero elbow angle for extension. Its dependence on the cosine explains why opposite bends can give the same radius [1]."
+    },
+    {
+      "heading": "A first-order map misses a second-order displacement",
+      "paragraphs": [
+        "Differentiate the endpoint coordinates. Each Jacobian column is perpendicular to the vector from its joint to the tip. Their signed area, the determinant of the planar position Jacobian, is $ab\\sin q_2$. When the links line up, both columns point along the same tangent line or one vanishes. The rank falls from two to one [1] [2].",
+        "An error vector along the extended arm is perpendicular to that entire column space. Its projection onto the space is zero. Among the joint steps that achieve this best linear fit, the pseudoinverse selects the one with smallest norm, namely zero. A positive quadratic penalty on the step makes zero the unique minimizer as well. The residual remains unchanged even for an inward target [3].",
+        "To see the missing motion, expand the cosine at extension and take the positive square root. The leading loss of radius is quadratic in elbow bend. A compensating shoulder turn keeps the tip on the original ray. Its leading term is $-bq_2/(a+b)$, obtained by canceling the first-order transverse displacement. A finite inward motion exists along either bend direction although its initial radial velocity is zero."
+      ],
+      "equation": "a+b-r=\\frac{ab}{2(a+b)}q_2^2+O(q_2^4)",
+      "explanation": "This expansion of the two-link radius relation [1] holds near $q_2=0$ in radians. The positive coefficient distinguishes inward from outward displacements that the linearized map treats identically."
+    },
+    {
+      "heading": "What damping buys near the boundary",
+      "paragraphs": [
+        "Away from exact extension, let $J$ map a small joint change $d$ into a task displacement. Minimize $\\|Jd-e\\|^2+\\lambda^2\\|d\\|^2$ for a desired displacement $e$ and positive damping parameter $\\lambda$. In the orthonormal coordinates of a singular value decomposition each mode is a scalar quadratic. Differentiation gives the gain below [3].",
+        "For a nonzero singular value $\\sigma$, the pseudoinverse gain is $1/\\sigma$. The damped gain instead peaks at $\\sigma=\\lambda$ with value $1/(2\\lambda)$ and tends to zero as leverage disappears. Multiplication by $\\sigma$ gives the fraction of requested task displacement achieved in the linear model. The unresolved fraction is $\\lambda^2/(\\sigma^2+\\lambda^2)$. A bounded joint step therefore comes with a specific directional error.",
+        "This also explains why a large condition number alone is an incomplete reason to reject a motion. A requested displacement with no component along the weak direction need not excite the large inverse gain. Conversely, a small radial demand can be expensive. A scalar damping parameter attenuates even well-supported modes. The treatment by Buss distinguishes this spectral issue from reducing an excessively large target displacement, which changes the request itself [3]."
+      ],
+      "equation": "g_\\lambda(\\sigma)=\\frac{\\sigma}{\\sigma^2+\\lambda^2}",
+      "explanation": "The gain multiplies a displacement component along a left singular vector to produce a step along its paired right singular vector. It assumes Euclidean norms in the chosen coordinates [3]."
+    },
+    {
+      "heading": "Is the singularity in the robot or the task?",
+      "paragraphs": [
+        "At full extension the planar arm still has a nonzero tangential velocity map. If only instantaneous transverse motion matters, the corresponding single row has full row rank. If a full planar pose is requested, two joints never span three independent task coordinates. Having fewer joints than task dimensions is a structural limitation; a singular configuration is one where the selected map loses rank relative to its attainable maximum [2].",
+        "The force interpretation provides a separate check. Equality of virtual work gives joint effort $J^Tf$ for endpoint force $f$. At extension an axial force lies in the nullspace of this transpose. The ideal linkage can transmit that load without joint torque from that force, as the Modern Robotics example illustrates [2]. This says nothing about allowable structural loads or elastic deflection. It also does not grant the ability to command arbitrary axial motion.",
+        "Scaling matters when the task includes both orientation and position or when joints mix translation and rotation. Dividing each task component by its accepted error and each joint step by a characteristic permitted step defines a dimensionless problem. Changing those scales changes the singular values and the meaning of damping. A norm penalty remains a soft preference; individual joint speed limits require an explicit bound or another feasibility test."
+      ]
+    },
+    {
+      "heading": "Choosing a response to a stalled iteration",
+      "paragraphs": [
+        "For the inward target a branch-aware analytic seed, where available, supplies the missing bend. A nonlinear search can instead evaluate finite candidate bends with the shoulder compensation derived above. The choice should respect joint limits and continuity from the preceding posture. For the outward target these same bends increase the radial error. An exact workspace test can reject that request before the solver is blamed [1].",
+        "Near extension the quadratic expansion implies that the bend needed for a small inward displacement scales as its square root. Demanding a nonzero constant inward speed starting exactly at extension would therefore require an unbounded initial bend rate along that ray. A path parameterization that begins with zero radial speed can change the rate requirement without changing the geometric path. This is a timing problem even after inverse positions have been found."
+      ]
+    },
+    {
+      "heading": "Conclusion: report what failed",
+      "paragraphs": [
+        "A zero step can mean an unreachable request, an inaccessible first-order direction or a reachable branch that needs a finite bend. The two-link derivation separates those cases explicitly. Damping provides a calculable trade between joint motion and residual error near singularity, but at exact extension it supplies no preference between elbow branches.",
+        "For a larger manipulator the open question is which alternative posture or time law preserves the task under its real limits. A useful solver report would distinguish the requested direction, predicted residual, active bounds and nonlinear error after a trial step. Those quantities explain more than an isolated condition number or convergence flag."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Robotic Systems: Inverse Kinematics",
+      "url": "https://motion.cs.illinois.edu/RoboticSystems/InverseKinematics.html",
+      "locator": "Kris Hauser, chapter 6, analytical two-link solutions, singularities and numerical IK."
+    },
+    {
+      "title": "5.3. Singularities",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-3-singularities/",
+      "locator": "Northwestern University, Modern Robotics transcript: rank and the extended planar arm under horizontal load."
+    },
+    {
+      "title": "Introduction to Inverse Kinematics with Jacobian Transpose, Pseudoinverse and Damped Least Squares Methods",
+      "url": "https://www.math.ucsd.edu/~sbuss/ResearchWeb/ikmethods/iksurvey.pdf",
+      "locator": "Samuel R. Buss, 2009, singular value decomposition analysis of pseudoinverse and damped least squares."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Elbow geometry",
+      "Weak direction",
+      "Residual motion"
+    ],
+    "caption": "As the elbow straightens, radial motion loses first-order leverage. Damping limits joint motion by leaving more of the requested radial displacement unresolved."
+  }
+}

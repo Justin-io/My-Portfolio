@@ -1,0 +1,79 @@
+{
+  "id": 50,
+  "title": "Why a high-priority FreeRTOS task can still finish late",
+  "summary": "A shared sensor bus on an STM32 illustrates the difference between becoming ready, getting processor time and meeting a deadline.",
+  "tags": [
+    "FreeRTOS",
+    "STM32",
+    "Scheduling"
+  ],
+  "sections": [
+    {
+      "heading": "The scheduler only chooses among ready tasks",
+      "paragraphs": [
+        "Suppose a classroom data logger has to timestamp a sensor reading, refresh a display and occasionally save a record. Giving the sensor task the highest priority sounds like a reasonable way to protect its deadline. Now suppose the display and sensor share a peripheral. The display task has already started a transfer when the reading becomes due. Which task needs processor time most urgently?",
+        "In a preemptive single-core FreeRTOS configuration, the scheduler selects from the highest priority ready list [1]. A sensor task blocked on a mutex is absent from that contest. Until the owner releases the peripheral, the fastest route to completing the urgent work may involve running the display task."
+      ]
+    },
+    {
+      "heading": "Follow a priority inversion through three tasks",
+      "paragraphs": [
+        "Give the display task low priority, the recording task medium priority and the sensor task high priority. The display task holds the bus mutex. The sensor wakes, requests the mutex and blocks. Without priority inheritance, a ready recorder can now run ahead of the display. Although the recorder never touches the bus, it extends the sensor’s wait by delaying the one task able to release the bus.",
+        "FreeRTOS mutex inheritance addresses this dependency by temporarily raising the owner’s priority in the relevant case [1]. The recorder can no longer keep preempting that owner merely because it outranks the display’s ordinary priority. The transfer itself still takes time. If the owner is asleep waiting for hardware, a higher priority cannot make the peripheral finish sooner.",
+        "Nested ownership complicates this picture. In the kernel’s normal mutex-release path, restoration of the base priority depends on the count of mutexes still held [1]. Releasing the bus while retaining an unrelated mutex can therefore leave a task elevated. Review the whole interval of ownership, including error paths, before assuming that another task will resume immediately."
+      ]
+    },
+    {
+      "heading": "Where the tick fits on an STM32",
+      "paragraphs": [
+        "For an STM32 using the GCC Cortex-M4F port, the kernel source separates the SysTick handler from PendSV. The tick handler advances kernel time and can request a switch. The PendSV handler saves task context, calls the scheduler and restores context. It includes conditional work for floating-point state [2]. A tick period is neither the duration of this work nor a bound on the time from an external event to completion.",
+        "An interrupt can make a task ready between ticks. Whether a switch follows promptly depends on the interrupt path, the scheduling request and when the processor can service PendSV. Interrupt masking and other interrupt work matter. In a timing trace, distinguish the physical event, the ready transition, first execution and final completion. A trace beginning at task entry misses the first two intervals entirely."
+      ]
+    },
+    {
+      "heading": "Build a time budget without counting a delay twice",
+      "paragraphs": [
+        "Start with the interval after the task becomes ready. Mark the time it runs, the time it is blocked, and the time it is ready but another activity occupies the core. If a recorder runs while the sensor is blocked, charge that interval once to blocking. Counting it again as ready-time interference makes the explanation inconsistent."
+      ],
+      "equation": "R=J+C+B+W",
+      "explanation": "For one event, $J$ is the delay to initial readiness, $C$ the task’s own running time, $B$ its subsequent blocked time and $W$ its remaining ready-but-not-running time. This partition of elapsed time uses the task states in [1]; it is not a worst-case bound."
+    },
+    {
+      "heading": "Keep the deadline path small enough to explain",
+      "paragraphs": [
+        "If only the latest event matters, a task notification may be sufficient. If every reading must be retained, a queue or another storage policy needs capacity and an explicit response to overflow. A notification has state in the receiving task [1]; signaling that data exists does not preserve a history of samples.",
+        "Memory allocation deserves similar scrutiny. FreeRTOS heap_4 combines adjacent free blocks but searches a free list [3]. Heap_5 additionally supports separate memory regions [4]. Neither feature establishes a fixed allocation time. Moving buffer allocation to initialization removes that search from a recurring measurement path. The remaining deadline argument still needs bounds on resource ownership, execution and competing work for the actual firmware configuration."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "FreeRTOS Kernel: tasks.c",
+      "url": "https://raw.githubusercontent.com/FreeRTOS/FreeRTOS-Kernel/main/tasks.c",
+      "locator": "FreeRTOS-Kernel, main branch, taskSELECT_HIGHEST_PRIORITY_TASK, xTaskPriorityInherit, xTaskPriorityDisinherit and task notification state."
+    },
+    {
+      "title": "FreeRTOS Kernel: GCC ARM_CM4F port.c",
+      "url": "https://raw.githubusercontent.com/FreeRTOS/FreeRTOS-Kernel/main/portable/GCC/ARM_CM4F/port.c",
+      "locator": "FreeRTOS-Kernel, main branch, xPortSysTickHandler and xPortPendSVHandler, including floating-point context handling."
+    },
+    {
+      "title": "FreeRTOS Kernel: heap_4.c",
+      "url": "https://raw.githubusercontent.com/FreeRTOS/FreeRTOS-Kernel/main/portable/MemMang/heap_4.c",
+      "locator": "FreeRTOS-Kernel, portable/MemMang, pvPortMalloc and prvInsertBlockIntoFreeList."
+    },
+    {
+      "title": "FreeRTOS Kernel: heap_5.c",
+      "url": "https://raw.githubusercontent.com/FreeRTOS/FreeRTOS-Kernel/main/portable/MemMang/heap_5.c",
+      "locator": "FreeRTOS-Kernel, portable/MemMang, usage notes and vPortDefineHeapRegions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Event arrives",
+      "Task becomes ready",
+      "Work completes"
+    ],
+    "caption": "Release delay precedes readiness, while processor competition and resource waits can extend the remaining time to completion."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": 28,
+  "title": "What would a Majorana braid prove?",
+  "summary": "Exchanging Majorana modes in opposite sequences tests a different property from finding a near-zero-energy state in a nanowire.",
+  "tags": [
+    "Anyons",
+    "Majorana modes",
+    "Topological computing"
+  ],
+  "sections": [
+    {
+      "heading": "When the order of exchanges matters",
+      "paragraphs": [
+        "Exchange two identical particles and then exchange one of them with a third. Repeat the experiment from the same initial state but reverse the order of those two operations. Can a measurement tell which sequence took place? For the non-Abelian anyons proposed for topological computing, an appropriate preparation and readout can make the answer yes [1].",
+        "In two dimensions paths winding around other particles cannot generally be straightened without a crossing. The trajectories form a braid. If each exchange merely multiplies a state by a phase, the phase factors commute. Non-Abelian exchange instead acts within a space of distinguishable states that share the same energy in the ideal limit. Rotations within this space can depend on order. The braid performs an operation; the shared state holds the information between operations [1]."
+      ]
+    },
+    {
+      "heading": "Why use four Majorana modes?",
+      "paragraphs": [
+        "Consider the idealized ends of a topological superconducting wire. Pair two Majorana operators into an ordinary fermionic mode. That mode can be empty or occupied, but these two possibilities have opposite fermion parity. If the total parity is fixed and this is the only pair, only one possibility remains. There is no two-state system left to manipulate [2].",
+        "Now take four Majoranas, grouped into two pairs. In the even sector both pairs can be empty or both occupied. Those alternatives supply a qubit without changing total parity. Measuring only the total parity always returns the same answer. To learn the encoded bit in this basis one must resolve the parity of a pair. The difference between those measurements is essential when interpreting a device demonstration [1] [2]."
+      ]
+    },
+    {
+      "heading": "Working through two braids",
+      "paragraphs": [
+        "For an ideal exchange, choose an orientation and ignore a common phase. The operator below follows because distinct Majoranas anticommute and each squares to the identity. Their product therefore squares to minus the identity, so the exponential has the same sine and cosine expansion as a rotation [2].",
+        "Call the products for neighboring exchanges $A=\\gamma_1\\gamma_2$ and $B=\\gamma_2\\gamma_3$. Multiplying in one order gives $AB=\\gamma_1\\gamma_3$. Reversing the order gives $BA=-\\gamma_1\\gamma_3$. In the two complete exchange sequences the identity, $A$ and $B$ terms stay the same while the cross term changes sign. The difference cannot be absorbed into an overall phase.",
+        "An order test should therefore choose a measurement sensitive to that term. Merely checking the conserved total parity after each sequence would miss it. Even observing two noncommuting rotations would leave a question about protection: ordinary qubit controls can produce noncommuting rotations too. A stronger test asks how the result changes as the path and timing vary while the braid stays fixed [1]."
+      ],
+      "equation": "U_{ij}=\\frac{1+\\gamma_i\\gamma_j}{\\sqrt{2}}",
+      "explanation": "Here $\\gamma_i$ and $\\gamma_j$ are distinct self-adjoint Majorana operators. Reversing the exchange orientation gives the inverse unitary in this convention [2]."
+    },
+    {
+      "heading": "Which experiment answers which question?",
+      "paragraphs": [
+        "Alicea and colleagues proposed using junctions between wires to move modes around one another, bypassing the impossibility of passing on a single line without meeting [2]. The intended protection relies on keeping the modes separated and avoiding excitations across the energy gap. Residual overlap can split the encoded levels, accumulating an unwanted relative phase during a slow operation. Uncontrolled transfer of a fermion can even change parity [1] [3].",
+        "Tunneling spectroscopy probes a different property. A peak near zero voltage can indicate an accessible low-energy state. Prada and colleagues describe how ordinary Andreev bound states can give persistent near-zero features without a bulk topological transition [3]. A peak alone cannot identify a braid or establish how well a qubit retains its state.",
+        "There is experimental evidence for non-Abelian behavior in another setting. Iqbal and colleagues used a circuit on 27 trapped-ion qubits to prepare a state with $D_4$ topological order and probed braiding through interferometry [4]. That experiment concerns excitations of the prepared many-body state. It does not establish that semiconductor wire ends host protected Majorana modes.",
+        "Even ideal Majorana exchanges have a computational limit. The Ising-type braids discussed by Nayak and colleagues cannot approximate every desired gate [1]. A processor needs additional resources for universal logic, and the errors in those operations count just as much as errors during the exchanges."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Non-Abelian Anyons and Topological Quantum Computation",
+      "url": "https://arxiv.org/abs/0707.1889",
+      "locator": "Nayak et al. (2007 preprint), non-Abelian exchange, four Ising anyons and limits of braiding gates, pp. 52–53 of the preprint."
+    },
+    {
+      "title": "Non-Abelian statistics and topological quantum information processing in 1D wire networks",
+      "url": "https://arxiv.org/abs/1006.4395",
+      "locator": "Alicea et al. (2010 preprint), proposed gate-controlled transport, fusion and exchange in wire networks."
+    },
+    {
+      "title": "From Andreev to Majorana bound states in hybrid superconductor-semiconductor nanowires",
+      "url": "https://arxiv.org/abs/1911.04512",
+      "locator": "Prada et al. (2019 preprint), Andreev levels, zero-bias peaks and robust zero modes without a bulk topological transition."
+    },
+    {
+      "title": "Non-Abelian Topological Order and Anyons on a Trapped-Ion Processor",
+      "url": "https://arxiv.org/abs/2305.03766",
+      "locator": "Iqbal et al. (2023 preprint), 27-qubit trapped-ion preparation of D4 order and Borromean-ring interferometry."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Fixed total parity",
+      "Ordered exchanges",
+      "Joint readout"
+    ],
+    "caption": "A fixed-parity encoding allows distinct exchange sequences to act on the same qubit. A suitable joint measurement can distinguish the resulting states."
+  }
+}

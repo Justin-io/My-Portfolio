@@ -1,0 +1,67 @@
+{
+  "id": 1,
+  "title": "How a quantum repeater connects two distant memories",
+  "summary": "Entanglement swapping joins short quantum links, but classical messages still tell the endpoints which state they share.",
+  "tags": [
+    "Quantum networking",
+    "Entanglement",
+    "Key distribution"
+  ],
+  "sections": [
+    {
+      "heading": "What arrives at the far end?",
+      "paragraphs": [
+        "A successful transfer across a quantum network can leave the receiver holding a qubit even though no single photon made the whole journey. To see how, separate two jobs that an ordinary network often performs together: preparing a connection and carrying a particular message. In one design for a quantum internet, the connection itself is a physical resource that the application consumes [1].",
+        "The resource is a Bell pair, two qubits in a particular kind of entangled state. For one such state, measuring both qubits in the usual zero-or-one basis gives matching outcomes. Either end alone sees a random bit. The matching becomes apparent when the two records are compared. A sender cannot choose which random result the receiver will see. That distinction between correlation and control is why the network still needs ordinary communication [1]."
+      ]
+    },
+    {
+      "heading": "Why a stronger signal will not do",
+      "paragraphs": [
+        "With increasing length of optical fiber, fewer photons arrive. A classical receiver can decide which symbol was sent and prepare a fresh signal for the next span. Applied to an arbitrary unknown qubit, a measurement in a chosen basis can destroy precisely the superposition that the receiver was supposed to preserve. The no-cloning theorem rules out a universal machine for making perfect copies to keep in reserve [1].",
+        "One way around loss is to try shorter links separately. A successful link can be announced by a classical signal, a process called heralding. If its neighbor is still trying, the successful link needs somewhere to wait. A quantum memory buys time, but its stored state can deteriorate. Shortening the spans introduces more places to store and manipulate qubits, so the number of spans alone tells us little about useful performance [1]."
+      ]
+    },
+    {
+      "heading": "Follow four qubits through one swap",
+      "paragraphs": [
+        "Call the endpoints Alice and Bob. A repeater holds two memories. Its left memory shares a Bell pair with Alice; its right memory shares another with Bob. At this stage Alice and Bob do not share a Bell pair with each other. The repeater now makes a joint measurement of its two local qubits in the Bell basis [1].",
+        "In the ideal successful case, the outcome tells us which Bell state describes the two distant qubits. There are four possibilities. The repeater can describe the result in two classical bits. Once the result reaches the endpoints, they can account for the corresponding correction. Without that information they cannot simply assume the pair is in their preferred state. The middle qubits have been measured; the two original links are spent [1].",
+        "Teleportation is a separate use of that newly shared pair. Alice makes a joint measurement on her half and a qubit carrying the state she wants to send. Bob needs the outcome of this second measurement to reconstruct the state. Alice keeps no independent copy, and Bob cannot complete the transfer faster than the classical message can arrive [1]."
+      ]
+    },
+    {
+      "heading": "What a key distribution experiment establishes",
+      "paragraphs": [
+        "Quantum key distribution has a narrower goal: establish shared secret bits. In the account by Scarani and colleagues, the participants also need an authenticated classical channel. They estimate channel characteristics from data, reconcile differences in their records and use privacy amplification to shorten the result according to the secrecy analysis. If the evidence does not support a secret key, the protocol can abort. An error is not an instant notification of an observer; ordinary noise matters too [2].",
+        "Liao and colleagues reported satellite-to-ground decoy-state key distribution over distances up to 1,200 kilometres. The distance refers to the link between satellite and ground. The experiment addresses the loss problem by changing the transmission path. It does not establish that two remote processors can request a stored Bell pair through a chain of repeaters [3].",
+        "That is the question to ask of a distance record: what did the endpoints have when the experiment ended? A pair of matching secret strings can serve a cryptographic application. A pair of entangled memories can support a later teleportation operation. The applications place different demands on what survives the journey [1] [2]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 9340: Architectural Principles for a Quantum Internet",
+      "url": "https://www.rfc-editor.org/rfc/rfc9340.html",
+      "locator": "Kozlowski et al., IRTF, 2023. Sections 4.1–4.4, especially 4.3 on teleportation and 4.4.2 on swapping."
+    },
+    {
+      "title": "The Security of Practical Quantum Key Distribution",
+      "url": "https://arxiv.org/pdf/0802.4155",
+      "locator": "Scarani et al., 2009. Protocol steps, parameter estimation and privacy amplification (§III.B.1)."
+    },
+    {
+      "title": "Satellite-to-ground quantum key distribution",
+      "url": "https://arxiv.org/abs/1707.00542",
+      "locator": "Liao et al., 2017. Abstract: low-Earth-orbit decoy-state link and maximum reported distance."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Two short Bell pairs",
+      "Joint measurement",
+      "Remote Bell pair"
+    ],
+    "caption": "A successful joint measurement consumes the two local links; its classical outcome identifies the Bell state shared by the remote memories."
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": 1,
+  "title": "What dimension means in a module lattice",
+  "summary": "Expanding polynomial maps into integer coordinates reveals which symmetries survive reduction modulo a prime and why rank alone is misleading.",
+  "tags": [
+    "Module lattices",
+    "Cyclotomic rings",
+    "Polynomial arithmetic"
+  ],
+  "sections": [
+    {
+      "heading": "How can three coordinates describe 768 coefficients?",
+      "paragraphs": [
+        "ML-KEM-768 uses a square matrix with just three rows and columns. Each entry, however, represents a polynomial with 256 coefficients. Counting entries gives the shape of a linear map over a ring; counting coefficients gives its shape over a finite field. Neither count alone identifies the dimension of every lattice associated with the scheme [1] [2].",
+        "This article constructs one such lattice explicitly. The construction explains why the expanded matrix contains far fewer degrees of freedom than its dimensions suggest, and why that saving persists even when an implementation changes coordinates. Comparing the arithmetic of ML-KEM and ML-DSA then exposes a limitation of the geometric picture: two systems can share a polynomial degree and still require different multiplication rules in their transform domains [2] [3]."
+      ]
+    },
+    {
+      "heading": "Which object is actually a lattice?",
+      "paragraphs": [
+        "A Euclidean lattice consists of integer combinations of linearly independent real vectors. It is discrete: there is a positive minimum distance between distinct points. A module admits scalar multiplication by a ring, whose elements need not all be invertible even when nonzero. Langlois and Stehlé study lattices with this additional action through embeddings of modules over rings of integers. Their treatment gives a geometric setting for problems involving short vectors [1].",
+        "For a more concrete construction, take the integer polynomial ring modulo $X^n+1$, with $n$ a power of two. Call this ring $R$. Every element has a unique representative of degree below $n$ because the defining polynomial is monic. Its coefficients identify the additive group of $R$ with the integer grid in $n$ dimensions. A free module of rank $k$ over this ring therefore has $nk$ integer coordinates. This count follows by expanding each entry in the basis of successive powers of $X$ [1] [4].",
+        "Reducing each coefficient modulo a prime $q$ produces a finite ring $R_q$. The vectors exchanged or manipulated in a specification inhabit finite spaces of this kind. Drawing their representatives as points in a box can be useful, but addition wraps around the box. A nonzero finite additive group cannot itself be a subgroup of Euclidean space under ordinary addition: repeated addition of any nonzero real vector gives infinitely many points. An explicit lift resolves this distinction."
+      ]
+    },
+    {
+      "heading": "Where do the repeated matrix entries come from?",
+      "paragraphs": [
+        "Multiplying by $X$ advances each coefficient one place. The last coefficient wraps to the first position with its sign reversed, since $X^n=-1$. In coefficient coordinates this operation is a signed permutation $S$. Applying it $n$ times negates the vector. An arbitrary polynomial multiplier is consequently a weighted sum of powers of a single matrix [2] [4].",
+        "The first column is the coefficient vector of $a$. The next is that vector shifted by $S$, and all remaining columns follow by repetition. Thus $n$ independent field elements determine a block containing $n^2$ positions. For a matrix with $r$ rows and $k$ columns over the polynomial ring, expansion produces $nr$ rows and $nk$ columns. The unrestricted polynomial entries require $nrk$ scalars, whereas a general field matrix of the expanded shape would require $n^2rk$.",
+        "For the square ML-KEM-768 map, those counts are 2,304 and 589,824 respectively. These are algebraic counts before accounting for sampling. The standard goes further by regenerating the public matrix from a 32-byte seed. That second saving depends on a deterministic expansion algorithm. A seed indexes a restricted family of matrices; it cannot losslessly encode every possible matrix with 2,304 freely chosen residues [2]."
+      ],
+      "equation": "M_a=\\sum_{j=0}^{n-1}a_j S^j",
+      "explanation": "Here $a_j$ is coefficient $j$ of the multiplier $a$. The matrix $M_a$ implements multiplication by $a$; reducing its entries modulo $q$ gives the finite version of the same map [4]."
+    },
+    {
+      "heading": "How does a modular equation give an infinite discrete set?",
+      "paragraphs": [
+        "Fix a matrix $A$ over $R_q$ and collect all integer polynomial vectors whose reductions map to zero. This inverse image is closed under addition and subtraction. It also contains every vector with coordinates divisible by $q$, so it spans the entire ambient real space. Since it sits inside the integer grid, it is discrete. These two observations establish full lattice rank without assuming that the finite matrix has independent rows [1].",
+        "For any polynomial $b$, commutativity gives $A(bx)=b(Ax)$. Hence the lift is stable under the ring action. In particular, shifting every polynomial block simultaneously by $S$ preserves membership and Euclidean length. Shifting just one block need not preserve the sum in a row. The symmetry belongs to the whole relation.",
+        "An additional count separates rank from density. If the expanded field map has rank $s$, its image has $q^s$ elements. Two integer inputs have the same image exactly when their difference belongs to the kernel lattice. There are consequently $q^s$ cosets in the integer grid. Increasing $s$ changes this index without changing the ambient dimension. A nonzero target in the image selects a translated coset, generally missing the origin, rather than a new kernel."
+      ],
+      "equation": "\\Lambda_A=\\{x\\in R^k:Ax=0\\bmod q\\}",
+      "explanation": "The equation uses reduction before multiplication by $A$. This particular kernel lattice has integer rank $nk$ and is one way to express the short-relation problem of Definition 3.5 in [1]."
+    },
+    {
+      "heading": "Why do the two standards transform differently?",
+      "paragraphs": [
+        "Both standards use $n=256$. ML-DSA works modulo 8,380,417, where a primitive 512th root of unity exists. The 256 odd powers of such a root are distinct roots of $X^{256}+1$. Evaluation at them turns multiplication into independent scalar products. ML-KEM uses 3,329; its multiplicative group has order 3,328, divisible by 256 but not by 512. Its transform instead produces 128 quadratic components, each retaining a two-coefficient multiplication [2] [3].",
+        "The distinction follows from the available roots, not from module rank. In both cases the transform reorganizes the same number of field coordinates. It preserves the ring operations through the specified product rule. It does not promise to preserve the ordinary length of centered coefficient representatives. A shortness condition in coefficient coordinates must therefore be interpreted in the representation specified for that condition [2] [3]."
+      ]
+    },
+    {
+      "heading": "Does a different embedding preserve shortness?",
+      "paragraphs": [
+        "There is a useful exception to the general warning about changes of coordinates. For the power-of-two ring over the integers, evaluate a polynomial at all $n$ complex roots of $X^n+1$. Each root has modulus one. In the squared length of the resulting vector, the cross term for distinct powers $i$ and $j$ vanishes: summing the roots raised to $i-j$ gives a geometric series with sum zero. A diagonal term instead contributes $n$ copies of the squared coefficient [1].",
+        "After normalization the two Euclidean lengths agree. That reasoning uses complex conjugation and absolute value. The finite transform in a cryptographic implementation has neither this real-valued metric nor this interpretation of its outputs. Calling both maps evaluation is accurate, but it does not transfer the length identity to centered residues."
+      ],
+      "equation": "\\sum_{u^n=-1}|a(u)|^2=n\\sum_j|a_j|^2",
+      "explanation": "The sum on the left uses every complex root, counting both members of each conjugate pair. This is the power-of-two case of the embedding framework in [1]."
+    },
+    {
+      "heading": "What remains after the dimension count?",
+      "paragraphs": [
+        "At rank one, the module setting includes the ideal-lattice case. Taking the base ring to be the integers instead removes the extra polynomial symmetry. The reductions in Langlois and Stehlé relate specified problems across this landscape under hypotheses on distributions, moduli and approximation factors. They do not rank arbitrary finite parameter sets by the product of degree and rank [1].",
+        "The unresolved comparison for any proposed change of ring is which geometric and distributional guarantees survive that change. The calculation here establishes exactly where structure enters: the columns of each block share a generating vector, and the lifted kernel inherits simultaneous rotations. It gives a reason for compact arithmetic and a precise object for further analysis. A concrete security estimate requires additional evidence about the problem posed on that object."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Worst-Case to Average-Case Reductions for Module Lattices",
+      "url": "https://perso.ens-lyon.fr/damien.stehle/downloads/MSIS.pdf",
+      "locator": "Langlois and Stehlé, §§2–4, Definitions 3.5 and 4.6, Theorems 3.6 and 4.7 (author manuscript)"
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203 (2024), §§2.4, 3–8, Tables 1–3, Algorithms 13–21 and Appendix C"
+    },
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "locator": "NIST FIPS 204 (2024), §§2.4–2.5, 3–6, Tables 1–2, Algorithms 6–8, 20–21, §§7.4–7.6 and Appendix C"
+    },
+    {
+      "title": "CRYSTALS-Kyber Algorithm Specifications and Supporting Documentation (version 3.02)",
+      "url": "https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf",
+      "locator": "Avanzi et al. (2021), §§1.1–1.4 and design rationale on Module-LWE"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Polynomial action",
+      "Coefficient blocks",
+      "Integer lattice"
+    ],
+    "caption": "Multiplication by a polynomial acts through structured blocks, whose modular kernel lifts to a lattice closed under that same action."
+  }
+}

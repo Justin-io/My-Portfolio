@@ -1,0 +1,70 @@
+{
+  "id": 29,
+  "title": "From polarizer angles to a Bell test: which trials count?",
+  "summary": "The CHSH calculation predicts a precise pattern of polarization correlations, but a credible test also needs a rule for missing detections.",
+  "tags": [
+    "Bell inequalities",
+    "CHSH",
+    "Polarization"
+  ],
+  "sections": [
+    {
+      "heading": "Start with a missing photon",
+      "paragraphs": [
+        "Two distant observers turn polarization analyzers to independently chosen angles. Each analyzer has two outputs, labeled plus and minus. On a trial when both sides detect a photon, agreement scores $+1$ and disagreement scores $-1$. But suppose only one detector fires. Does that trial belong in the analysis?",
+        "The answer depends on the inequality and the protocol. The familiar classroom calculation assumes a binary result on each side for every trial. A real optical test must justify how it handles losses. Dropping all incomplete pairs can select different populations at different angles, precisely where a Bell test needs a fair comparison [1]."
+      ]
+    },
+    {
+      "heading": "Why the local limit is two",
+      "paragraphs": [
+        "Alice can choose $a$ or $a'$, Bob can choose $b$ or $b'$. Let $E(a,b)$ be the mean product for that pair of settings. For complete binary data, add the counts of $++$ and $--$, subtract the counts of $+-$ and $-+$, then divide by the total count for that setting pair. Repeat separately for the other three pairs [1].",
+        "Consider a local model in which shared information is distributed independently of the setting choices. Given that information, each side’s response depends only on its own setting and local randomness. We can include random seeds in the description, so it suffices to consider four fixed possible responses $A,A',B,B'$, each a sign.",
+        "For a single response table the expression below becomes $A(B-B')+A'(B+B')$. If Bob’s signs agree, the first bracket vanishes; if they disagree, the second vanishes. The other bracket is always plus or minus two. Averaging these tables using the same distribution for all four settings gives $|S|\\leq2$ [1]. This last averaging step explains why selection of trials matters."
+      ],
+      "equation": "S=E(a,b)-E(a,b')+E(a',b)+E(a',b')",
+      "explanation": "This is one sign convention for the Clauser–Horne–Shimony–Holt statistic. Relabeling settings moves the minus sign without changing the local bound [1]."
+    },
+    {
+      "heading": "Four angles that break the bound",
+      "paragraphs": [
+        "Take the equal, in-phase superposition of both photons horizontally polarized and both vertically polarized. For linear analyzers the amplitude for both plus outcomes is proportional to $\\cos a\\cos b+\\sin a\\sin b$, or $\\cos(a-b)$. Including the normalization and the equally likely double-minus result gives total agreement probability $\\cos^2(a-b)$. Subtracting disagreement gives $E=\\cos(2(a-b))$.",
+        "Set Alice’s angles to zero and 45 degrees, Bob’s to 22.5 and 67.5 degrees. In the displayed order the correlations are $q,-q,q,q$, where $q=1/\\sqrt{2}$. The subtraction turns the negative correlation into a positive contribution. The ideal result is $4q=2\\sqrt{2}$, the quantum maximum [1]. It is a prediction for a particular state and settings, not a target every entangled pair must reach.",
+        "Alice alone still sees either sign with equal probability for this state, whatever Bob chooses. They discover the angle dependence by comparing records. The correlations do not give Bob a way to transmit a chosen message through Alice’s local data [1]."
+      ]
+    },
+    {
+      "heading": "Two experimental answers to the missing trial",
+      "paragraphs": [
+        "Shalm and colleagues used entangled photons, fast setting choices and separated measurement stations. Their version of the Clauser–Horne inequality explicitly includes probabilities for a detection on only one side, alongside joint detections [2]. A lone click therefore enters the statistical test. The timing also matters: a remote setting choice must be outside the region from which a light-speed influence could reach the other outcome in time.",
+        "Hensen and colleagues used a different design. A heralding event identified a trial involving distant electron spins, and efficient spin readout supplied the binary results. Across 245 trials at a separation of 1.3 kilometers they reported $S=2.42\\pm0.20$ and a null-test probability of $0.039$ allowing for device memory [3]. That probability describes how surprising a result at least this extreme would be under the tested local model. It is not the probability that locality is true.",
+        "Both experiments confront local explanations under explicit assumptions. Neither measures a speed of wavefunction collapse. Their most revealing difference lies in the data sheet: one records single detections in its inequality, while the other establishes which trials count before reading out the spins."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Bell nonlocality",
+      "url": "https://arxiv.org/abs/1303.2849",
+      "locator": "Brunner et al. (2013 preprint), CHSH inequality (4), local correlations, quantum bounds and detection loophole."
+    },
+    {
+      "title": "A strong loophole-free test of local realism",
+      "url": "https://arxiv.org/abs/1511.03189",
+      "locator": "Shalm et al. (2015), Eq. (1), Clauser–Horne detection events, trial timing and hypothesis test."
+    },
+    {
+      "title": "Experimental loophole-free violation of a Bell inequality using entangled electron spins separated by 1.3 km",
+      "url": "https://arxiv.org/abs/1508.05949",
+      "locator": "Hensen et al. (2015), abstract, event-ready electron-spin readout, 245 CHSH trials and reported null test."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Setting pairs",
+      "Trial outcomes",
+      "Bell statistic"
+    ],
+    "caption": "Each setting pair defines a group of trials. The rule for recording outcomes, including missing detections, determines which Bell statistic the experiment can support."
+  }
+}

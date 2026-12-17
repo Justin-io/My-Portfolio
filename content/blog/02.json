@@ -1,0 +1,62 @@
+{
+  "id": 2,
+  "title": "Zero trust: what does permission to open one file buy?",
+  "summary": "A resource-level access decision depends on the requested operation, the available evidence and where the system can enforce it.",
+  "tags": [
+    "Zero trust",
+    "Access control",
+    "Systems design"
+  ],
+  "sections": [
+    {
+      "heading": "Start with the verb",
+      "paragraphs": [
+        "Opening a document, changing its contents and granting another person access are three different operations. They might appear in the same window and use the same connection. If the only decision a security system makes is whether the user may reach the document server, where does the distinction between those operations get enforced?",
+        "NIST’s zero trust architecture starts with the resource. Being on the office network or using a company-owned computer does not by itself confer trust. The architecture calls for access to individual resources on a per-session basis, with the privileges needed for the task. A network boundary can still be useful. It just cannot answer every question about what an application should allow [1]."
+      ]
+    },
+    {
+      "heading": "Read a decision from left to right",
+      "paragraphs": [
+        "Consider read-only access to a shared document. The relevant facts could include the requester’s identity, membership in the group allowed to read the document, the document’s classification and whether the device meets a management requirement. A successful sign-in helps establish who is asking. It does not establish membership, and membership alone says nothing about the device’s current condition [1].",
+        "NIST separates three logical jobs. A policy engine weighs evidence against the rule and decides whether access should be granted, denied or revoked. A policy administrator arranges for the decision to take effect. A policy enforcement point enables, monitors and can end the connection. Those names describe responsibilities; a deployment need not buy three separate products [1].",
+        "Now follow the request through to the application. A gateway might be able to admit the user to the service but have no way to distinguish reading from sharing. The application can make that distinction because it knows the document and the operation. To promise read-only access, the design needs an enforcement point with that understanding. Hiding a menu item is a presentation choice, not a decision about whether the service may perform the operation."
+      ]
+    },
+    {
+      "heading": "When does yesterday’s evidence expire?",
+      "paragraphs": [
+        "The word continuous can suggest a fresh authentication challenge for every click. NIST explicitly allows a decision to draw on a sufficiently recent check. The harder design question is what counts as recent for this operation. A group assignment can change while a document is open. A device report can grow stale even when no one has changed a policy [1].",
+        "Work through a membership change. Who records the change? When does the policy engine learn about it? Which component can end an existing grant, and does it act on an update or wait for renewal? If the only check happens at renewal, there is a period during which the old decision still applies. A time-limited grant bounds that period only if expiration is actually enforced. Ending access also cannot recall a copy already delivered to the reader.",
+        "A policy should distinguish a device known to fall short of a requirement from one whose status is unavailable. Both may justify withholding a sensitive operation, but the remedy differs. One calls for a device change; the other may call for restoring the reporting service. Treating both as a sign-in failure sends the user to the wrong place."
+      ]
+    },
+    {
+      "heading": "What changes at the network boundary?",
+      "paragraphs": [
+        "Google’s 2014 BeyondCorp paper describes moving corporate applications away from dependence on a privileged intranet. It is an account of an architectural direction at one organization. NIST describes multiple deployment approaches, including microsegmentation. The two sources are compatible: removing a privileged location as a prerequisite for work still leaves room for dividing infrastructure into smaller zones [1] [2].",
+        "Segmentation can limit which services communicate. It cannot guarantee that the consequences of a bad decision stop at one machine. A service may legitimately hold broad permissions across many documents. For a useful design review, take one grant and write down the resource, permitted operation, evidence, expiry and component responsible for stopping it. If the answer ends at the network gateway, return to the document window and ask who controls the Share button."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Zero Trust Architecture (NIST SP 800-207)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
+      "locator": "Rose, Borchert, Mitchell and Connelly, NIST, 2020. Sections 2.1, 3 and 3.1: tenets, logical components and deployment approaches."
+    },
+    {
+      "title": "BeyondCorp: A New Approach to Enterprise Security",
+      "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/",
+      "locator": "Ward and Beyer, 2014. Abstract: removing the requirement for a privileged intranet."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Resource and action",
+      "Policy decision",
+      "Enforced grant"
+    ],
+    "caption": "The requested action determines which evidence matters and where the resulting permission must be enforced."
+  }
+}

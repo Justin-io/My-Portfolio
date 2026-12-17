@@ -1,0 +1,67 @@
+{
+  "id": 39,
+  "title": "When a Payment Closes a Cycle: Graph Evidence for Fraud Review",
+  "summary": "A directed path can explain why a transfer warrants review, provided the graph preserves time, identity and the limits of the search.",
+  "tags": [
+    "Fraud detection",
+    "Neo4j",
+    "Rust"
+  ],
+  "sections": [
+    {
+      "heading": "What changed with this payment?",
+      "paragraphs": [
+        "A transaction graph can answer a narrower question than “Is this fraud?” Suppose a payment service is considering a transfer between distinct accounts. Would adding that transfer complete a directed cycle? Answering this question produces something an investigator can inspect: a sequence of earlier transfers, with the proposed payment identified separately.",
+        "Represent an account as a vertex and a posted transfer as an edge from sender to recipient. Keep the transfer identifier as well as its endpoints. Two payments between the same accounts can occur at different times, carry different currencies or have different reversal histories. Collapsing them into a single adjacency loses information the reviewer will need.",
+        "Call the sender $u$ and the recipient $v$. Remove the proposed edge from consideration. Any cycle using that edge must contain a path from $v$ back to $u$: cut the cycle just after the new edge and follow the remaining arrows. Conversely, a simple return path completes a cycle when the new edge is added. A bound of $k$ transfers on the whole cycle leaves at most $k-1$ earlier edges to inspect."
+      ]
+    },
+    {
+      "heading": "Which paths count?",
+      "paragraphs": [
+        "The definition of a path matters more here than the choice of database. PostgreSQL supports recursive queries with a CYCLE clause that tracks selected columns along a path [1]. In Cypher, default matching restricts reuse of a relationship within a match but permits revisiting a node [2]. Those rules answer different questions when several distinct payments pass through the same account.",
+        "For a simple cycle, require all intermediate accounts to be distinct. A bounded depth-first search in a Rust service can keep the accounts on the current path and remove them when backtracking. A single global set of visited accounts can discard a valid result: one branch might first reach an account with no depth left, while a shorter branch could still follow the remaining transfers. Retain the edge identifiers on the successful branch, including the closing payment in the review record.",
+        "Time introduces another distinction. A path in a monthly snapshot may run backward in time. If the question concerns a possible sequence of onward payments, require timestamps to increase along the return path and precede the proposed transfer. Specify how ties, corrections and posting delays are handled. Even perfect chronological order cannot trace particular funds through an account with a pre-existing balance."
+      ]
+    },
+    {
+      "heading": "Keep identity links separate",
+      "paragraphs": [
+        "A shared contact detail connects account records in a different sense. Putting that link into a transfer path would allow the search to cross a gap where no payment occurred. Keep identity associations in a separate view, with provenance and dates, and report them as supporting context.",
+        "Neo4j’s weakly connected components algorithm illustrates why this distinction matters. It groups vertices connected when direction is ignored [3]. Even a single one-way payment puts both endpoints in the same component. Component membership can help organize a review queue, but it supplies neither a return path nor evidence of coordinated behavior."
+      ]
+    },
+    {
+      "heading": "What does an incomplete search mean?",
+      "paragraphs": [
+        "An in-memory Rust view and a durable Neo4j history can disagree simply because one has received a more recent update. Attach the processed input position and time window to the result. Distinguish a completed search with no qualifying path from a search stopped by a work limit or run against an incomplete view. A depth cap alone cannot bound elapsed time when an account has many neighbors.",
+        "For a positive result, show each transfer once with its status and amount. Summing every leg can count the same economic value repeatedly. The useful output is an explanation of the relationship that triggered review, together with enough information to check it against the ledger. Whether it merits action depends on evidence beyond the shape of the graph."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "WITH Queries (Common Table Expressions)",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html",
+      "locator": "PostgreSQL Global Development Group, §7.8.2.2, Cycle Detection and path columns."
+    },
+    {
+      "title": "Paths with unique relationships",
+      "url": "https://neo4j.com/docs/cypher-manual/current/patterns/unique-relationship-paths/",
+      "locator": "Neo4j Cypher Manual, default relationship uniqueness and repeated nodes."
+    },
+    {
+      "title": "Weakly Connected Components",
+      "url": "https://neo4j.com/docs/graph-data-science/current/algorithms/wcc/",
+      "locator": "Neo4j Graph Data Science, definition and directed graph example."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Proposed transfer",
+      "Earlier return path",
+      "Review evidence"
+    ],
+    "caption": "A proposed transfer closes a directed cycle only if the existing graph contains a path from its recipient back to its sender."
+  }
+}

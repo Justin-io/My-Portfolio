@@ -1,0 +1,69 @@
+{
+  "id": 13,
+  "title": "When Does a Spike Save Energy on a Neuromorphic Chip?",
+  "summary": "A leaky neuron, a local learning rule and a published hardware comparison show why spike counts alone cannot predict energy per decision.",
+  "tags": [
+    "Neuromorphic computing",
+    "Spiking networks",
+    "Benchmarking"
+  ],
+  "sections": [
+    {
+      "heading": "The information in a quiet interval",
+      "paragraphs": [
+        "Two input spikes can have quite different effects depending on the silence between them. A leaky integrate-and-fire neuron keeps a state analogous to a voltage. An excitatory input raises it. Between inputs, the voltage drifts back toward rest. When it reaches a threshold the model emits a spike and resets. This deliberately simple account of a neuron leaves out the shape of the biological action potential and keeps the timing of the event [1].",
+        "Consider two identical, brief inputs starting from rest. Let each raise the voltage by less than the threshold gap but more than half that gap. If the second input arrives almost immediately, the two increments together cross threshold. Wait long enough and most of the first increment has leaked away. The same two inputs then produce no output spike. The event count at the input is identical, yet the work passed downstream differs.",
+        "The exponential below makes the transition precise. Just after the second input, the voltage above rest would be $a(1+e^{-\\Delta t/\\tau})$ before applying the threshold rule. After one time constant the first input contributes only $1/e$ of its original increment. A model that kept only the total number of events in a long window would lose that distinction."
+      ],
+      "equation": "v(\\Delta t)=a e^{-\\Delta t/\\tau}",
+      "explanation": "Here $v$ is voltage relative to rest after the first jump $a$, $\\Delta t$ is elapsed time and $\\tau$ is the positive membrane time constant. This is the passive, input-free interval before a reset [1]."
+    },
+    {
+      "heading": "What has to move when a neuron fires?",
+      "paragraphs": [
+        "An event-driven design can keep state near the computation that updates it and communicate changes as spikes. The appeal is clearest when the relevant events are sparse. But a firing neuron may have many outgoing connections. Delivering its event can involve routing, reading weights and updating several destinations. Counting only the originating spike leaves all of that work invisible.",
+        "Learning introduces another use for timing. In the pair-based spike-timing-dependent plasticity rule documented by Lava, traces retain a decaying record of activity on either side of a connection. A later event can use a trace to change the weight. In the illustrated learning window, reversing the order of the presynaptic and postsynaptic spikes changes the sign of the update [2].",
+        "The attraction of locality is that the update can use information associated with the connection. The traces themselves take storage and arithmetic, and finite precision changes which weight increments can be represented. Lava’s example shows more quantized changes with fixed-point arithmetic [2]. A demonstration of a learning window tells us about one rule; it cannot tell us whether training that way will solve a particular recognition task."
+      ]
+    },
+    {
+      "heading": "From an operation count to a power measurement",
+      "paragraphs": [
+        "NeuroBench separates algorithm measurements from system measurements. Its synaptic-operation metric accounts for activations and their fan-out. To see the consequence, compare two patterns with the same number of active neurons. If one concentrates activity on neurons with many more outgoing connections, its synaptic work can be much greater. Even that improved count leaves open the energy cost of a memory access or a message on a particular chip [3].",
+        "The paper’s optimization baseline illustrates the importance of reading the measurement notes. The Loihi 2 solver used one chip on a board with eight chips. Internal instrumentation covered the compute and memory components of the active chip. The CPU baseline used Intel SoC Watch [3]. The distinction matters to someone budgeting battery life: a chip measurement cannot by itself supply the power drawn at the board’s input."
+      ]
+    },
+    {
+      "heading": "Choose the boundary before choosing the winner",
+      "paragraphs": [
+        "For a continuously listening sensor, include the time spent waiting. NeuroBench distinguishes idle power with the model loaded from active power [3]. Subtracting the former helps isolate incremental work, while the battery supplies both. A low incremental cost per decision can coexist with a large energy bill over long quiet periods.",
+        "Compare systems at the same task quality and response deadline. Include conversion of sensor data into events, any host processing and the time until a usable result arrives. If the proposed saving comes from silence, the most revealing evidence is how the complete device behaves across both quiet and busy intervals."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "1.3 Integrate-And-Fire Models",
+      "url": "https://neuronaldynamics.epfl.ch/online/Ch1.S3.html",
+      "locator": "Gerstner, Kistler, Naud and Paninski, Neuronal Dynamics, section 1.3, passive membrane and threshold reset."
+    },
+    {
+      "title": "Spike-timing Dependent Plasticity (STDP)",
+      "url": "https://lava-nc.org/lava/notebooks/in_depth/tutorial08_stdp.html",
+      "locator": "Lava documentation, Basic pair-based STDP, traces and learning window."
+    },
+    {
+      "title": "NeuroBench: A Framework for Benchmarking Neuromorphic Computing Algorithms and Systems",
+      "url": "https://arxiv.org/pdf/2304.04640",
+      "locator": "Yik et al., arXiv version 5 (2025), synaptic operations, power measurement and Loihi 2 QUBO baseline."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Timed input",
+      "Synaptic updates",
+      "System energy"
+    ],
+    "caption": "Timing shapes which neurons fire. Each spike can trigger many updates, whose cost is only part of the energy used by the full system."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": 33,
+  "title": "What a memory-safe language policy can promise",
+  "summary": "Rust’s ownership rules illustrate how a language policy can distinguish compiler guarantees from responsibilities that remain with people.",
+  "tags": [
+    "Memory safety",
+    "Rust",
+    "Software policy"
+  ],
+  "sections": [
+    {
+      "heading": "The ambiguity in “written in Rust”",
+      "paragraphs": [
+        "A language name on a procurement form can answer a useful question about engineering choices. It leaves a harder question unanswered: which parts of the delivered product rely on guarantees that the language can enforce? The distinction matters whenever a product includes components maintained under different rules.",
+        "A sensible policy gives new work a memory-safe default and requires an explanation for departures. Its public promise should describe the scope of that default. A rule about new work says little about an existing product, and a rule about code written by employees says little about the components bought from suppliers. Each can be worthwhile without supporting a claim about the whole product."
+      ]
+    },
+    {
+      "heading": "What ownership contributes",
+      "paragraphs": [
+        "The Rust book gives a compact account of ownership: each value has an owner, there is one owner at a time, and a value is dropped when its owner goes out of scope [1]. The rules give the language a way to express responsibility for a value over its lifetime. The important policy point is that some judgments about valid use are enforced consistently rather than left to an informal agreement among maintainers.",
+        "Consider the meaning of a transfer of ownership. For a value that moves rather than being copied, the recipient becomes the owner and the earlier binding no longer supplies an independent right to use that value [1]. Sharing a reference has a different meaning: permission to borrow need not transfer ownership. This distinction explains why counting the number of people or components interested in a value would tell us little about responsibility for its lifetime.",
+        "The guarantee has a precise subject. A program can respect every ownership rule while assigning a payment to the wrong accounting period. A decision about which period is correct depends on business semantics. A language policy has no basis for certifying that decision."
+      ]
+    },
+    {
+      "heading": "Where the obligation moves",
+      "paragraphs": [
+        "Rust’s discussion of unsafe code makes a subtle distinction. Certain operations carry obligations that the compiler cannot establish, while ordinary checks such as those on references continue to apply [2]. The book also explains how a safe interface may rest on an implementation whose authors accept additional responsibilities. A caller’s experience of safety and a maintainer’s burden of justification can therefore differ.",
+        "This matters for a dependency shared across many products. The product teams may all use a safe interface. They still depend on the same underlying assurance from its maintainer. Counting each team’s adoption as independent evidence for the implementation would count the same assumption repeatedly. The organization needs to know who stands behind that assumption and whether the commitment extends to the version it uses."
+      ]
+    },
+    {
+      "heading": "A denominator worth publishing",
+      "paragraphs": [
+        "Suppose a policy owner reports the share of new components that follow the default. The denominator is new components. A product built entirely from existing components contributes nothing to it, even if that product accounts for most of the organization’s long-term maintenance obligations. If there are no new components, the share is undefined. Neither complete compliance nor complete failure follows from an empty denominator.",
+        "A more informative report separates adoption in new work from the status of maintained products. It distinguishes supplier assurances, documented exceptions and areas where evidence is absent. An exception deserves a reason, an accountable maintainer and a condition for reconsideration, such as a change in supplier support. Missing evidence deserves its own label because nobody has yet made an informed exception decision.",
+        "The Rust book explains language semantics [1] [2]. It does not estimate the cost of changing a particular portfolio. That decision belongs to the organization. A credible policy lets readers see which guarantees it chose, where it still relies on human commitments and which products its headline actually describes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The Rust Programming Language: What Is Ownership?",
+      "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+      "locator": "Rust Project, chapter 4.1, Ownership Rules and Variables and Data Interacting with Move."
+    },
+    {
+      "title": "The Rust Programming Language: Unsafe Rust",
+      "url": "https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html",
+      "locator": "Rust Project, chapter 20.1, Unsafe Superpowers and Creating a Safe Abstraction over Unsafe Code."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Language guarantee",
+      "Assumed obligations",
+      "Product claim"
+    ],
+    "caption": "A product claim depends on both the guarantees of its language and the obligations accepted by the people maintaining its components."
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": 21,
+  "title": "Secure boot across trial updates, rollback and recovery",
+  "summary": "A firmware trust chain must explain which image may run after an interrupted update, including when a previously valid release is no longer eligible.",
+  "tags": [
+    "Secure boot",
+    "Firmware updates",
+    "Rollback protection"
+  ],
+  "sections": [
+    {
+      "heading": "Can a device safely return to its previous image?",
+      "paragraphs": [
+        "The previous firmware may be the only version known to complete initialization. It may also belong to a software generation the device is no longer permitted to run. A secure boot design has to resolve that conflict across resets, including resets that interrupt an update. A valid signature on each image cannot decide the issue by itself.",
+        "This analysis compares three kinds of source. NIST SP 800-193 assigns responsibilities for authenticating updates, detecting corruption and recovering platform firmware [1]. RFC 9124 identifies information an update manifest carries, including sequence and compatibility information [2]. MCUboot documents mechanisms for trial images, reversion and optional downgrade prevention [3]. Together they expose a distinction between permission to install an update, permission to execute an image and evidence that the image works. The proposed state model below is an interpretation of those obligations, not a claim that every MCUboot configuration implements it."
+      ]
+    },
+    {
+      "heading": "What does one link in a boot chain establish?",
+      "paragraphs": [
+        "Begin with a component whose authority the device accepts at reset. For the next stage to inherit that authority, the earlier component must apply a trusted decision rule to the image that will actually execute. The rule needs an authorized source of verification material, a definition of the covered content and a reason to trust the handoff from validation to execution. Otherwise the argument concerns a checked object without establishing that it became the running stage.",
+        "NIST's update guidance explicitly includes a key store and signature verification capability in the root or chain responsible for updates. It also addresses how a mutable key store is itself updated [1]. The important implication is recursive: if the decision rule can change, the authority to change it is part of the trust chain. A signature under a selected key answers an authenticity question only after the device has established that the key is entitled to authorize this class of change.",
+        "Authenticating an update at installation and deciding what runs at boot occur at different times. A system that relies on the earlier decision must explain how it preserves the approved image and relevant critical data between those moments. A system that revalidates at boot still needs trustworthy current policy. Neither arrangement can derive authorization solely from the file's presence in a bootable location."
+      ]
+    },
+    {
+      "heading": "Three orderings that should not be conflated",
+      "paragraphs": [
+        "RFC 9124 requires a monotonic manifest sequence number that must not wrap around. Its purpose is to support enforcement of the relevant authority's update ordering. The document separately discusses device class identification to distinguish compatible targets [2]. A newer instruction may still concern the wrong device. An authenticated instruction for the right class may still be out of order.",
+        "MCUboot describes a different quantity: an optional security counter in protected image metadata, compared against trusted nonvolatile state for hardware-based downgrade prevention. The documentation explicitly permits different software versions to share the same counter. An earlier software release with the same counter can remain acceptable under that check [3].",
+        "The product version, the sequence of update instructions and the security generation therefore need separate interpretations. A later instruction could authorize a return to an earlier product release within an allowed security generation. Conversely, an authentic earlier image can become ineligible when the minimum generation advances. Whether either transition is allowed depends on the complete policy, including compatibility and signing authority [2] [3]."
+      ]
+    },
+    {
+      "heading": "A minimal model of eligibility",
+      "paragraphs": [
+        "Let a device maintain a trusted minimum security generation. For an image to be eligible in this model it must be authentic under the applicable authority, compatible with the device and at least as recent as the minimum generation. This is a necessary filter for the proposed design. Additional dependencies, installation state and operational decisions can further restrict selection.",
+        "One consequence follows immediately. Holding the images, keys and device class fixed, increasing the minimum can only shrink the set of eligible images. If two products share a signing authority, authenticity alone need not distinguish them. If two releases share a generation, the floor alone cannot distinguish them. Every predicate earns its place by deciding a different question [1] [2] [3]."
+      ],
+      "equation": "E_f(i)=A(i)\\land C(i)\\land[g(i)\\ge f]",
+      "explanation": "$A$ is authorization and authenticity, $C$ compatibility, $g(i)$ the security generation of image $i$, and $f$ the trusted floor. The bracketed comparison is a Boolean condition inspired by MCUboot's optional counter policy [3]."
+    },
+    {
+      "heading": "Why a trial image is a separate state",
+      "paragraphs": [
+        "MCUboot's test swap allows new software to run before the change becomes permanent. If the new image is not confirmed, the documented revert behavior can restore the prior image on a subsequent boot in supported swap modes [3]. This supplies a way to distinguish successful installation from a decision to retain the software. A signature cannot predict whether initialization will complete with the device's actual peripherals and persistent data.",
+        "Confirmation itself needs a meaning. Reaching an early initialization point is evidence about that point. It says little about services needed later or whether a data migration preserved information required by the previous release. A product must decide which local conditions justify accepting the new image. Conditions that require an external service introduce an availability dependency into that decision.",
+        "There is also a compatibility issue outside the executable. If trial software changes persistent records into a form the old software cannot read, restoring old code may fail to restore service. NIST's treatment of critical data alongside firmware gives a reason to include that state in the recovery argument [1]. A usable fallback is a compatible combination of code, configuration and records."
+      ]
+    },
+    {
+      "heading": "The point at which the old image stops being a fallback",
+      "paragraphs": [
+        "Call the previous image $p$ and the trial candidate $t$. Suppose both meet the existing floor but the candidate belongs to a strictly higher generation. If the floor is raised to the candidate's generation, the previous image fails the comparison by construction. Its signature, storage location and past success are unchanged. Only its eligibility has changed.",
+        "If a design still promises reversion to $p$ at that point, its promises conflict. Delaying the floor change preserves that particular option longer, but also extends the interval during which the earlier generation remains authorized. Another design could provide an independent recovery environment acceptable under the new policy. The appropriate choice depends on when retirement becomes mandatory and what can recover the device [1] [3].",
+        "This is a state transition problem rather than a prescription for a particular write order. For each durable intermediate state, ask which trusted decision maker resumes after reset, which images it may accept and whether the records needed to complete that decision remain interpretable. NIST explicitly requires a mutable update root or chain to remain operational or recoverable after interruption, including power loss during an update [1]."
+      ]
+    },
+    {
+      "heading": "Recovery has its own authority",
+      "paragraphs": [
+        "NIST distinguishes the recovery root or chain from the roles of detection and update [1]. A device might detect that no normal image qualifies yet lack a trusted means to return to service. Conversely, a stored recovery image is useful only if the device can authenticate it, authorize its use and obtain the resources required to complete recovery under the current policy.",
+        "For a design promising autonomous recovery, a useful invariant is that every supported interruption state retains some authorized route to service. That route could involve an eligible local image or a trusted recovery component capable of acquiring one. A route dependent on network connectivity is conditional on connectivity. A route dependent on operator presence is assisted recovery, with different service expectations."
+      ],
+      "equation": "\\forall s\\in S,\\quad R(s)\\ne\\varnothing",
+      "explanation": "$S$ is the set of durable interruption states covered by the design and $R(s)$ the authorized recovery routes available under stated resource assumptions. This proposed invariant expresses a recovery objective motivated by [1]; it is not a proof of eventual progress."
+    },
+    {
+      "heading": "Which questions remain at release time?",
+      "paragraphs": [
+        "The release decision should expose when a candidate becomes permanent, when its predecessor becomes ineligible and which component can recover if those events are separated by a reset. It should also explain how a change of signing authority affects stored fallback images. An unchanged security counter cannot preserve eligibility if the authority required by the authenticity predicate has changed.",
+        "The sources leave product-specific questions open. What constitutes sufficient evidence of health? Must recovery preserve application data, or is return to a provisionable state sufficient? Which generations can share a security counter, and who decides when that equivalence ends? RFC 9124 provides a vocabulary for update instructions and MCUboot offers implementation choices, while NIST supplies the broader resiliency obligations [1] [2] [3].",
+        "A defensible secure boot claim spans the complete transition. Every executed stage needs current authority, every trial needs an explicit acceptance rule, and every promised fallback needs to remain eligible when it is needed. The decisive moment is often the change in persistent policy that turns yesterday's known-good image into software the device must now refuse."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Platform Firmware Resiliency Guidelines",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-193.pdf",
+      "locator": "NIST SP 800-193, 2018, section 4.1, roots and chains for update, detection and recovery"
+    },
+    {
+      "title": "A Manifest Information Model for Firmware Updates in Internet of Things (IoT) Devices",
+      "url": "https://www.rfc-editor.org/rfc/rfc9124.txt",
+      "locator": "IETF RFC 9124, 2022, sections 3.2 and 3.4, monotonic sequence number and class identifier"
+    },
+    {
+      "title": "MCUboot design",
+      "url": "https://docs.mcuboot.com/design.html",
+      "locator": "MCUboot project, test and revert swaps and hardware-based downgrade prevention"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Authorized candidate",
+      "Trial and confirmation",
+      "Eligible recovery"
+    ],
+    "caption": "An authorized candidate can enter a trial, but confirmation and any change in the security floor must leave a permitted recovery path."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": 11,
+  "title": "From Green Build to Safe Rollout: Following One Artifact",
+  "summary": "A CI/CD pipeline needs separate evidence that a change passed tests, the right artifact reached production and the release is behaving well.",
+  "tags": [
+    "CI/CD",
+    "Build provenance",
+    "Canary releases"
+  ],
+  "sections": [
+    {
+      "heading": "What exactly passed?",
+      "paragraphs": [
+        "A build can pass every test and still leave a release engineer with a difficult question: is the program about to receive traffic the one those tests exercised? A source revision identifies the code the team intended to build. A release may also depend on a compiler, a base image, downloaded packages and build parameters. Repeating the build from the same revision is another execution, with another opportunity for those inputs to differ [1] [2].",
+        "Continuous integration brings changes together frequently and checks the combined result. Continuous delivery adds a stronger operational goal: the software should be ready for release on demand. Martin Fowler distinguishes this from continuous deployment, where changes that clear the pipeline proceed automatically into production. A team can retain a deliberate release decision and still automate the work needed to make that decision routine [1]."
+      ]
+    },
+    {
+      "heading": "Follow the output through the pipeline",
+      "paragraphs": [
+        "Start with a packaged service. Unit tests may have run against source before packaging. An integration test can now start the packaged service in a fresh environment and exercise its public contract. Record which package the test used by its content digest, a fingerprint calculated from the artifact’s bytes. When promoting the package, compare the selected artifact with that recorded digest. This connects the integration result to something more specific than the name of a branch [2].",
+        "Consider what happens if a later stage rebuilds the service. If the digest differs, the earlier integration result belongs to another artifact. The difference might be harmless build metadata. The digest cannot say why it changed. Either promote the tested output or establish the evidence needed for the new one. Even matching digests say nothing about configuration injected later, so keep the deployment configuration under review alongside the package.",
+        "A short-lived environment helps isolate one run from files left by another. It can also hide important differences from production: empty storage says little about compatibility with existing records. Choose fixtures and migration checks for those questions explicitly. Discarding the environment after the test is a cleanup strategy, not a statement about what the test covered."
+      ]
+    },
+    {
+      "heading": "Read the claims attached to the digest",
+      "paragraphs": [
+        "SLSA build provenance describes how an artifact came to exist. The subject identifies the output. The build definition describes the build type and parameters; resolved dependencies can record specific inputs known to the builder. Run details identify the builder and describe the execution. A source reference and the particular revision it resolved to serve different purposes here. The first describes intent, the second helps reconstruct what happened [2].",
+        "GitHub’s artifact attestations use Sigstore to sign claims. A consumer needs to verify the attestation for the intended artifact and check that the named repository and build workflow are ones it trusts. A valid signature over an unexpected workflow’s statement does not make that workflow an approved release process [3].",
+        "A software bill of materials answers another question: which components does the inventory report? It can accompany a build in an attestation. It does not tell an operator whether the service can read yesterday’s records or whether a request has become slower. Those questions require behavioral evidence [3]."
+      ]
+    },
+    {
+      "heading": "Why a healthy fleet can conceal a bad release",
+      "paragraphs": [
+        "Google’s canary guidance recommends distinguishing the population running a candidate from the control population [4]. To see why, consider a request error rate. The fleet rate is a weighted average of the two rates, with weights equal to their shares of requests. If only a small fraction reaches the candidate, even a sizable change there makes a small contribution to the aggregate.",
+        "Compare like requests over the actual exposure window. A long reporting interval that includes mostly pre-release traffic dilutes the signal again. Check that the candidate served enough of the relevant operations to make comparison meaningful. An absence of observed errors on a path nobody used is a reason to withhold judgment [4].",
+        "Before expanding traffic, identify what reversing the rollout would restore. Sending requests back to the earlier binary can change future behavior. It cannot undo writes already committed. That distinction makes compatibility with persistent data a release criterion worth settling before the first canary request."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Continuous Delivery",
+      "url": "https://martinfowler.com/bliki/ContinuousDelivery.html",
+      "locator": "Martin Fowler (2013), deployment pipeline and distinction from continuous deployment."
+    },
+    {
+      "title": "Build: Provenance",
+      "url": "https://slsa.dev/spec/v1.2/build-provenance",
+      "locator": "SLSA v1.2, Model and Schema: subject, buildDefinition, resolvedDependencies and runDetails."
+    },
+    {
+      "title": "Artifact attestations",
+      "url": "https://docs.github.com/en/actions/concepts/security/artifact-attestations",
+      "locator": "GitHub Docs, Sigstore, SBOMs and verifying artifact attestations."
+    },
+    {
+      "title": "Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "locator": "Google, The Site Reliability Workbook, chapter 16, canary populations and metric aggregation windows."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Tested artifact",
+      "Verified promotion",
+      "Canary comparison"
+    ],
+    "caption": "A digest ties test results to the artifact selected for release. A canary then compares its behavior with the current version under live traffic."
+  }
+}

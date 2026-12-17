@@ -1,0 +1,104 @@
+{
+  "id": 11,
+  "title": "Beyond qubit counts: estimating the time to a quantum result",
+  "summary": "A resource estimate must reconcile circuit dependencies, magic-state supply and error budgets before a physical qubit count can predict runtime.",
+  "tags": [
+    "Resource estimation",
+    "Magic states",
+    "Quantum architecture"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: Can a smaller machine finish sooner?",
+      "paragraphs": [
+        "A qubit count describes capacity at an instant. How much of that capacity should be devoted to stored data, and how much to preparing the states that advance the computation? This analysis compares a lattice-surgery design study, a cross-layer resource estimator and a specific magic-state factory. A supply bound and a cumulative demand test expose different reasons why a nominally adequate machine might miss a deadline. The resulting estimate is a conditional schedule, with explicit assumptions about error allocation and classical response, rather than a forecast of hardware availability."
+      ]
+    },
+    {
+      "heading": "What must be held fixed across estimates?",
+      "paragraphs": [
+        "Litinski describes a circuit with 100 qubits, a T count of $10^8$ and a T depth of $10^6$. Under an assumed physical error rate of $10^{-4}$ and a one-microsecond code cycle, the paper gives alternatives including 55,000 qubits for four hours and 120,000 qubits for 22 minutes. These are architecture calculations for a specified workload. They illustrate that the logical width alone cannot select a physical implementation or a runtime [1].",
+        "The T gate is a particular non-Clifford phase operation. In the architectures considered here, a prepared quantum resource state enables its implementation. Count measures how many such operations occur; depth measures layers constrained by ordering after a particular compilation. The ratio of count to depth gives an average number per T layer. It says nothing about the busiest layer, delays between layers or which data patches must meet. Identical totals can therefore imply different delivery requirements [1] [2].",
+        "Beverland and colleagues begin one level higher. They estimate logical instructions and accuracy requirements for applications, select error-correction and state-production configurations, then combine these with alternative physical qubit parameters. Their Figure 3 explicitly includes a quantum dynamics trade-off between fast execution and a lower factory count [2]. The two studies answer complementary questions: how a layout changes the cost of a given circuit, and how choices across the stack determine which circuit and layout reach the estimate."
+      ]
+    },
+    {
+      "heading": "What is the fastest possible supply schedule?",
+      "paragraphs": [
+        "Consider a compiled workload consuming one accepted T state per designated operation. Assume no initial stock, identical independent production lines in the scheduling sense, and an upper bound on each line’s cumulative output proportional to elapsed time. Suppose also that production may overlap the computation. The job cannot finish before its longest dependency chain completes, even if every required state is available on demand. Nor can it finish before enough states exist. Both constraints apply to the same wall clock [2]."
+      ],
+      "equation": "T\\geq\\max\\left(D\\tau,\\frac{N_T}{Fr}\\right)",
+      "explanation": "Here $D$ is the number of serial logical steps of duration $\\tau$, $N_T$ the required state count, $F>0$ the factory count and $r>0$ an ideal output cap in states per second per factory. This simplified lower bound abstracts the balancing argument in [2]."
+    },
+    {
+      "heading": "Why can an average-rate calculation still fail?",
+      "paragraphs": [
+        "If the first term dominates, adding production capacity cannot shorten the assumed dependency chain. If the second dominates, the bound falls as factories are added. The point where the two terms meet is an informative place to examine a design, but it need not be an optimum. A real factory can have startup latency, release batches and reject intermediate states. An average measured yield is not a deterministic upper bound for every possible interval.",
+        "To see the missing constraint, move a group of mutually independent T operations earlier in a legal schedule without changing the total count. A factory plan that previously built up stock during an initial sequence of other gates may now run short immediately. Later surplus cannot repair the missed deadline. This reasoning uses no assumed hardware performance. It follows from conservation of the number of usable states [1] [2]."
+      ],
+      "equation": "C(t)\\leq B_0+S(t)",
+      "explanation": "At every time $t$, cumulative requested consumption $C(t)$ must fit initial inventory $B_0$ plus cumulative usable production $S(t)$ for the proposed schedule to avoid supply stalls. The condition extends the rate comparison in [2] and assumes lossless storage."
+    },
+    {
+      "heading": "Where do spare states live?",
+      "paragraphs": [
+        "A nonnegative inventory is necessary but insufficient. Its maximum determines how much storage a particular production schedule requires if excess output cannot be discarded. Preproduction can make the timed circuit look faster by moving work outside the reported interval. That is a legitimate service model for a continuously running facility, provided the estimate reports the preparation interval and distinguishes first-job latency from sustained throughput.",
+        "There is also a spatial condition. A stored state must reach the intended operation through available connections. Litinski’s patch-based representation makes the use of layout space explicit [1]. A supply calculation that assigns all unoccupied patches to factories may remove the room needed to move or interact with their output. A useful schedule records where a state waits, when the transfer completes and which operations compete for that region.",
+        "The consequence for comparison is that one should count simultaneous allocations. Adding the independent maximum of each resource category overstates capacity when the peaks occur at different times and physical sites can be reassigned. Taking only the largest single category understates it when data, delivery and production coexist. Fixed-purpose hardware further limits which apparent savings from reuse are achievable."
+      ]
+    },
+    {
+      "heading": "How does slowing down change reliability?",
+      "paragraphs": [
+        "Beverland et al. choose code distance and factory configuration using tolerable logical error rates [2]. A design that reduces factory count by stretching the computation should revisit those choices. Protected data now waits through additional correction cycles. Even if its per-cycle behavior is unchanged, there are more opportunities for a failure. Under a stochastic event model, a conservative starting point is the union bound."
+      ],
+      "equation": "P\\!\\left(\\bigcup_i E_i\\right)\\leq\\sum_i P(E_i)",
+      "explanation": "Each $E_i$ is a modeled fault event, such as a failed storage interval or faulty resource delivery. The bound requires no independence. To bound job failure, the events must cover all relevant failure modes in the model used for allocation [2] [3]."
+    },
+    {
+      "heading": "Can factory outputs be priced independently?",
+      "paragraphs": [
+        "Gidney and Fowler describe a conversion using a reusable T catalyst to obtain two T states from a CCZ resource. An error can enter the catalyst and affect subsequent outputs. The authors discuss why this matters when a later distillation stage expects uncorrelated inputs [3]. A catalogue listing only footprint, output period and average output infidelity would omit that interface constraint.",
+        "The distinction depends on the objective. The probability of at least one failed output and the expected number of failed outputs need not track each other when errors cluster. A common cause can spoil many states in a single run. Counting all of them separately in a union bound can be pessimistic, while treating them as independent inputs to a purification calculation can be optimistic. One must specify how the downstream computation uses the states before choosing the error model [3]."
+      ]
+    },
+    {
+      "heading": "What evidence turns an estimate into a decision?",
+      "paragraphs": [
+        "The decoder introduces another clock. Google Quantum AI and collaborators report a distance-five experiment with a 1.1-microsecond cycle and a 63-microsecond mean decoding latency [4]. Substituting either number for every logical step would miss the difference between streaming syndrome processing and waiting for a specific decision. An estimator needs the locations of feedback dependencies and an assumption about the controller under simultaneous load.",
+        "An informative comparison would publish the compiled dependency graph, error allocation, initial stock, peak storage and factory schedule alongside the hardware assumptions. It would vary the production rate and feedback delay separately, then recompute the required protection for any longer schedule. The unresolved empirical question is how these quantities move together under shared control and routing constraints.",
+        "The preferred machine is the one that meets the specified accuracy and delivery requirement within the available resources. A faster cycle can outweigh a larger inventory of slow qubits; extra production can help until a dependency or transport limit takes over. Reporting those transitions gives a reader a reason to believe a proposed improvement will shorten the job."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "A Game of Surface Codes: Large-Scale Quantum Computing with Lattice Surgery",
+      "url": "https://arxiv.org/abs/1808.02892",
+      "locator": "Litinski, 2019 preprint revision. Abstract: fixed T count and depth under alternative space–time strategies."
+    },
+    {
+      "title": "Assessing requirements to scale to practical quantum advantage",
+      "url": "https://arxiv.org/pdf/2211.07629",
+      "locator": "Beverland et al., 2022. Section III.D and Fig. 3, combining logical requirements, factories and physical models."
+    },
+    {
+      "title": "Efficient magic state factories with a catalyzed |CCZ⟩ to 2|T⟩ transformation",
+      "url": "https://arxiv.org/pdf/1812.01238",
+      "locator": "Gidney and Fowler, 2019 revision. Section 3, catalyst reuse and correlations between output errors."
+    },
+    {
+      "title": "Quantum error correction below the surface code threshold",
+      "url": "https://arxiv.org/pdf/2408.13687",
+      "locator": "Google Quantum AI and Collaborators, 2024 preprint. Abstract, Fig. 4 and supplementary discussion of decoding latency and throughput."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Circuit demand",
+      "Factory schedule",
+      "Time to solution"
+    ],
+    "caption": "Circuit dependencies determine when resource states are needed. A production and delivery schedule reveals which operations must wait and how that affects completion time."
+  }
+}

@@ -1,107 +1,90 @@
 import { renderToString } from 'react-dom/server';
-import type { ReactNode } from 'react';
-import { Archive, BlogNavigation, pathFor, type Post } from './Archive';
-import posts from './posts.json';
-
 import {
-  origin,
   author,
+  authorRef,
   person,
   site,
   siteRef,
-  authorRef,
   breadcrumbs,
+  origin,
 } from '../seo/identity';
-export { origin };
-const home = { name: 'Home', item: origin + '/' };
-const archive = { name: 'Insights & Research', item: origin + '/blog' };
-export const canonical = (post?: Post) => origin + pathFor(post);
-export const preview = (post?: Post) =>
-  origin +
-  (post ? `/images/blog/blog${post.id}.jpg` : '/images/social/blog.jpg');
+import { Archive, BlogNavigation } from './Archive';
+import { externalStyles } from '../seo/styles';
+import { Reader, Sources } from './Reader';
+import {
+  body,
+  canonical,
+  edition,
+  filePath,
+  preview,
+  type Entry,
+  type Listing,
+} from './catalog';
 
-function Article({ post, children }: { post: Post; children: ReactNode }) {
-  const index = posts.findIndex((p) => p.slug === post.slug);
-  const prev = posts[(index + 1) % posts.length];
-  const next = posts[(index + posts.length - 1) % posts.length];
-  return (
-    <article className="blog-banner-header">
-      <div className="blog-banner-glow" />
-      <a href="/blog" className="back-link">
-        <i className="fas fa-arrow-left" /> Back to Knowledge Base
-      </a>
-      <div className="blog-banner-badge-row">
-        <span className="blog-banner-badge">
-          {post.id === '22' ? 'Hackathons & Reflections' : post.category}
-        </span>
-        <span className="blog-banner-reading-time">
-          <i className="far fa-clock" /> {post.read_time} min read
-        </span>
-      </div>
-      <h1 className="blog-banner-title">{post.title}</h1>
-      <div className="blog-banner-meta">
-        <time dateTime={post.published}>
-          <i className="far fa-calendar" /> {post.date}
-        </time>
-        <span>
-          <i className="far fa-user" />{' '}
-          <a href="/about" rel="author" style={{ color: 'inherit' }}>
-            {author}
-          </a>
-        </span>
-        <span>
-          <i className="fas fa-microchip" /> Lab Ref: 2026-B
-          {post.id.padStart(2, '0')}
-        </span>
-      </div>
-      <div className="blog-banner-visual">
-        <img
-          src={`/images/blog/blog${post.id}.svg`}
-          fetchPriority="high"
-          alt={post.title}
-          className="article-featured-image"
-        />
-      </div>
-      <div className="article-body">
-        {children}
-        <div className="blog-nav-row">
-          <a
-            className="blog-nav-btn"
-            href={pathFor(prev)}
-            aria-label={`Previous: ${prev.title}`}
-          >
-            <i className="fas fa-chevron-left" /> Previous Article
-          </a>
-          <a className="blog-nav-btn" href="/blog">
-            <i className="fas fa-th-large" /> All Articles
-          </a>
-          <a
-            className="blog-nav-btn"
-            href={pathFor(next)}
-            aria-label={`Next: ${next.title}`}
-          >
-            Next Article <i className="fas fa-chevron-right" />
-          </a>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export async function renderBlog(
-  post: Post | undefined,
+const safeJson = (value: unknown) =>
+  JSON.stringify(value).replaceAll('<', '\\u003c');
+export function renderBlog(
+  page: Entry | Listing,
   client: string,
   css: string[],
 ) {
-  const title = `${post?.title ?? archive.name} | ${author}`;
-  const description =
-    post?.excerpt ??
-    `Read ${posts.length} articles by ${author} on theoretical physics, cybersecurity, AI systems, distributed platforms, and robotics.`;
-  const url = canonical(post);
-  const image = preview(post);
-  const crumbs = post
-    ? [home, archive, { name: post.title, item: url }]
-    : [home, archive];
+  const post = 'collection' in page ? page : null;
+  const listing = 'posts' in page ? page : null;
+  const sourcePage = page.path === '/references';
+  const preprint = post?.collection === 'research';
+  const title = `${page.title} | ${author}`;
+  const url = canonical(page),
+    image = preview(page),
+    description = page.summary;
+  const crumbs = [{ name: 'Home', item: origin + '/' }];
+  if (post)
+    crumbs.push({
+      name: preprint ? 'Research notes' : 'Engineering blog',
+      item: origin + '/' + post.collection,
+    });
+  crumbs.push({ name: page.title, item: url });
+  const entity = post
+    ? {
+        '@type': preprint ? 'TechArticle' : 'BlogPosting',
+        '@id': url + '#article',
+        headline: page.title,
+        description,
+        url,
+        image,
+        datePublished: post.published,
+        dateModified: edition,
+        author: authorRef,
+        publisher: authorRef,
+        mainEntityOfPage: { '@id': url + '#page' },
+        inLanguage: 'en',
+        articleSection: post.category,
+        keywords: post.tags,
+        creativeWorkStatus: preprint ? 'Draft' : 'Published',
+        citation: body(post).references.map((r) => ({
+          '@type': 'CreativeWork',
+          name: r.title,
+          url: r.url,
+        })),
+        ...(preprint
+          ? {
+              encoding: {
+                '@type': 'MediaObject',
+                encodingFormat: 'application/pdf',
+                contentUrl: origin + filePath(post, 'pdf'),
+              },
+            }
+          : {}),
+      }
+    : {
+        '@type': 'ItemList',
+        '@id': url + '#list',
+        itemListElement: listing!.posts.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: p.title,
+          url: canonical(p),
+        })),
+      };
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -113,67 +96,19 @@ export async function renderBlog(
         url,
         name: title,
         description,
-        isPartOf: siteRef,
         author: authorRef,
-        mainEntity: { '@id': url + (post ? '#article' : '#blog') },
+        isPartOf: siteRef,
+        mainEntity: { '@id': entity['@id'] },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: image,
+          width: 1200,
+          height: 630,
+        },
       },
-      post
-        ? {
-            '@type': 'BlogPosting',
-            '@id': url + '#article',
-            headline: post.title,
-            description,
-            url,
-            mainEntityOfPage: { '@id': url + '#page' },
-            image,
-            author: authorRef,
-            publisher: authorRef,
-            datePublished: post.published,
-            articleSection: post.category,
-            keywords: post.tags,
-            inLanguage: 'en',
-            isPartOf: {
-              '@type': 'Blog',
-              '@id': archive.item + '#blog',
-              url: archive.item,
-              name: archive.name,
-            },
-          }
-        : {
-            '@type': 'Blog',
-            '@id': url + '#blog',
-            name: archive.name,
-            description,
-            url,
-            author: authorRef,
-            blogPost: posts.map((p) => ({
-              '@type': 'BlogPosting',
-              headline: p.title,
-              url: canonical(p),
-              datePublished: p.published,
-              author: authorRef,
-              image: preview(p),
-            })),
-          },
+      entity,
       breadcrumbs(crumbs),
     ],
-  };
-  const Body = post
-    ? (await import(`./articles/${post.slug}.tsx`)).default
-    : null;
-  const math = {
-    tex: {
-      inlineMath: [
-        ['$', '$'],
-        ['\\(', '\\)'],
-      ],
-      displayMath: [
-        ['$$', '$$'],
-        ['\\[', '\\]'],
-      ],
-      processEscapes: true,
-    },
-    chtml: { scale: 1.02 },
   };
   return (
     '<!doctype html>' +
@@ -194,7 +129,7 @@ export async function renderBlog(
           <link
             rel="alternate"
             type="application/rss+xml"
-            title={archive.name}
+            title="Hari Nandan K — Publications"
             href={origin + '/feed.xml'}
           />
           <link rel="icon" href="/images/20240421_174638.webp" />
@@ -206,18 +141,35 @@ export async function renderBlog(
           <meta property="og:image" content={image} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={title} />
+          <meta property="og:image:alt" content={page.title} />
           {post && (
             <>
               <meta
                 property="article:published_time"
                 content={post.published}
               />
-              <meta property="article:section" content={post.category} />
+              <meta property="article:modified_time" content={edition} />
               <meta property="article:author" content={origin + '/about'} />
-              {post.tags.map((tag) => (
-                <meta key={tag} property="article:tag" content={tag} />
+              <meta property="article:section" content={post.category} />
+              {post.tags.map((t) => (
+                <meta key={t} property="article:tag" content={t} />
               ))}
+            </>
+          )}
+          {post && preprint && (
+            <>
+              <meta name="citation_title" content={page.title} />
+              <meta name="citation_author" content={author} />
+              <meta
+                name="citation_publication_date"
+                content={post.published.replaceAll('-', '/')}
+              />
+              <meta
+                name="citation_pdf_url"
+                content={origin + filePath(post, 'pdf')}
+              />
+              <meta name="citation_abstract" content={description} />
+              <meta name="citation_language" content="en" />
             </>
           )}
           <meta name="twitter:card" content="summary_large_image" />
@@ -226,61 +178,47 @@ export async function renderBlog(
           <meta name="twitter:image" content={image} />
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(schema).replaceAll('<', '\\u003c'),
-            }}
+            dangerouslySetInnerHTML={{ __html: safeJson(schema) }}
           />
           <link
             rel="preconnect"
             href="https://fonts.gstatic.com"
             crossOrigin="anonymous"
           />
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-          />
-          <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-          />
+          <meta name="theme-color" content="#000000" />
+          <link rel="stylesheet" href={externalStyles(false)[0]} />
           {css.map((href) => (
-            <link key={href} rel="stylesheet" href={href} />
+            <link key={href} href={href} rel="stylesheet" />
           ))}
-          {post && ['21', '22'].includes(post.id) && (
-            <link rel="stylesheet" href={`/blog-styles/post${post.id}.css`} />
-          )}
-          {post && (
-            <>
-              <script
-                dangerouslySetInnerHTML={{
-                  __html: `window.MathJax=${JSON.stringify(math)}`,
-                }}
-              />
-              <script
-                defer
-                src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-              />
-            </>
-          )}
         </head>
         <body>
-          <div id="blog-navigation">
-            <BlogNavigation />
+          <div id="blog-navigation" data-path={page.path}>
+            <BlogNavigation path={page.path} />
           </div>
           {post ? (
             <main>
-              <Article post={post}>
-                <Body />
-              </Article>
+              <Reader post={post} />
+            </main>
+          ) : sourcePage ? (
+            <main>
+              <Sources />
             </main>
           ) : (
-            <main id="archive">
-              <Archive />
-            </main>
+            <>
+              <main id="archive">
+                <Archive listing={listing!} />
+              </main>
+              <script
+                id="catalog"
+                type="application/json"
+                dangerouslySetInnerHTML={{ __html: safeJson(listing) }}
+              />
+            </>
           )}
           <footer>
-            © 2026 Hari Nandan K. Theoretical Physics &amp; Cybersecurity
-            Research{post ? '' : ' Archives'}.
+            © 2026 Hari Nandan K. ·{' '}
+            <a href="/publications">Publication library</a> ·{' '}
+            <a href="/feed.xml">RSS</a>
           </footer>
           <script type="module" src={client} />
         </body>

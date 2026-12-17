@@ -1,0 +1,92 @@
+{
+  "id": 5,
+  "title": "The cost of forgetting the next leaf in SLH-DSA",
+  "summary": "Following a hash-based signature from digest to root explains how SLH-DSA avoids a persistent leaf counter and why its signatures vary in size.",
+  "tags": [
+    "SLH-DSA",
+    "Merkle trees",
+    "Hash-based signatures"
+  ],
+  "sections": [
+    {
+      "heading": "What does a stateless signer get to forget?",
+      "paragraphs": [
+        "A signing service restored from an earlier backup raises a mathematical question for tree signatures: does its private key identify the next unused leaf? In stateful XMSS the answer matters because the index changes after signing. SLH-DSA uses XMSS internally but asks the application to maintain no such sequence. The distinction lies in what each leaf authenticates and how that leaf is selected [1] [2].",
+        "This analysis reads the state requirement of RFC 8391 against the construction in FIPS 205 and the design rationale of SPHINCS+. It follows verification from a message digest to one trusted root, then counts the bytes required by two standardized parameter sets. The comparison separates the cost of authenticating a location from the cost of choosing one without a persistent counter [1] [2] [3]."
+      ]
+    },
+    {
+      "heading": "Why does an ordinary Merkle tree need state?",
+      "paragraphs": [
+        "A Merkle tree commits to an ordered set of leaves. To authenticate a single leaf, the verifier needs one sibling value at each level. The leaf index specifies which child goes on the left. Hashing each ordered pair in succession yields a candidate root. If the height is $h'$ and each node occupies $n$ bytes, an authentication path occupies $nh'$ bytes regardless of the total number of siblings elsewhere in the tree [1].",
+        "In XMSS the leaves represent Winternitz one-time signature public keys. A signature lets a verifier reconstruct one such public key from a message and values along hash chains. The path connects that key to the trusted tree root. The root can certify many leaves, but it does not turn any individual one-time key into a general-purpose signing key [2].",
+        "RFC 8391 therefore requires an interface that can return an updated private-key state. The update is part of the correctness of the signing service across calls. Restoring an earlier index or letting independent copies allocate the same index defeats the assumption that each leaf is used as intended. A successful verification of one signature cannot certify the history of the index [2]."
+      ]
+    },
+    {
+      "heading": "What replaces sequential allocation?",
+      "paragraphs": [
+        "SLH-DSA derives a randomizer $R$ using private material and the formatted message, with additional randomness in the default hedged mode. A message hash takes $R$, the public seed, the public root and the formatted message. Its output supplies a digest portion for a forest signature, an index identifying a bottom tree and an index identifying a leaf there [1].",
+        "Selection by digest does not guarantee that all messages obtain distinct locations. The design instead places a few-time scheme called FORS at each location. The bottom Winternitz key authenticates the FORS public key assigned to that location. Reaching the same location again can change what FORS signs while leaving the public key authenticated by that Winternitz key fixed. This distinction is how one-time and few-time components coexist [1] [3].",
+        "The deterministic variant makes the distinction especially visible. Signing exactly the same formatted input with the same key yields the same signature. That repeat is different from asking one Winternitz key to certify unrelated public keys. Nor does deterministic operation remove the randomizer field: the derivation changes, but the verifier still receives $R$ and uses it in reconstructing the digest [1]."
+      ]
+    },
+    {
+      "heading": "How does a forest become one public key?",
+      "paragraphs": [
+        "FORS interprets the relevant digest bits as $k$ indices of $a$ bits each. Each index selects one leaf in a different binary tree of height $a$. For each tree the signer supplies one secret value and the authentication path for its corresponding leaf. Hashing the secret under the appropriate address constructs that leaf. Following the path reconstructs the tree root. Compressing all the ordered roots gives the candidate FORS public key [1] [3].",
+        "Addresses give these hash operations their specific roles. A chain step, a leaf computation and an internal node can all process strings of similar length. Their addresses identify the relevant function domain and location, including such information as the layer, tree and node. A verifier that merely hashes pairs of byte strings without observing those roles is computing a different construction [1].",
+        "The next stage uses a Winternitz signature to reconstruct a public key from the candidate FORS key. The accompanying XMSS path yields a bottom-tree root. That root becomes the input authenticated at the next layer. The process ends with a comparison against the root in the public key. Intermediate roots need not be supplied separately because each follows from the preceding signature and path [1]."
+      ]
+    },
+    {
+      "heading": "Why are there 35 chains for a 16-byte value?",
+      "paragraphs": [
+        "The standardized Winternitz base is 16. A 16-byte input therefore gives 32 hexadecimal digits. Each digit determines a position on one chain. The verifier continues from that position to the endpoint, so the number of remaining steps for a digit $b$ is $15-b$. The sum of those remaining steps is encoded as a checksum and signed with additional chains [1] [3].",
+        "For 32 digits the largest possible checksum is 480. Two base-16 digits represent at most 255, whereas three represent up to 4,095. The checksum consequently requires three more digits, giving 35 chains in total. The checksum ties changes in the data digits to changes in the opposite direction in the remaining-step sum. The count is fixed even when the actual checksum is small. It is this fixed chain count, rather than the number of hashing steps on a particular message, that enters the signature length [1]."
+      ]
+    },
+    {
+      "heading": "Where do the extra 9,232 bytes come from?",
+      "paragraphs": [
+        "Count the signature in units of one $n$-byte hash value. The randomizer contributes one. Each FORS tree contributes one disclosure and $a$ siblings. The hypertree contributes $d$ Winternitz signatures of $\\ell$ elements each and paths whose heights sum to $h$. This yields the following decomposition from the component formats in FIPS 205 [1].",
+        "For the 128s sets, $n=16$, $k=14$, $a=12$, $h=63$, $d=7$ and $\\ell=35$. The four contributions are 1, 182, 63 and 245 units. Multiplication by 16 gives 7,856 bytes. For 128f the corresponding contributions are 1, 231, 66 and 770 units, giving 17,088 bytes. Both public keys are just 32 bytes [1].",
+        "Of the difference, 525 additional Winternitz elements account for 8,400 bytes. The forest adds 784 bytes and the extra path levels add only 48. Thus most of the size difference comes from authenticating more intermediate roots. Each individual XMSS tree is shorter in 128f, with height three instead of nine. Shorter trees reduce the work of constructing individual paths during signing, at the price of more layers. SPHINCS+ describes that tradeoff; the byte calculation does not predict elapsed time on a particular device [3]."
+      ],
+      "equation": "L/n=1+k(a+1)+h+d\\ell",
+      "explanation": "Here $L$ is signature length in bytes, $d$ is the layer count and $\\ell$ includes the Winternitz checksum chains. The public key and signed message are excluded [1]."
+    },
+    {
+      "heading": "Which limits remain without a counter?",
+      "paragraphs": [
+        "FIPS 205 ties its Table 2 security claims to at most $2^{64}$ messages per key pair. That scope is distinct from a requirement to update a unique leaf index after every operation. Section 11 also discusses message binding separately from existential unforgeability. Applications requiring a signature to bind even a deliberately chosen public key to one message need to consider that distinct property [1].",
+        "For a distributed signer, the practical question shifts from coordinating a mutable leaf allocation to managing the private seed, approved message format and key lifetime across copies. For a verifier, the question is whether the larger chain of evidence fits the transport and processing budget. Statelessness removes a particular synchronization obligation. The forest and hypertree explain exactly what the verifier receives in exchange."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Stateless Hash-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+      "locator": "NIST FIPS 205 (2024), §§3–11, Figure 14 and Table 2"
+    },
+    {
+      "title": "XMSS: eXtended Merkle Signature Scheme",
+      "url": "https://www.rfc-editor.org/rfc/rfc8391.txt",
+      "locator": "Huelsing et al., RFC 8391 (2018), §1 on stateful interfaces and §4 on XMSS"
+    },
+    {
+      "title": "SPHINCS+ Submission to the NIST post-quantum project, v.3.1",
+      "url": "https://sphincs.org/data/sphincs+-r3.1-specification.pdf",
+      "locator": "Aumasson et al., §§3–6 on WOTS+, hypertree, FORS and composition, §8 design rationale"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Digest and location",
+      "FORS public key",
+      "Hypertree root"
+    ],
+    "caption": "Digest bits select disclosures in a forest and a tree location, allowing a verifier to reconstruct a FORS key and authenticate it up to the public root."
+  }
+}

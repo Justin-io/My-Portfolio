@@ -1,0 +1,94 @@
+{
+  "id": 23,
+  "title": "Where Rust’s Memory Safety Guarantee Crosses a Library Boundary",
+  "summary": "Rust’s borrowing rules constrain callers, but a safe library interface must preserve memory validity for every use its contract permits.",
+  "tags": [
+    "Memory safety",
+    "Rust",
+    "Language semantics"
+  ],
+  "sections": [
+    {
+      "heading": "What can a caller infer from a safe interface?",
+      "paragraphs": [
+        "A Rust program can use a safe abstraction whose implementation manipulates memory in ways the compiler cannot fully check. How can the caller still rely on a language guarantee? The critical step is a transfer of responsibility. The caller must respect the permissions expressed by the interface. The implementation must ensure that every permitted use respects the memory rules on which safe code depends [1] [2].",
+        "This analysis compares four kinds of evidence: the borrowing model taught to programmers, the language reference's account of undefined behavior, a machine-checked result for a model of Rust, and the language project's distinction between data races and other concurrency errors [1] [2] [3] [4]. They answer different questions. Keeping those questions distinct explains both the practical value of a safe interface and why a successful compilation alone cannot certify an entire library implementation."
+      ]
+    },
+    {
+      "heading": "Why does a reference carry more information than an address?",
+      "paragraphs": [
+        "An address describes a location. A reference additionally carries expectations about validity and permitted access during its use. In the introductory borrowing model, an ordinary value may have multiple shared borrows or an exclusive mutable borrow at a time. A reference must remain valid, so a function cannot return a usable borrow into storage that has already ceased to exist [1]. These rules connect a local expression to constraints on what the rest of the program can do concurrently with that borrow.",
+        "Consider a collection that lends a view of its contents. An operation that may replace the backing allocation needs to account for outstanding views. If the view borrows the collection and the operation requires exclusive access to it, the caller cannot retain an overlapping shared borrow for later use across that operation. The interface encodes the dependency without asking the caller to know whether a particular invocation would move any bytes. This is a conservative guarantee about permitted programs, not a prediction of allocator behavior.",
+        "The last use matters. The book illustrates that a later mutable borrow can be valid once earlier shared references are no longer used, even inside the same lexical block [1]. Treating every borrow as lasting until a closing brace would overstate the restriction. Treating every address as valid until its next explicit use would miss the lifetime obligation entirely."
+      ]
+    },
+    {
+      "heading": "How far does the simple borrowing model extend?",
+      "paragraphs": [
+        "For a single ordinary region, a useful abstraction counts overlapping independent shared and exclusive permissions. Exclusivity rules out a second writer as well as simultaneous independent readers. The relation is intentionally silent about whether the region is initialized or still allocated. A state with one reader passes the count even if the reader lacks a valid object, demonstrating why exclusion alone cannot establish memory safety [1] [2].",
+        "The Rust Reference describes its aliasing rules as an outline whose exact details remain unsettled. It distinguishes accesses derived from a mutable reference and recognizes an exception for data inside UnsafeCell under shared references [2]. A permission count cannot model those details. In particular, safe abstractions may arrange controlled mutation behind shared access. The question then shifts from counting visible references to explaining the discipline that protects the changing state."
+      ],
+      "equation": "w\\in\\{0,1\\},\\quad wr=0",
+      "explanation": "For nonnegative integer counts, $w$ counts independent exclusive permissions and $r$ shared permissions to the same ordinary region. This teaching model abstracts [1]; it is not the aliasing specification discussed in [2]."
+    },
+    {
+      "heading": "What must an implementation preserve between calls?",
+      "paragraphs": [
+        "The reference defines soundness in terms of what any safe client can do with an abstraction [2]. That quantifier matters more than whether an implementation contains a particular keyword. An internal operation may require a fact about storage that callers cannot see. If the public interface is safe, the implementation must establish the fact itself or arrange for the type system to enforce it. An informal expectation that callers happen to follow a preferred sequence is insufficient.",
+        "Return to the borrowed collection. Its representation invariant might relate the visible length to the number of initialized elements available for reading. A constructor must establish that relationship. A successful modification must restore it before another public operation can observe the collection. An early return that leaves the object available to the caller has the same obligation. If a method lends a reference, the invariant must also justify the permissions that survive the return. Checking only the final contents of a successful modification would miss this temporal part of the contract.",
+        "This reasoning can be expressed as induction over calls. Start with a valid constructed state. Assume that the state and all outstanding permissions satisfy the invariant. For each permitted next action, show that the action itself is valid and leaves a state satisfying the invariant, or ends the object's lifetime consistently with those permissions. The induction explains why an interface can support previously unseen clients. It is an outline of an obligation, not a formal proof for a concrete collection."
+      ]
+    },
+    {
+      "heading": "What did RustBelt establish?",
+      "paragraphs": [
+        "Jung and colleagues report a machine-checked safety proof for a realistic subset of Rust. Their extensibility result identifies a verification condition for libraries using unsafe features, and they report carrying out such verification for selected libraries [3]. The significance is modular: an abstraction can be justified by a semantic argument even when its internals go beyond what ordinary safe typing establishes directly.",
+        "The scope of that result matters when interpreting the reference's warning that its list of undefined behaviors is incomplete [2]. A precise model can support a theorem about the constructs it defines while a production language continues to evolve. Extending that theorem to a deployed library requires correspondence between the modeled features and the actual implementation. Compiler translation, foreign code and later changes to the library each raise additional questions. A paper about a modeled subset cannot settle them merely because the production code uses the same language name."
+      ]
+    },
+    {
+      "heading": "Can a data-race-free program still make the wrong decision?",
+      "paragraphs": [
+        "The Rustonomicon distinguishes conflicting unsynchronized memory accesses from general dependence on the order of events [4]. Suppose a shared collection offers individually synchronized observations and updates. A caller observes that work is available and later asks to take it. Another caller can legitimately complete the work between the two operations. Both observations can be memory-safe and correct at their respective times while the first caller's inference about continued availability is false.",
+        "If the application requires a single indivisible decision, the interface must specify that stronger operation or explicitly represent the possibility of a changed state. Memory validity alone supplies no promise about fairness, progress or the persistence of a business condition. This boundary is particularly valuable in review: a concurrency complaint can be real even when the language's data-race guarantee holds exactly as intended [4]."
+      ]
+    },
+    {
+      "heading": "Which evidence should travel with the interface?",
+      "paragraphs": [
+        "A useful library argument identifies the permissions callers receive, the representation facts that justify them and the events that end them. It also records which parts are enforced by ordinary typing and which depend on a separate implementation argument. The open maintenance question is how to keep that argument aligned with changes to representation and language semantics. RustBelt supplies a way to understand the shape of such evidence [3]. The everyday benefit of sound abstraction is that callers can reuse the conclusion without reconstructing that evidence at every call site."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "References and Borrowing",
+      "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+      "locator": "The Rust Programming Language, chapter 4.2, Mutable References, Dangling References and The Rules of References."
+    },
+    {
+      "title": "Behavior considered undefined",
+      "url": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
+      "locator": "The Rust Reference, opening soundness warning, pointer aliasing, dangling access and invalid values."
+    },
+    {
+      "title": "RustBelt: Securing the Foundations of the Rust Programming Language",
+      "url": "https://plv.mpi-sws.org/rustbelt/popl18/",
+      "locator": "Jung, Jourdan, Krebbers and Dreyer, POPL 2018, abstract on the modeled subset and library verification conditions."
+    },
+    {
+      "title": "Data Races and Race Conditions",
+      "url": "https://doc.rust-lang.org/nomicon/races.html",
+      "locator": "The Rustonomicon, definition of a data race and distinction from general race conditions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Caller permissions",
+      "Library invariant",
+      "Safe composition"
+    ],
+    "caption": "The caller exercises permitted operations, and the library must preserve its internal invariant for those operations to compose safely."
+  }
+}

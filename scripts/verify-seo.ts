@@ -2,13 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { origin, author, person } from '../src/seo/identity';
 import { portfolioPaths } from '../src/seo/portfolio';
-import posts from '../src/blog/posts.json';
+import { pages } from '../src/blog/catalog';
 
-const paths = new Set([
-  ...portfolioPaths,
-  '/blog',
-  ...posts.map((p) => '/blog/' + p.slug),
-]);
+const paths = new Set([...portfolioPaths, ...pages.map((p) => p.path)]);
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 const locations = Array.from(
   sitemap.matchAll(/<loc>(.*?)<\/loc>/g),

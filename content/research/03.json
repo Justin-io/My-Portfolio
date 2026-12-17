@@ -1,0 +1,96 @@
+{
+  "id": 3,
+  "title": "From Kyber to ML-KEM: where the algebra ends and the standard begins",
+  "summary": "Tracing one encapsulation through FIPS 203 shows how polynomial cancellation, quantization and implicit rejection determine the shared key.",
+  "tags": [
+    "ML-KEM",
+    "FIPS 203",
+    "Key establishment"
+  ],
+  "sections": [
+    {
+      "heading": "When do two implementations of the same equations disagree?",
+      "paragraphs": [
+        "Two implementations can use the same polynomial modulus, matrix dimensions and noise sampler, recover the same internal message, and still return different shared keys. The transition from the third-round Kyber submission to ML-KEM provides a documented reason: the derivation of the successful shared key changed. Equality of the underlying encryption equations is a weaker requirement than interoperability [1] [2].",
+        "This analysis follows three representations of one operation: the polynomial identity that permits decryption, the bytes that cross an interface and the key that a protocol receives. The normative reference is the published FIPS 203. The Kyber specification supplies the historical comparison, while NIST SP 800-227 locates the assumptions that belong to a protocol using the mechanism [1] [2] [3]."
+      ]
+    },
+    {
+      "heading": "What cancels before the rounding decision?",
+      "paragraphs": [
+        "A key-encapsulation mechanism lets a sender use an encapsulation key to produce a ciphertext and a shared secret. The holder of the corresponding decapsulation key uses the ciphertext to derive a secret. In ML-KEM the sender does not supply an application message for encryption. Internally, a fresh 32-byte value plays the role of a message in a component called K-PKE. The standard restricts that component to its place inside the KEM [1].",
+        "Write all polynomial operations in coefficient form over the ring modulo $X^{256}+1$ and 3,329. A seeded square matrix $A$, a small secret vector $s$ and a small error vector $e$ give the public vector $t=As+e$. The actual encoding stores its transform representation. For explaining correctness, moving back to coefficients makes the distributive law visible without changing the underlying product [1] [2].",
+        "Let $y$ be the sender’s ephemeral small vector and let $e_1,e_2$ be fresh vector and scalar errors. Before compression the two ciphertext components are $u=A^Ty+e_1$ and $v=t^Ty+e_2+\\mu$, where $\\mu$ encodes the message bits as polynomial coefficients. Substitution eliminates the large common term because transposition reverses the order of the matrix product [1].",
+        "If decompression changes the components by $\\delta_u$ and $\\delta_v$, the decoder sees the additional term $\\delta_v-s^T\\delta_u$. An error in the vector component passes through a multiplication by the secret; an error in the scalar component enters directly. This difference explains why a single coefficient precision for the whole ciphertext would obscure the design tradeoff. Correctness asks whether the resulting coefficients round to the original bits, rather than whether the errors vanish."
+      ],
+      "equation": "v-s^Tu=\\mu+e^Ty+e_2-s^Te_1",
+      "explanation": "The surviving inner products are polynomial sums. This identity describes the uncompressed intermediate values of K-PKE; the ciphertext received by the other party represents approximations [1] [2]."
+    },
+    {
+      "heading": "Why is an ML-KEM-768 ciphertext 1,088 bytes?",
+      "paragraphs": [
+        "Each polynomial contains 256 coefficients. Packing each coefficient into $d$ bits therefore costs $32d$ bytes. The ciphertext holds $k$ polynomials at precision $d_u$ and one at precision $d_v$. ML-KEM-768 uses three polynomials at ten bits and one at four bits: 960 bytes plus 128. The same calculation gives 768 bytes for ML-KEM-512 and 1,568 for ML-KEM-1024. The latter changes both precisions as well as rank [1].",
+        "The encapsulation key instead carries the public vector at twelve bits per coefficient plus a 32-byte matrix seed. For rank three this gives $3\\times384+32=1184$ bytes. Twelve bits allow 4,096 patterns, more than the 3,329 canonical residues. A byte-length check alone therefore cannot establish that the encoded vector is canonical. The standard’s modulus check rejects out-of-range representatives rather than silently interpreting several encodings as one [1]."
+      ],
+      "equation": "L_c=32(kd_u+d_v)",
+      "explanation": "The length $L_c$ counts packed ciphertext bytes only. The ranks and bit widths are those of Table 2, and the resulting lengths agree with Table 3 of FIPS 203 [1]."
+    },
+    {
+      "heading": "How much distortion does packing permit?",
+      "paragraphs": [
+        "For a coefficient represented modulo $q$, compression rescales the circle of residues to $2^d$ equally spaced labels and rounds to the nearest label. Decompression rescales the label back and rounds to an integer. The first rounding contributes at most half a label spacing measured in the original units. The second adds at most half an integer. Using distance around the circle avoids treating a value near $q$ as far from zero [1].",
+        "At $q=3329$ the bound implies at most two integer units of change at ten bits and 104 at four bits. The latter is much larger, yet it applies only once per decoded coefficient. The former enters a sum of products. A worst-case sum of absolute values can be far larger than a typical signed sum, so these deterministic bounds cannot substitute for the probabilistic analysis of honest disagreement [1] [2].",
+        "This calculation also explains why a byte-for-byte comparison must be made at the right stage. Decompressing a label produces a representative of a quantization cell. It need not reproduce the original polynomial. The re-encryption check concerns the encoded ciphertext, where the sender made its rounding decisions, rather than equality of unknown intermediate coefficients."
+      ],
+      "equation": "|\\delta|_q\\leq q/2^{d+1}+1/2",
+      "explanation": "The left side denotes the minimum absolute integer representative of the change. This conservative bound follows from the two rounding operations in FIPS 203 §4.2.1 [1]."
+    },
+    {
+      "heading": "What happens after the internal message is recovered?",
+      "paragraphs": [
+        "During encapsulation a hash of the encapsulation key accompanies the fresh internal message into a function producing the shared key and encryption randomness. This construction lets the receiver reproduce the randomness from a candidate message and the stored key hash. Re-encrypting with that randomness yields a candidate byte string that can be compared with the supplied ciphertext [1].",
+        "Algorithm 18 also computes an alternative key from a private rejection value $z$ and the received ciphertext. When the ciphertexts agree, the candidate shared key is returned. Otherwise the alternative is returned. This is implicit rejection: the internal consistency decision does not become a separate validity result at the interface. Both outcomes have the same key length [1].",
+        "The scope of that statement matters. The external procedure first requires checked inputs, including the ciphertext length and checks on the decapsulation key. An input outside the required type is not a request to run the internal computation on arbitrary bytes. Conversely, passing the external checks does not establish that an honest encapsulation produced the ciphertext. The external and internal decisions answer different questions [1]."
+      ]
+    },
+    {
+      "heading": "Which changes distinguish the final standard?",
+      "paragraphs": [
+        "Kyber’s third-round construction included a ciphertext hash in the final successful key derivation. ML-KEM omits that step, fixes the output at 32 bytes and removes a preliminary hash of the encapsulation randomness. Appendix C describes these changes separately from the later addition of parameter-set separation in key generation. It also records the correction of a matrix-index discrepancy in the initial public draft [1] [2].",
+        "The ciphertext still matters in ML-KEM: it is compared during re-encryption and enters the alternative-key computation. Saying simply that the final scheme does not hash the ciphertext would erase this distinction. For interoperability evidence, a comparison of recovered messages tests only part of the path. The encoded keys, exact ciphertext and final shared key under matched internal inputs distinguish more of the revisions [1]."
+      ]
+    },
+    {
+      "heading": "What can an application conclude from 32 returned bytes?",
+      "paragraphs": [
+        "An output of the expected length establishes neither agreement nor peer identity. SP 800-227 treats assurance about the encapsulation key and the surrounding key-establishment protocol separately from algorithm correctness. A protocol must specify how the key is associated with the intended party and how agreement is established when needed [3].",
+        "For a migration, the remaining question is which revision and encoding an endpoint actually negotiates and tests. The cancellation identity explains why the recipient usually recovers the message. The precision calculation explains the bytes consumed. Only the full standardized transformation determines the shared secret, and only the protocol can attach that result to a particular conversation."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203 (2024), §§2.4, 3–8, Tables 1–3, Algorithms 13–21 and Appendix C"
+    },
+    {
+      "title": "CRYSTALS-Kyber Algorithm Specifications and Supporting Documentation (version 3.02)",
+      "url": "https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf",
+      "locator": "Avanzi et al. (2021), §§1.1–1.4 and design rationale on Module-LWE"
+    },
+    {
+      "title": "Recommendations for Key-Encapsulation Mechanisms",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf",
+      "locator": "NIST SP 800-227 (2025), §§2.3, 4.1–4.2, 4.6.1–4.6.3 and 5.1.3"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Noisy encryption",
+      "Recomputed ciphertext",
+      "Shared key selection"
+    ],
+    "caption": "Decapsulation recovers a candidate message, re-creates its ciphertext and uses the comparison to select the key returned for a checked input."
+  }
+}

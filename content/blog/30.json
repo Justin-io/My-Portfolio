@@ -1,0 +1,70 @@
+{
+  "id": 30,
+  "title": "Vacuum Rabi oscillations: where does the excitation go?",
+  "summary": "A single excitation shared by an atom and a cavity gives an oscillation in time and a pair of resonances in a frequency scan.",
+  "tags": [
+    "Cavity QED",
+    "Jaynes–Cummings model",
+    "Quantum optics"
+  ],
+  "sections": [
+    {
+      "heading": "An empty cavity still needs a source of energy",
+      "paragraphs": [
+        "Prepare an atom in its excited state inside a resonator whose relevant field mode contains no photons. Wait, then ask whether the atom is still excited. In a sufficiently well isolated cavity the probability can fall, rise and fall again. The word vacuum refers to the initial field. The energy that makes the first photon comes from the atom [1].",
+        "Start instead with the atom in its ground state and the field empty. In the undriven Jaynes–Cummings model nothing swaps back and forth. This simple control case explains why high-quality mirrors alone cannot produce a vacuum Rabi oscillation."
+      ]
+    },
+    {
+      "heading": "Two states suffice for the first cycle",
+      "paragraphs": [
+        "Approximate the atom by two levels and keep one cavity mode near the atomic transition. In the rotating-wave approximation the interaction retains two processes: the atom drops a level and creates a photon, or it absorbs a photon and rises a level. Both conserve the sum of photon number and atomic excitation. The approximation is useful near resonance when the coupling is small compared with the optical frequencies [1].",
+        "With one excitation there are just two possibilities, an excited atom and empty field, or a ground-state atom and one photon. At resonance they have equal energy before coupling. Remove that common energy and the interaction matrix has zeros on its diagonal and $\\hbar g$ in both off-diagonal entries. Its eigenvectors are the equal sum and difference of the two possibilities. These dressed states have energies shifted by $+\\hbar g$ and $-\\hbar g$ [1].",
+        "The initially excited atom is an equal superposition of the two dressed states. As they evolve their phases separate. Adding their amplitudes gives a cosine for the excited atom; taking the difference gives a sine, up to phase, for the photon. Squaring the amplitudes gives the probabilities below."
+      ],
+      "equation": "P_e(t)=\\cos^2(gt),\\quad P_1(t)=\\sin^2(gt)",
+      "explanation": "Here $g$ is the coupling in angular-frequency units, $t$ is elapsed time, and $P_e$ and $P_1$ are the excited-atom and one-photon probabilities for ideal resonant evolution [1]."
+    },
+    {
+      "heading": "Read a clock or scan a frequency",
+      "paragraphs": [
+        "At $t=\\pi/(4g)$ either location is equally likely. The joint state is entangled: finding the atom excited implies an empty field. At $\\pi/(2g)$ the photon probability reaches one. At $\\pi/g$ the atom is excited again. The population repeats at angular frequency $2g$, even though the amplitude contains $g$.",
+        "A time-resolved optical experiment can excite the atom with a short pulse and record when photons escape over many repetitions. Reiserer and Rempe describe this measurement alongside a different one: scanning a faint probe and recording cavity transmission [2]. The first gives a damped oscillation. The second can resolve two transitions from the ground state to the dressed pair. Their ideal resonant separation is $2\\hbar g$ in energy, or $2g$ in angular frequency. The same energy difference appears in both experiments.",
+        "Wallraff and colleagues measured a split microwave transmission resonance using a superconducting circuit as the artificial atom [3]. The shared mathematics survives the change of hardware. The measured spectrum in that experiment is distinct from following the excitation in time."
+      ]
+    },
+    {
+      "heading": "What can hide the exchange?",
+      "paragraphs": [
+        "The photon can leak through a mirror and the atom can radiate into other modes. For clean oscillations the coupling should comfortably exceed both cavity field decay and atomic polarization decay [2]. Rate conventions matter: if field amplitude falls as $e^{-\\kappa t}$, stored energy falls as $e^{-2\\kappa t}$. Comparing a quoted linewidth with a coupling without checking these conventions can introduce a factor of two.",
+        "Reducing mode volume can raise the electric field per photon, while improving mirrors can prolong storage. The atom’s position and dipole orientation determine how much of that field it samples [2]. No single mirror specification guarantees a resolved doublet.",
+        "Finally, splitting the first pair does not show that a second photon is blocked. The Jaynes–Cummings coupling from $n$ photons to $n+1$ scales as $g\\sqrt{n+1}$ [1]. That unequal spacing can put a second absorption off resonance. Whether it suppresses photon pairs depends on drive and linewidths. Testing that claim calls for photon correlation measurements, beyond the two peaks in a weak-probe scan."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "The coherent interaction between matter and radiation - A tutorial on the Jaynes-Cummings model",
+      "url": "https://arxiv.org/abs/1111.1143",
+      "locator": "Bina (2011), Jaynes–Cummings tutorial on eigenstates, Rabi oscillations and single-mode atom dynamics."
+    },
+    {
+      "title": "Cavity-based quantum networks with single atoms and optical photons",
+      "url": "https://arxiv.org/abs/1412.2889",
+      "locator": "Reiserer and Rempe (2014 preprint), Eq. (11) and Fig. 3, strong coupling, optical photon timing and weak-probe spectra."
+    },
+    {
+      "title": "Circuit Quantum Electrodynamics: Coherent Coupling of a Single Photon to a Cooper Pair Box",
+      "url": "https://arxiv.org/abs/cond-mat/0407325",
+      "locator": "Wallraff et al. (2004), Fig. 4, microwave transmission and vacuum Rabi mode splitting in circuit QED."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Excited atom",
+      "Shared excitation",
+      "Cavity photon"
+    ],
+    "caption": "During the first half of an ideal resonant population cycle, an excited atom and empty mode pass through an entangled state before the excitation resides entirely in the field."
+  }
+}

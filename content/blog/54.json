@@ -1,0 +1,76 @@
+{
+  "id": 54,
+  "title": "When can an extended Kalman filter correct a battery gauge?",
+  "summary": "The slope of the open-circuit voltage curve helps explain when a voltage reading can correct charge counting and when it offers little evidence.",
+  "tags": [
+    "Battery management",
+    "State of charge",
+    "Kalman filtering"
+  ],
+  "sections": [
+    {
+      "heading": "Why the gauge should not follow every voltage dip",
+      "paragraphs": [
+        "When a small classroom robot starts rolling, its battery voltage can fall quickly. When the wheels stop, some of that voltage can return. Treating every rise as newly stored charge would imply that a resting battery was charging itself. A useful battery gauge needs to explain both the charge that left the cell and the temporary change in what a voltmeter sees.",
+        "State of charge is a fraction relative to a chosen capacity. A battery management system can keep a running account by integrating current, a method called coulomb counting. The account needs an opening balance and a capacity against which to normalize the current integral. Both are explicit inputs to the MathWorks coulomb-counting estimator [1]."
+      ]
+    },
+    {
+      "heading": "What the current sensor can settle",
+      "paragraphs": [
+        "Adopt a convention in which discharge current is positive. During a short interval with constant current, the charge removed is current multiplied by elapsed time. Divide by capacity and subtract the resulting fraction. Seconds and ampere-hours need a conversion; forgetting it changes the answer by a factor of 3,600.",
+        "Now let the current reading exceed the true current by a constant bias $b$. Over a duration $t$ in seconds the gauge subtracts an extra $bt/(3600Q)$ from its charge fraction. A constant offset therefore produces a growing error even if the reading looks perfectly steady. By contrast, a wrong initial fraction stays as an offset in this ideal calculation. Increasing the sampling frequency alone fixes neither error."
+      ],
+      "equation": "z_{k+1}=z_k-\\frac{I_k\\Delta t}{3600Q}",
+      "explanation": "Here $z$ is fractional charge, $I_k$ is discharge current in amperes, $Q$ is capacity in ampere-hours and $\\Delta t$ is in seconds. This discretization of charge counting assumes unit efficiency and fixed capacity [1]."
+    },
+    {
+      "heading": "Give the voltage dip somewhere to go",
+      "paragraphs": [
+        "The Thévenin model documented by PyBaMM combines an open-circuit voltage source, a series resistor and a configurable number of resistor-capacitor branches [2]. The series resistor accounts for an immediate voltage drop. The branches retain a memory of recent current. After current stops, their contributions can decay even though the charge integral has stopped changing.",
+        "In a model with two branches, the filter can track charge and two polarization voltages. That makes three states before adding any temperature or sensor-bias states. A second branch can represent a second relaxation time. If both time constants are identical, however, the two voltages decay together and the terminal measurement sees only their sum. Adding a state does not necessarily give the instrument a way to distinguish it."
+      ],
+      "equation": "V=U(z)-IR_0-v_1-v_2",
+      "explanation": "At fixed temperature, $U$ denotes open-circuit voltage, $R_0$ the series resistance and $v_1,v_2$ the branch drops, using the positive-discharge convention [2] [3]."
+    },
+    {
+      "heading": "How much does a voltage residual say about charge?",
+      "paragraphs": [
+        "An extended Kalman filter (EKF) first predicts the states and their uncertainty. It then subtracts the predicted terminal voltage from the measured voltage. This difference, the innovation, is shared among state corrections according to the local sensitivity of the model, the predicted covariance and the assumed measurement noise. The MathWorks documentation shows this linearization explicitly for a single branch [3].",
+        "Hold resistance and temperature fixed and consider two nearby candidate charge fractions. Their predicted voltage difference is approximately the local slope of $U$ times their separation in charge. On a flat part of the curve the predictions nearly coincide. A precise voltage reading can then give very little direct information about which fraction is right. An update can still move the charge estimate through correlations with other states. That movement alone is weak evidence of accuracy.",
+        "On a steeper section, the same charge difference produces a larger voltage difference. Yet a mistaken resistance under load can also produce a residual. If the filter has no state for current bias, it cannot directly identify that bias simply because it receives voltage measurements."
+      ]
+    },
+    {
+      "heading": "What would make the percentage credible?",
+      "paragraphs": [
+        "Compare estimates with an independently established charge reference across both load changes and rest periods. Separate errors by temperature, initial uncertainty and region of the voltage curve. A small voltage residual alongside a large charge error would be especially informative: the model can explain the terminal reading in more than one way. A pack-level percentage also leaves individual cell limits unresolved. Estimating charge, balancing cells and enforcing protective limits are distinct responsibilities."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "SOC Estimator (Coulomb Counting)",
+      "url": "https://www.mathworks.com/help/simscape-battery/ref/socestimatorcoulombcounting.html",
+      "locator": "MathWorks, Simscape Battery, Description and Cell capacity, AH; current integration and initial state."
+    },
+    {
+      "title": "Thevenin Model",
+      "url": "https://docs.pybamm.org/en/stable/source/api/models/equivalent_circuit/thevenin.html",
+      "locator": "PyBaMM, Thevenin class description and options for the number of RC elements."
+    },
+    {
+      "title": "SOC Estimator (Kalman Filter)",
+      "url": "https://www.mathworks.com/help/simscape-battery/ref/socestimatorkalmanfilter.html",
+      "locator": "MathWorks, Simscape Battery, equivalent circuit equations, discrete EKF Jacobians and prediction and correction phases."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Integrated current",
+      "Predicted voltage",
+      "Residual correction"
+    ],
+    "caption": "Current advances the charge estimate; the difference between measured and predicted voltage informs a model-dependent correction."
+  }
+}

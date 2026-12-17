@@ -1,0 +1,92 @@
+{
+  "id": 9,
+  "title": "When does a larger surface code protect a qubit better?",
+  "summary": "Two generations of surface-code memory experiments show how decoding, boundary geometry and rare faults qualify a claim of error suppression.",
+  "tags": [
+    "Surface codes",
+    "Quantum error correction",
+    "Decoding"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: What changes when the patch grows?",
+      "paragraphs": [
+        "Adding qubits to protect a memory also adds operations that can disturb it. When does the protection win? A surface code turns the question into a comparison of logical error probabilities at increasing code distance. This analysis connects a geometric recovery argument to two experimental reports and distinguishes three claims: improvement with distance, a lifetime longer than that of a physical constituent, and sustained decoding at the pace of measurement. The reports support specific instances of all three. Transferring them to a larger machine requires evidence about correlated faults and about what the classical controller must know before the next operation."
+      ]
+    },
+    {
+      "heading": "What information can be measured repeatedly?",
+      "paragraphs": [
+        "Measuring each data qubit to see whether it still holds the intended state would destroy the very superpositions the memory must preserve. Dennis and colleagues describe a different observable. In their square-lattice construction, one family of checks multiplies Pauli X operators on edges meeting at a vertex. The other multiplies Pauli Z operators around a face. At an ordinary intersection the two checks overlap on two edges. The two sign changes from exchanging X and Z cancel, so the checks commute. The code space fixes their outcomes while leaving logical information unspecified [1].",
+        "A Z error on an interior edge reverses the two adjacent vertex checks. Along a continuous chain of these errors, each internal vertex encounters two reversals and retains its original sign. Only the endpoints remain visible. This is the reason a syndrome, the collection of check outcomes, can locate evidence of damage without giving a unique history of the damage. The dual construction interchanges the roles of the checks for X errors [1].",
+        "The missing history matters less than it might seem. If the inferred chain and the actual chain differ by a product of checks, their actions on the encoded state agree. A decoder can therefore succeed while choosing a physically inaccurate explanation. Conversely, returning every check to its expected sign can still leave the wrong logical state. Judging a decoder by how often it reproduces a particular microscopic error would misunderstand both possibilities [1]."
+      ]
+    },
+    {
+      "heading": "Why can a clean syndrome conceal a logical error?",
+      "paragraphs": [
+        "Consider the planar code in Figure 5 of Dennis et al. A chain of Z operations may terminate at a rough boundary without registering a defect there. A single interior defect could consequently arise from a chain reaching either of two opposite rough boundaries. If the recovery connects it to the opposite edge from the actual error, the combined path spans the patch. That path is a logical operation. A small closed loop in the interior, in contrast, can be filled in with faces and acts as a product of checks [1].",
+        "Distance counts the minimum weight of a nontrivial undetected logical operator. For perfect checks, suppose an actual Pauli error and a candidate recovery each have weight at most $t$ and give the same syndrome. Their product has weight at most $2t$ and no syndrome. When that weight is below the distance, it cannot be a nontrivial logical operator. This supplies a worst-case guarantee, quite different from the probability of failure under a particular physical noise distribution [1]."
+      ],
+      "equation": "t=\\left\\lfloor\\frac{d-1}{2}\\right\\rfloor",
+      "explanation": "For code distance $d$, this is the guaranteed number $t$ of arbitrary data-qubit errors correctable with ideal syndrome information and a suitable recovery. The argument uses the minimum logical weight in [1]; it assigns no probability to a gate fault."
+    },
+    {
+      "heading": "How does time enter a spatial code?",
+      "paragraphs": [
+        "A faulty check readout can imitate a change in the data. If a check reverses for one round and returns, one possible explanation is a reporting error. If neighboring checks change together, an edge error becomes a candidate. Neither pattern establishes its cause in isolation. Repeated rounds add time to the geometry: the decoder reasons about changes between observations, including the first and final boundaries of the experiment. The recovery problem in the presence of measurement faults therefore differs from repeatedly solving the perfect-check problem [1].",
+        "This distinction limits how one reads a threshold. The theoretical analysis specifies locality, measurement and classical processing assumptions. In particular, one analysis grants effectively instantaneous classical computation. A physical implementation has to transport the records and process them. Even if its spatial layout matches the theory, the experiment must still establish whether the record can be consumed quickly enough [1]."
+      ]
+    },
+    {
+      "heading": "What do two scaling experiments actually compare?",
+      "paragraphs": [
+        "The comparison here uses the per-cycle memory results in the respective preprints, retaining each report’s own comparator. In the earlier experiment, Acharya and colleagues reported a distance-five logical error per cycle of $2.914\\%\\pm0.016\\%$, against $3.028\\%\\pm0.023\\%$ for an ensemble of distance-three patches. They also compared failure over 25 cycles. The ensemble matters: the result describes an average over smaller patches, rather than superiority to every possible smaller placement [2].",
+        "The later report gives $0.143\\%\\pm0.003\\%$ per cycle for a 101-qubit distance-seven memory and a suppression factor of $2.14\\pm0.02$ per two units of distance. It separately reports a lifetime $2.4\\pm0.3$ times that of its best physical qubit. The first comparison varies encoding size. The second changes what is being timed. A memory could improve relative to a smaller encoding while both encodings still lost information faster than a single good qubit [3].",
+        "Dividing the earlier distance-five result by the later distance-seven result would silently change devices and experimental conditions along with distance. The useful slope comes from comparisons within a study. Even there, repeating a measured ratio indefinitely would assume that the dominant mechanisms, spatial uniformity and decoder performance stay comparable as the patch grows [2] [3]."
+      ],
+      "equation": "\\Lambda_d=\\frac{p_L(d)}{p_L(d+2)}",
+      "explanation": "Here $p_L(d)$ is a comparable logical error probability per cycle at distance $d$. This pairwise diagnostic exceeds one for improvement; a fitted suppression factor across distances, as reported in [3], summarizes more than one pair."
+    },
+    {
+      "heading": "Why can a decoder take longer than a cycle?",
+      "paragraphs": [
+        "The later experiment reports an average decoding latency of 63 microseconds at distance five with a cycle time of 1.1 microseconds, for runs extending to a million cycles. The distance-five qualification is essential. The smallest memory error and the real-time result refer to different configurations [3].",
+        "A processing pipeline may accept the next record before finishing the previous one. A stable delay over increasing run lengths gives evidence against a growing backlog under those conditions. Yet a computation whose next basis choice depends on a decoded result must wait for that particular answer. The relevant additional measurement would be the distribution of response times at such decision points, especially with several patches generating records concurrently. A mean delay for one memory cannot answer that scheduling question [3]."
+      ]
+    },
+    {
+      "heading": "Where might the observed slope change?",
+      "paragraphs": [
+        "The earlier team reported that one high-energy event materially affected a distance-25 repetition-code result. The later team also observed rare correlated events in repetition codes, up to distance 29 [2] [3]. These are useful probes precisely because ordinary failures can become scarce. A repetition code protects a restricted error channel, however. Its observed floor cannot be assigned directly to a surface-code memory.",
+        "The important unresolved comparison is how the spatial and temporal extent of such events scales relative to the patch. Increasing distance makes a spanning chain of independent local errors harder to assemble. A single disturbance covering many sites changes the rationale for that extrapolation. Longer records with event-inclusive results, accompanied by separately identified event-conditioned analyses, would help distinguish improvements in ordinary operation from changes in the tail.",
+        "The defensible conclusion is that increasing distance bought measurable protection in the reported memories. Geometry explains how this can happen; paired experiments establish where it did happen. The next claim, reliable computation across interacting patches, needs its own denominators: operations, decision deadlines and observation time under shared disturbances."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Topological quantum memory",
+      "url": "https://arxiv.org/pdf/quant-ph/0110143",
+      "locator": "Dennis, Kitaev, Landahl and Preskill, 2001 preprint. Figs. 1 and 5, planar boundaries and recovery with imperfect measurements."
+    },
+    {
+      "title": "Suppressing quantum errors by scaling a surface code logical qubit",
+      "url": "https://arxiv.org/abs/2207.06431",
+      "locator": "Acharya et al., 2022 preprint v2. Abstract: distance-3 ensemble, distance-5 memory and repetition-code event."
+    },
+    {
+      "title": "Quantum error correction below the surface code threshold",
+      "url": "https://arxiv.org/pdf/2408.13687",
+      "locator": "Google Quantum AI and Collaborators, 2024 preprint. Abstract, Fig. 4 and supplementary discussion of decoding latency and throughput."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Parity changes",
+      "Candidate error chains",
+      "Logical outcome"
+    ],
+    "caption": "Changes in measured parity constrain possible error chains. The logical outcome depends on whether the inferred recovery and the actual chain together cross the patch nontrivially."
+  }
+}

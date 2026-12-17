@@ -1,79 +1,96 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { renderBlog, canonical, origin, preview } from '../src/blog/render';
-import { pathFor } from '../src/blog/Archive';
-import posts from '../src/blog/posts.json';
+import { renderBlog } from '../src/blog/render';
+import {
+  canonical,
+  preview,
+  posts,
+  pages,
+  citations,
+  edition,
+  filePath,
+} from '../src/blog/catalog';
+import { origin } from '../src/seo/identity';
 import vercel from '../vercel.json';
-
 const entry = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))[
   'src/blog/client.tsx'
 ];
 const xml = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-function write(path: string, data: string) {
+function write(path: string, content: string) {
   const file = 'dist' + path;
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, data);
+  writeFileSync(file, content);
 }
-
-const urls = new Set<string>();
-const descriptions = new Set<string>();
-for (const post of [undefined, ...posts]) {
-  const path = pathFor(post);
-  const legacy = post ? `/blog/blog${post.id}.html` : '/blog.html';
-  if (urls.has(path) || !/^\/blog(\/[a-z0-9-]+)?$/.test(path))
-    throw Error(`Invalid or duplicate path ${path}`);
-  if (
-    !vercel.redirects.some(
-      (r) => r.source === legacy && r.destination === path && r.permanent,
-    )
-  )
-    throw Error(`Missing redirect for ${legacy}`);
-  if (!existsSync('dist' + new URL(preview(post)).pathname))
-    throw Error(`Missing preview for ${path}`);
-  if (post) {
-    if (!post.excerpt.trim() || descriptions.has(post.excerpt))
-      throw Error(`Missing or duplicate description for ${path}`);
-    descriptions.add(post.excerpt);
-    const banner = readFileSync(`dist/images/blog/blog${post.id}.svg`, 'utf8');
-    if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(banner))
-      throw Error(`Invalid XML entity in ${path} banner`);
+const paths = new Set<string>();
+for (const p of pages) {
+  if (paths.has(p.path) || !/^\/[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(p.path))
+    throw Error(`Invalid or duplicate path ${p.path}`);
+  paths.add(p.path);
+  if ('key' in p) {
+    for (const suffix of ['.jpg', '.webp', '-small.webp'])
+      if (!existsSync('public' + p.image + suffix))
+        throw Error('Missing image ' + p.image);
+    for (const ext of ['bib', 'ris'] as const)
+      write(filePath(p, ext), citations(p)[ext]);
   }
-  urls.add(path);
+  try {
+    write(
+      p.path + '/index.html',
+      renderBlog(
+        p,
+        '/' + entry.file,
+        entry.css.map((f: string) => '/' + f),
+      ),
+    );
+  } catch (err) {
+    throw Error(`Rendering ${p.path}`, { cause: err });
+  }
+}
+for (const { source, destination } of vercel.redirects.filter((r) =>
+  r.source.startsWith('/blog'),
+)) {
+  if (!paths.has(destination))
+    throw Error(`Legacy URL no longer resolves: ${source}`);
   write(
-    path + '/index.html',
-    await renderBlog(
-      post,
-      '/' + entry.file,
-      entry.css.map((f: string) => '/' + f),
-    ),
-  );
-  // Static hosts without HTTP redirect rules also support legacy bookmarks.
-  write(
-    legacy,
-    `<!doctype html><html lang="en"><head><title>Moved</title><link rel="canonical" href="${canonical(post)}"><meta http-equiv="refresh" content="0;url=${path}"><script>location.replace('${path}'+location.search+location.hash)</script></head><body><a href="${path}">Continue reading</a></body></html>`,
+    source,
+    `<!doctype html><html lang="en"><head><title>Moved</title><link rel="canonical" href="${origin}${destination}"><meta http-equiv="refresh" content="0;url=${destination}"><script>location.replace('${destination}'+location.search+location.hash)</script></head><body><a href="${destination}">Continue reading</a></body></html>`,
   );
 }
+const sitemap = (entries: string[]) =>
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.join('\n')}\n</urlset>`;
 const base = readFileSync('public/sitemap.xml', 'utf8');
+const urls = pages.map(
+  (p) =>
+    `<url><loc>${canonical(p)}</loc><lastmod>${edition}</lastmod>${'key' in p ? `<image:image><image:loc>${preview(p)}</image:loc></image:image>` : ''}</url>`,
+);
 write(
   '/sitemap.xml',
-  base.replace(
-    '</urlset>',
-    Array.from(urls, (path) => `  <url><loc>${origin}${path}</loc></url>`).join(
-      '\n',
-    ) + '\n</urlset>',
-  ),
+  sitemap([
+    base.slice(base.indexOf('<url>'), base.indexOf('</urlset>')),
+    ...urls,
+  ]),
 );
-const items = [...posts]
+for (const section of ['blog', 'research'])
+  write(
+    `/sitemap-${section}.xml`,
+    sitemap(urls.filter((_, i) => pages[i].path.startsWith('/' + section))),
+  );
+write(
+  '/sitemap-images.xml',
+  sitemap(urls.filter((url) => url.includes('<image:image>'))),
+);
+const items = posts
+  .slice()
   .sort((a, b) => b.published.localeCompare(a.published))
   .map(
-    (post) =>
-      `<item><title>${xml(post.title)}</title><link>${canonical(post)}</link><guid>${canonical(post)}</guid><pubDate>${new Date(post.published).toUTCString()}</pubDate><category>${xml(post.category)}</category><description>${xml(post.excerpt)}</description></item>`,
+    (p) =>
+      `<item><title>${xml(p.title)}</title><link>${canonical(p)}</link><guid>${canonical(p)}</guid><pubDate>${new Date(p.published).toUTCString()}</pubDate><category>${xml(p.category)}</category><description>${xml(p.summary)}</description></item>`,
   );
 write(
   '/feed.xml',
-  `<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>Hari Nandan K — Insights &amp; Research</title><link>${canonical()}</link><description>Technical writing and project notes by Hari Nandan K</description>${items.join('\n')}</channel></rss>`,
+  `<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>Hari Nandan K — Publications</title><link>${origin}/publications</link><description>Technical articles and research drafts</description>${items.join('\n')}</channel></rss>`,
 );
 console.log(
-  `Rendered ${posts.length} articles, archive, legacy redirects, sitemap and RSS.`,
+  `Rendered ${posts.length} articles and ${pages.length - posts.length} indexes.`,
 );

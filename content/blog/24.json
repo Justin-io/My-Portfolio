@@ -1,0 +1,69 @@
+{
+  "id": 24,
+  "title": "What a spin network says about the area of a surface",
+  "summary": "Two small spin labels and one larger label give different areas in loop quantum gravity, even when their spins add to the same number.",
+  "tags": [
+    "Loop quantum gravity",
+    "Spin networks",
+    "Holonomies"
+  ],
+  "sections": [
+    {
+      "heading": "Can you count area like tiles?",
+      "paragraphs": [
+        "Picture a patch of surface crossed by two lines. Each line has a label of one half. On another patch a single line has a label of one. If the labels measured the number of identical tiles, the two patches would have equal area. In a common calculation in loop quantum gravity they do not. The reason lies in what the lines represent [1].",
+        "Loop quantum gravity is a proposal for quantizing geometry. Its area calculation is a precise mathematical result within a particular construction [2]. Understanding that construction helps separate three questions: what values an operator allows, which states satisfy the equations of gravity, and which physical measurement would pick out the surface in the first place."
+      ]
+    },
+    {
+      "heading": "What travels along a line?",
+      "paragraphs": [
+        "In a canonical description, one starts with a spatial slice. The Ashtekar–Barbero connection tells us how to compare internal frames at different places. Its conjugate variable, the densitized triad, carries information about the spatial metric. Instead of asking for both fields at an infinitely sharp point, one can use transport along a path and flux through a surface [1].",
+        "Transport accumulated along a path is called a holonomy. Imagine composing a succession of small rotations. Because their order matters, the path specifies more than a collection of points. A path can be open. Closing it lets us compare the final frame with the starting frame at the same place.",
+        "A spin network organizes this information on a graph. Each edge carries a representation of the rotation group’s double cover, $SU(2)$, indexed by a spin $j$. At a vertex an intertwiner combines the incident representations so that a change of internal frame there leaves the contracted state invariant [1]. These are labels for geometry; the lines need not be trajectories of particles or rods embedded in a rigid grid."
+      ]
+    },
+    {
+      "heading": "The arithmetic of a puncture",
+      "paragraphs": [
+        "In the simplest case each edge pierces the interior of the patch transversely, at a separate point away from graph vertices. The flux acts like angular momentum. Squaring its components and summing brings in the angular momentum eigenvalue $j(j+1)$. Taking the magnitude introduces the square root. Distinct punctures contribute their magnitudes separately [1] [2].",
+        "Divide the area by the common prefactor below. Each spin-half crossing contributes $\\sqrt{3}/2$, so the first patch scores $\\sqrt{3}$. The spin-one crossing scores $\\sqrt{2}$. The first patch has the larger area. Even this small comparison rules out an interpretation as equally spaced half units. A vertex on the surface requires more care because the spins meeting there have to be combined before evaluating the relevant flux [1]."
+      ],
+      "equation": "A=8\\pi\\gamma\\ell_P^2\\sum_p\\sqrt{j_p(j_p+1)}",
+      "explanation": "In this convention $\\gamma$ is the positive Barbero–Immirzi parameter, $\\ell_P$ the Planck length and $j_p$ the spin at puncture $p$. The prefactor supplies area units [1]."
+    },
+    {
+      "heading": "What changes when geometry evolves?",
+      "paragraphs": [
+        "Ashtekar and Lewandowski establish discreteness on a kinematical space of states [2]. Internal frame invariance alone does not solve gravity’s constraints. If spatial coordinates are relabeled, what physical feature identifies the patch? One might use matter to locate it, but then the matter and its relation to geometry are part of the question. An eigenvalue calculation by itself does not tell us what a laboratory ruler would resolve.",
+        "The same distinction matters for the proposed cosmic bounce. Ashtekar, Pawlowski and Singh studied a spatially flat, isotropic universe with a massless scalar field acting as a clock. Their improved evolution law produced a bounce at high density. In an earlier prescription a bounce could occur even at low density [3]. That contrast shows why the dynamics matter: the area spectrum by itself cannot choose between those histories.",
+        "The two patches therefore teach a limited but useful lesson. The theory permits a discrete geometric quantity without positing a regular spatial lattice. Establishing how our universe evolved, or what happens inside a black hole, requires additional physics beyond counting those crossings."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "From Classical To Quantum Gravity: Introduction to Loop Quantum Gravity",
+      "url": "https://arxiv.org/abs/1203.2733",
+      "locator": "Giesel and Sahlmann (2012), holonomies and fluxes, gauge constraints and construction of the area operator."
+    },
+    {
+      "title": "Quantum Theory of Gravity I: Area Operators",
+      "url": "https://arxiv.org/abs/gr-qc/9602046",
+      "locator": "Ashtekar and Lewandowski (1996), self-adjoint area operators and discrete spectra on the kinematical Hilbert space."
+    },
+    {
+      "title": "Quantum Nature of the Big Bang: Improved dynamics",
+      "url": "https://arxiv.org/abs/gr-qc/0607039",
+      "locator": "Ashtekar, Pawlowski and Singh (2006), improved dynamics for a flat isotropic universe with a massless scalar."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Transport along edges",
+      "Surface crossings",
+      "Area eigenvalue"
+    ],
+    "caption": "Edges carry representations of parallel transport. For simple transverse crossings, their spin labels determine the area assigned to a surface by the quantum operator."
+  }
+}

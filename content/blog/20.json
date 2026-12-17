@@ -1,0 +1,74 @@
+{
+  "id": 20,
+  "title": "Time crystals: why every other beat matters",
+  "summary": "Two trapped-ion experiments show how a driven spin system can keep a rhythm longer than the drive period without implying perpetual motion.",
+  "tags": [
+    "Quantum physics",
+    "Time crystals",
+    "Symmetry"
+  ],
+  "sections": [
+    {
+      "heading": "An almost convincing imitation",
+      "paragraphs": [
+        "Imagine a single spin pointing up. Rotate it through half a turn, wait, then repeat the same operation. Observe it immediately after each turn. It points down, up, down, up. The instructions repeat every cycle, yet the spin takes two cycles to return to its starting orientation. Have we made a time crystal?",
+        "The catch is in the precision of the instructions. If every rotation is a little too large, the extra angle accumulates. In this simple picture the spin gradually loses alignment with the axis along which we observe it. Seeing a few alternating readings would tell us very little about whether the rhythm could survive a change in the drive. The interesting experimental question is what happens when many spins interact [3]."
+      ]
+    },
+    {
+      "heading": "What symmetry is available to break?",
+      "paragraphs": [
+        "An ordinary crystal gives us a useful comparison. The underlying laws need not single out any particular origin in space, but a crystal’s arrangement of atoms does. Shift an ideal lattice by one lattice spacing and the pattern matches. Shift it by an arbitrary fraction of that spacing and it generally does not. The pattern has less translation symmetry than the laws governing it.",
+        "Frank Wilczek’s 2012 proposal asked about spontaneous breaking of time-translation symmetry in a closed quantum system [1]. A difficulty is deciding what observation would count as order in time. Haruki Watanabe and Masaki Oshikawa framed the question using correlations of an order parameter, a quantity characterizing the ordered state. They ruled out that form of time crystal in the ground state or canonical thermal ensemble under assumptions including sufficiently limited interaction range [2].",
+        "Now introduce an external drive repeating every $T$. The drive already singles out a time interval. Moving forward by an arbitrary duration can change the instructions, but moving forward by $T$ leaves them the same. This discrete symmetry is the one a driven system can break. A collective response with period $2T$ respects a shift by two cycles and distinguishes successive cycles. The experiment asks a different question from the equilibrium theorem [2] [3]."
+      ]
+    },
+    {
+      "heading": "How a small error gives away a single spin",
+      "paragraphs": [
+        "Return to the isolated spin and let the rotation be $\\pi+\\epsilon$ radians around a fixed perpendicular axis each cycle. Assume there is no other evolution. After $n$ cycles the accumulated angle is $n(\\pi+\\epsilon)$. Taking the cosine gives the projection onto the starting axis. The result separates an exact alternation from a slowly changing factor.",
+        "Even a small fixed error eventually makes that second factor appreciably different from one. This gives a useful control for interpreting a signal at half the drive frequency, called a subharmonic response. One should ask how the signal changes as the drive is perturbed and whether the interactions between spins help sustain a common rhythm [3]."
+      ],
+      "equation": "m_n=(-1)^n\\cos(n\\epsilon)",
+      "explanation": "Here $m_n$ is the normalized projection after $n$ identical rotations and $\\epsilon$ is the angular error per rotation. This geometric calculation describes an isolated spin, not a fit to the interacting system in [3]."
+    },
+    {
+      "heading": "Two ways to buy time before heating",
+      "paragraphs": [
+        "Zhang and colleagues used a chain of trapped atomic ions as interacting spins. Under conditions associated with many-body localization, they observed a subharmonic response robust to external perturbations [3]. Disorder in such systems can inhibit the redistribution of energy. The evidence of robustness is what makes the comparison with a precisely flipped isolated spin interesting.",
+        "Kyprianidis and colleagues observed signatures of a different regime, also with trapped ions. They used a high-frequency drive without disorder to suppress heating for an extended interval. They could control the lifetime through the drive frequency, and the appearance of order depended on the initial energy density [4]. This interval before heating dominates is what “prethermal” refers to here.",
+        "The two results make different demands on an explanation. One has to account for robustness under perturbation; the other also makes clear why the observation window and initial state matter. Neither experiment establishes that a device will oscillate forever without an energy source. There is a drive in the experiment. The surprise is that the spins can collectively keep a different beat from the one supplied to them."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Quantum Time Crystals",
+      "url": "https://arxiv.org/abs/1202.2539",
+      "locator": "Frank Wilczek, 2012, abstract: spontaneous symmetry breaking in a closed quantum system."
+    },
+    {
+      "title": "Absence of Quantum Time Crystals",
+      "url": "https://arxiv.org/abs/1410.2143",
+      "locator": "Haruki Watanabe and Masaki Oshikawa, 2015, abstract: order-parameter correlations and equilibrium no-go theorem."
+    },
+    {
+      "title": "Observation of a Discrete Time Crystal",
+      "url": "https://arxiv.org/abs/1609.08684",
+      "locator": "J. Zhang et al., arXiv:1609.08684, abstract: driven interacting trapped-ion spin chain and robustness."
+    },
+    {
+      "title": "Observation of a prethermal discrete time crystal",
+      "url": "https://arxiv.org/abs/2102.01695",
+      "locator": "Antonis Kyprianidis et al., 2021, abstract: disorder-free driving, lifetime and initial energy density."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Drive every T",
+      "Observe every T",
+      "Pattern repeats at 2T"
+    ],
+    "caption": "Sampling at the same point in each drive cycle reveals period doubling when successive observations alternate and every second one agrees."
+  }
+}

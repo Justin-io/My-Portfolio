@@ -1,0 +1,94 @@
+{
+  "id": 38,
+  "title": "Where the Energy Goes in Legged Locomotion",
+  "summary": "Battery cost of transport, collision work and motor heating describe different parts of the energy budget of a walking or running robot.",
+  "tags": [
+    "Legged locomotion",
+    "Cost of transport",
+    "Actuator design"
+  ],
+  "sections": [
+    {
+      "heading": "Can a gait with little mechanical work still drain a battery?",
+      "paragraphs": [
+        "A leg supporting a stationary body can exert a large joint torque at zero joint speed. Mechanical power at that joint is zero. If a motor maintains the torque through current in resistive windings, the battery still supplies energy. This limiting case illustrates why mechanical economy and electrical economy can rank leg designs differently.",
+        "The physical reference here is the MIT Cheetah trotting experiment reported by Seok and colleagues [1]. Two analytical models help interpret it: Tedrake’s collision law for a rimless wheel [2] and the geared rotor model of Lynch and Park [3]. The first isolates a loss at the ground transition. The second connects a joint trajectory to hidden motion inside an actuator. Neither model is fitted to the Cheetah. Their purpose is to determine which conclusions survive a change in the boundary used to count energy."
+      ]
+    },
+    {
+      "heading": "What should count as transport cost?",
+      "paragraphs": [
+        "For a robot carrying its own battery, one useful numerator is net electrical energy drawn at the battery terminals over a defined interval. With current positive on discharge, integrate terminal voltage times current, retaining the sign during charging. Divide by the weight of the transported system and the distance traveled. Because force times distance has units of energy, the result is dimensionless. A smaller value means less net battery energy per unit weight and distance under the stated conditions [1].",
+        "Seok and colleagues report a mass of 33 kg, speed of 6 m/s, battery power of 973 W and total cost of transport of 0.5 for the cited trotting condition [1]. Dividing the reported power by weight times speed gives approximately the reported cost using standard terrestrial gravity. This arithmetic checks the boundary and normalization. It supplies no information about slower walking or the expense of accelerating into the run.",
+        "For a route with stops, energy continues to accumulate during pauses even though distance does not. Averaging instantaneous ratios of power to speed is then ill-defined. Integrating over the route before dividing by distance retains the cost of waiting. On a treadmill the relevant travel distance must be expressed relative to the moving belt; displacement within the laboratory would answer a different question."
+      ],
+      "equation": "C_{\\rm bat}=\\frac{E_{\\rm bat}}{mgd}=\\frac{\\bar P_{\\rm bat}}{mg\\bar v}",
+      "explanation": "Here $m$ includes the declared carried mass, $g$ is gravity and $d>0$ is travel distance. Mean battery power and mean travel speed use the same interval, consistent with the operating-point calculation in [1]."
+    },
+    {
+      "heading": "How much energy is lost when support changes legs?",
+      "paragraphs": [
+        "Tedrake’s rimless wheel concentrates mass at the hub and uses massless rigid spokes. The next spoke makes an instantaneous sticking contact as the previous one releases. Conserving angular momentum about the new contact gives an angular speed just after impact equal to the incoming angular speed multiplied by the cosine of the angle between spokes [2]. The impact redirects motion. Angular momentum about that contact can be conserved even though kinetic energy falls.",
+        "Since kinetic energy is proportional to speed squared and the stance length is unchanged, the retained fraction is the squared cosine. Subtracting it from unity yields the loss fraction below. For small angles this fraction grows approximately with the square of the angle between spokes. This isolates a possible benefit of a smaller redirection at a given incoming speed.",
+        "A shorter step also changes how many transitions occur per unit distance. For spoke length $l$, the advance along the slope is $2l\\sin\\alpha$. Dividing the per-impact loss by that advance shows that the small-angle loss per distance decreases approximately linearly with $\\alpha$ at fixed incoming energy. The wheel pays no price for swinging massless spokes more frequently. A robot with massive legs and finite actuator speeds does. The limiting argument cannot select a real robot’s optimal cadence."
+      ],
+      "equation": "\\frac{T^- - T^+}{T^-}=\\sin^2(2\\alpha)",
+      "explanation": "The positive incoming kinetic energy $T^-$ and outgoing energy $T^+$ refer to the same collision. Adjacent spokes subtend $2\\alpha$. This follows from the angular speed reset in [2]."
+    },
+    {
+      "heading": "Why does torque history matter at fixed work?",
+      "paragraphs": [
+        "Joint work integrates torque times angular velocity. Resistive heating instead integrates squared current times resistance. Under a linear torque constant and fixed winding resistance, two torque histories with equal mean torque need not generate equal heat. Mean squared current equals squared mean current plus current variance. Concentrating a given current impulse into short bursts raises that loss relative to spreading it evenly over the same interval.",
+        "This does not establish that a longer stance always saves energy. Changing the contact duration also changes limb configuration, moment arms and the time left for swing. A foot force acting nearly through a joint can require little torque there, while the same force with a larger perpendicular lever arm can require much more. The mechanical work alone omits both the force distribution and the duration of support.",
+        "Seok and colleagues attribute 76 percent of total energy consumption at the reported operating point to motor heat [1]. Their loss allocation provides a concrete reason to examine current even in a design that addresses impact and transmission losses. It is an attribution for that machine and condition. Transferring the percentage to a different gait would require another loss analysis."
+      ]
+    },
+    {
+      "heading": "Why not simply increase the reduction ratio?",
+      "paragraphs": [
+        "An ideal reduction of ratio $G$ lowers motor torque for a specified output torque while multiplying rotor speed by $G$. For a rotor of inertia $J_r$, writing its kinetic energy in joint coordinates gives an apparent inertia of $G^2J_r$ [3]. The same ratio that eases sustained torque production makes rotor acceleration more consequential. Treating the joint torque history as independent of that reflected inertia can overstate the benefit of gearing.",
+        "The Cheetah design combines high torque-density motors, a low-ratio transmission, low leg inertia and regenerative electronics [1]. These choices address different losses. A drive capable of regeneration can route some negative mechanical work back into the electrical system. Energy already converted into heat at impact is unavailable to that drive. Even measured negative joint work is only a candidate for recovery; the signed battery measurement determines what crossed the battery boundary."
+      ]
+    },
+    {
+      "heading": "Can a change in speed reverse the comparison?",
+      "paragraphs": [
+        "Consider a steady level run with an approximately constant auxiliary electrical load $P_0$ and a speed-dependent propulsion cost per unit distance $w(v)$. The total energy per unit distance is then $P_0/v+w(v)$. An increase in speed lowers the first term even if the auxiliary hardware operates identically. A reduction in the total ratio can coexist with a rise in propulsion energy per meter.",
+        "Differentiating this expression shows that an interior stationary point requires $w'(v)=P_0/v^2$, where the prime denotes differentiation with respect to speed. The condition is useful without assuming a particular propulsion curve. It shows why changing the load of onboard electronics could shift the most economical travel speed even if no leg mechanics changed. The result applies within a differentiable gait regime; a transition between walking and running need not obey a single smooth curve.",
+        "This distinction gives two defensible reporting choices. A drivetrain study may subtract a separately measured auxiliary load if its constancy is justified. A range calculation needs that energy back. The battery figure in [1] should be compared with a quantity defined at a matching boundary rather than silently reinterpreted as isolated propulsion work."
+      ]
+    },
+    {
+      "heading": "Which comparison would identify a better gait?",
+      "paragraphs": [
+        "A physical comparison should hold the route, grade, payload and speed requirement fixed, match starting and ending mechanical states, and record electrical input alongside joint torque and speed. Reporting positive and negative joint work separately would distinguish a reduction in cycling energy from a change in recovery. Including stationary power makes it possible to ask whether faster travel merely spreads a time-dependent overhead over more distance.",
+        "An unresolved design question is when reducing collision losses is worth the extra actuator demand of changing foot placement or cadence. The rimless wheel gives a directional prediction for one term. The reported trotting result shows why that term need not dominate. A claim about range ultimately needs the battery integral, while explaining the claim requires following the losses back through motors, transmissions and contacts."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Design Principles for Energy-Efficient Legged Locomotion and Implementation on the MIT Cheetah Robot",
+      "url": "https://biomimetics.mit.edu/publications/a6a10bad-8b12-40a9-a23c-5ca2ef21231f/",
+      "locator": "Seok et al., 2015, MIT Biomimetic Robotics Lab publication abstract, trotting power and loss allocation"
+    },
+    {
+      "title": "Simple Models of Walking and Running",
+      "url": "https://underactuated.mit.edu/simple_legs.html",
+      "locator": "Russ Tedrake, Underactuated Robotics, chapter 4, The Rimless Wheel, collision and step map"
+    },
+    {
+      "title": "8.9. Actuation, Gearing, and Friction",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-9-actuation-gearing-and-friction/",
+      "locator": "Lynch and Park, Modern Robotics, transcript on torque transformation and apparent rotor inertia"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Footfall mechanics",
+      "Joint demands",
+      "Battery energy"
+    ],
+    "caption": "Footfalls shape joint torque and speed histories, which combine with drivetrain losses and recovered energy to determine battery demand."
+  }
+}

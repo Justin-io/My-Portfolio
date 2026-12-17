@@ -1,0 +1,80 @@
+{
+  "id": 48,
+  "title": "HOPE IoT: budgeting a whole telemetry cycle",
+  "summary": "A battery-side charge budget connects the HOPE sensor node’s sleep current, radio activity and choice of telemetry representation.",
+  "tags": [
+    "HOPE",
+    "Low-power IoT",
+    "CBOR"
+  ],
+  "sections": [
+    {
+      "heading": "How much does one report cost?",
+      "paragraphs": [
+        "For HOPE, the Holistic Operational Platform for Edge, the environmental monitoring problem starts with a quiet stretch of time. A river-level sensor may spend most of a reporting interval waiting. Then its electronics wake, the sensor settles, a reading is taken and the radio exchanges a report. A battery has to pay for both parts of that cycle.",
+        "The HOPE design pairs an nRF52840 microcontroller with a separate radio and considers switching off external sensors between readings. The TPS62840 step-down converter illustrates why component specifications need careful labels. Texas Instruments lists a typical operating quiescent current of 60 nA for the converter and gives a different figure for its 100% mode [1]. Neither number describes the current drawn by the complete sleeping node."
+      ]
+    },
+    {
+      "heading": "Put the measurement boundary at the battery",
+      "paragraphs": [
+        "Currents on different voltage rails cannot simply be added and called battery current. A converter exchanges voltage for current and has losses of its own. Measuring at the battery input includes those losses as well as the loads. If evaluating the design from component estimates, first put all the contributions on a common energy basis.",
+        "Separate the trace into sleep, wake-up, sensor settling, processing, transmission and listening. If activities overlap, partition time into distinct intervals or integrate the total input directly. Adding a full radio interval to a full processor interval when both numbers already include the rest of the board would count some charge twice."
+      ],
+      "equation": "\\bar I=\\frac{\\sum_j I_j t_j}{\\sum_j t_j}",
+      "explanation": "Here $I_j$ is mean battery current during interval $t_j$. The expression follows by dividing total charge by elapsed time. A component’s quiescent current [1] is only one contribution to that accounting."
+    },
+    {
+      "heading": "When does switching a sensor off help?",
+      "paragraphs": [
+        "Let $\\Delta I$ be the battery current saved while a sensor is disconnected, and let $Q_w$ be the additional charge needed to restart and settle it. During an idle interval $T$, switching saves charge only if $\\Delta I T$ exceeds $Q_w$. The break-even interval is therefore $Q_w/\\Delta I$ for a positive saving rate. A sensor that must stabilize for a long time may be a poor candidate for frequent cycling.",
+        "The same reasoning applies to reporting frequency. If each report costs a fixed amount above sleep, doubling the interval halves that contribution to average current. The underlying sleep contribution stays. Doubling the interval also changes how old a reading can be when it reaches the dashboard. The acceptable delay belongs in the power decision."
+      ]
+    },
+    {
+      "heading": "Separate the message from its representation",
+      "paragraphs": [
+        "MQTT-SN provides publish/subscribe messaging for sensor networks, including environments beyond conventional TCP/IP infrastructure [2]. It gives a report a messaging context. Concise Binary Object Representation (CBOR) describes how the application can represent the values inside that report [3]. Choosing one does not determine the other.",
+        "The HOPE field list includes a device identifier, timestamp, temperature, humidity, battery voltage and message counter. Three four-byte fields and three two-byte fields total eighteen bytes in a tightly packed fixed-width layout. That arithmetic describes a memory layout, not a CBOR encoding. A receiver would still need an agreement on byte order, units and signed values.",
+        "In CBOR, a definite-length array of six items can begin with a single byte. With preferred integer serialization, an unsigned value of 23 fits in one byte, while 24 needs an additional byte [3]. A counter crossing that boundary changes the payload length even though the schema has not changed. Include the representation of missing readings and schema versions when estimating the largest report."
+      ]
+    },
+    {
+      "heading": "Count what actually crosses the link",
+      "paragraphs": [
+        "Authenticated encryption adds another boundary. RFC 8439 specifies a 16-byte authentication tag for its ChaCha20-Poly1305 construction and requires nonce uniqueness under a given key [4]. The tag length alone does not determine the transmitted overhead. The protocol must also account for whatever metadata the receiver needs, and authenticity by itself does not establish that a reading is recent.",
+        "Finally, compare the charge used by successful reports with cycles that include waiting or retries. A shorter payload may save little if a receive window dominates. Translating average current into service life also needs usable battery capacity under the relevant temperature, pulse load and cutoff conditions. A sleep reading alone cannot supply that forecast."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "TPS62840 data sheet, product information and support",
+      "url": "https://www.ti.com/product/TPS62840",
+      "locator": "Texas Instruments, TPS62840 product description, typical operating quiescent current and 100% mode."
+    },
+    {
+      "title": "MQTT Specifications",
+      "url": "https://mqtt.org/mqtt-specification/",
+      "locator": "MQTT.org, MQTT-SN v1.2 entry, publish/subscribe messaging for wireless sensor networks."
+    },
+    {
+      "title": "Concise Binary Object Representation (CBOR)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8949.txt",
+      "locator": "C. Bormann and P. Hoffman, RFC 8949, 2020, §§3, 3.1 and 4.1, integer arguments, arrays and preferred serialization."
+    },
+    {
+      "title": "ChaCha20 and Poly1305 for IETF Protocols",
+      "url": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+      "locator": "Y. Nir and A. Langley, RFC 8439, 2018, §§2.8 and 4, authenticated encryption and nonce uniqueness."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Sleep interval",
+      "Sample and report",
+      "Total cycle charge"
+    ],
+    "caption": "Integrating battery current across sleep and reporting includes the short wake intervals that a standby reading leaves out."
+  }
+}

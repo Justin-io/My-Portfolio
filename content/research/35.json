@@ -1,0 +1,94 @@
+{
+  "id": 35,
+  "title": "When a Loop Closure Changes a SLAM Map",
+  "summary": "Factor graph optimization distributes a loop discrepancy across a trajectory according to uncertainty, geometry and the choice of reference frame.",
+  "tags": [
+    "SLAM",
+    "Factor graphs",
+    "State estimation"
+  ],
+  "sections": [
+    {
+      "heading": "What has the robot learned by returning to a place?",
+      "paragraphs": [
+        "A mobile robot revisits a doorway. Its accumulated motion estimate places the doorway somewhere else. Which part of the path should move? This is the central inference problem behind a loop closure in simultaneous localization and mapping (SLAM). A second observation supplies a relation between states. The estimated trajectory changes according to how that relation competes with all the other evidence. Even the direction in which the map appears to move can depend on how its coordinates were chosen.",
+        "The argument below follows the pose and landmark examples in the GTSAM tutorial [1], then treats incremental solution using the Bayes tree of Kaess and colleagues [2]. The loss definitions in Ceres [3] isolate a different issue: how much influence to grant a surprising measurement. A scalar loop admits an exact solution that helps distinguish those three questions. Its simplicity also exposes why a visually convincing corrected trajectory can be statistically misleading."
+      ]
+    },
+    {
+      "heading": "What does a factor assert?",
+      "paragraphs": [
+        "In a pose graph, a variable represents a robot pose and a binary motion factor relates two poses. A measured translation is typically expressed in a local frame. Subtracting two map positions without accounting for the orientation of that frame would change the meaning of the measurement. A common construction predicts the relative transform from the poses, compares it with the measured transform, then expresses their discrepancy in local coordinates. The covariance must describe errors in those coordinates [1].",
+        "If measurement errors are conditionally independent given the modeled states, the likelihood factors multiply. With fixed Gaussian covariances, taking the negative logarithm gives a sum of squared, whitened residuals plus constants. Prior factors can enter the same sum. Whitening matters even within one pose: a change measured in radians and one measured in meters have no natural common scale. Off-diagonal covariance also changes which combinations of the two count as surprising.",
+        "A graph can encode the same observation twice. Suppose a relative pose estimate already summarizes a set of feature matches. Adding those matches again as independent landmark observations gives their information extra weight. Neither factor is necessarily wrong in isolation. The unsupported step is the independence assumption. A small final residual cannot establish that the bookkeeping was correct."
+      ],
+      "equation": "J(x)=\\tfrac12\\sum_i\\|W_i r_i(x)\\|^2",
+      "explanation": "Here $x$ collects the states, $r_i$ is a local factor error and $W_i^T W_i$ is its inverse covariance. The fixed Gaussian model makes minimizing $J$ a maximum a posteriori estimate when priors are included [1]."
+    },
+    {
+      "heading": "Where does a scalar discrepancy go?",
+      "paragraphs": [
+        "Take a chain of scalar translations with measured increments $d_i$ and positive variances $v_i$. An independent endpoint measurement $z$ has variance $v_c$. Fix the starting position. Define the discrepancy $D=z-\\sum_i d_i$ and let $c_i$ be the adjustment added to each measured increment. Twice the objective is the sum of $c_i^2/v_i$ over the chain plus the squared remaining discrepancy divided by $v_c$.",
+        "Differentiating with respect to any adjustment gives the same condition: $c_i/v_i$ equals the remaining discrepancy divided by $v_c$. Sum the adjustments and solve for that common ratio. Each link absorbs a share proportional to its variance. The endpoint observation itself retains a residual because it, too, is uncertain. The correction to a pose is the cumulative adjustment of all preceding links.",
+        "If the endpoint observation becomes very precise, the chain takes nearly the entire correction. If its variance grows without bound, every correction tends to zero. A link known much more precisely than its neighbors changes little, even when it is adjacent to the revisited doorway. The distance from the doorway never appeared in the derivation. This is a useful counterexample to a rule that spreads drift only over recent poses."
+      ],
+      "equation": "c_i=\\frac{v_i D}{v_c+\\sum_j v_j}",
+      "explanation": "This is the exact minimizer for the independent scalar Gaussian loop derived here from [1]. The $v$ terms are variances, so replacing them with standard deviations would change the allocation."
+    },
+    {
+      "heading": "Why does the spatial problem resist that intuition?",
+      "paragraphs": [
+        "On a turning trajectory, a small heading change early in the route can alter many subsequent positions. Linearizing each factor around the current estimate produces a Jacobian that captures that leverage locally. Stacking whitened Jacobians and residuals gives a linear least-squares problem for increments. Composing the increments with the current poses and evaluating the factors again changes the local approximation. A poor starting orientation can therefore affect the outcome in a way impossible in the scalar problem [1] [2].",
+        "There is also a freedom that iteration cannot remove. Left-multiplying every pose by the same rigid transform leaves all predicted relative transforms invariant. Purely relative observations cannot determine a global origin or heading. Fixing one pose selects coordinates; a finite prior on it introduces uncertainty about those coordinates. A measured global reference has a different evidential status from a convenient origin. A map tied to an arbitrary origin should be evaluated with that distinction intact.",
+        "For uncertainty about the separation of two positions, even the scalar case requires both marginal variances and their cross-covariance. A common uncertain translation can make both marginal ellipses large while leaving the separation precise. Reading two plotted ellipses independently loses the very coupling that makes loop closure useful [1]."
+      ]
+    },
+    {
+      "heading": "Can a new constraint be processed locally?",
+      "paragraphs": [
+        "Eliminating a variable couples its remaining neighbors. Eliminating a landmark seen from many poses can therefore introduce dependencies among all those poses. The order of elimination changes the intermediate work even when it leaves the exact linear solution unchanged. iSAM2 represents conditional relationships in a tree of cliques. A new factor can require rebuilding affected portions toward the root while retaining unaffected subtrees [2].",
+        "Relinearization is a separate decision. The algorithm marks variables whose accumulated changes warrant a new local approximation and incorporates the affected cliques and ancestors in the update [2]. A loop spanning distant portions of the trajectory can require substantial work. Physical proximity at the doorway gives no bound on the extent of this computation. A useful timing study would distinguish ordinary additions from revisits and report the linearization thresholds alongside update times."
+      ]
+    },
+    {
+      "heading": "What if the odometry errors share a bias?",
+      "paragraphs": [
+        "The scalar result changes in a revealing way if every increment contains the same unknown additive bias. Write each error as that bias plus independent noise. Give the common bias variance $b$ and each independent term variance $v$. On a path of $n$ increments the error sum contains the bias $n$ times. Its variance is therefore $n^2b+nv$. Assigning every link its correct marginal variance $b+v$ but treating links as independent would instead predict $n(b+v)$.",
+        "The gap grows with path length. A loop discrepancy that looks implausible under the independent model may be compatible with a small persistent calibration error. Introducing one shared bias variable makes that explanation available to the graph. It also links the bias to every affected increment, changing the elimination problem [1] [2].",
+        "A single endpoint measurement constrains the sum but cannot reveal which part came from a persistent offset and which from individual errors without the prior assumptions. Revisits spanning different subsets of the route can help distinguish those patterns. This is a reason to examine residuals by route segment before concluding that the endpoint observation deserves less weight."
+      ]
+    },
+    {
+      "heading": "When should a large correction be distrusted?",
+      "paragraphs": [
+        "The Huber loss documented by Ceres is quadratic in residual magnitude near zero and linear in magnitude beyond its transition [3]. Applying it to a whitened block reduces the influence of a large discrepancy. A correct match after accumulated drift can initially be surprising, however, while an incorrect match in a repetitive corridor can agree with the current estimate. Robust weighting acts on discrepancy, not on place identity.",
+        "An informative comparison would withhold the proposed loop, predict its relative geometry from the remaining graph and investigate which independent observations distinguish competing doorway identities. If both identities remain plausible, a single locally optimized map conceals that ambiguity. The open question is how best to retain competing associations within an online computation budget. The scalar derivation supplies a narrower conclusion: once an association and its uncertainty have been accepted, the graph explains how disagreement is shared. It cannot certify the association that created it."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Factor Graphs and GTSAM",
+      "url": "https://gtsam.org/tutorials/intro.html",
+      "locator": "Frank Dellaert, GTSAM tutorial, sections 3.4, 4.1 and 5.1 on posteriors, loops and landmarks"
+    },
+    {
+      "title": "iSAM2: Incremental Smoothing and Mapping Using the Bayes Tree",
+      "url": "https://www.cs.cmu.edu/~kaess/pub/Kaess12ijrr.pdf",
+      "locator": "Kaess et al., 2012, Algorithms 5–6 on relinearization and tree updates"
+    },
+    {
+      "title": "Modeling Non-linear Least Squares",
+      "url": "https://ceres-solver.readthedocs.io/latest/nnls_modeling.html",
+      "locator": "Ceres Solver documentation, LossFunction, scaling and HuberLoss"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Relative measurements",
+      "Weighted loop error",
+      "Pose corrections"
+    ],
+    "caption": "A loop adds a relative measurement whose disagreement with the existing path drives coupled corrections under the graph’s noise model."
+  }
+}

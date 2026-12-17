@@ -1,0 +1,96 @@
+{
+  "id": 28,
+  "title": "One rigid motion, two twists: frame choice in Lie group kinematics",
+  "summary": "Deriving body and spatial velocities from the same pose explains why a rotating tool can have a moving tip and a zero spatial linear component.",
+  "tags": [
+    "Lie groups",
+    "Robot kinematics",
+    "Rigid motion"
+  ],
+  "sections": [
+    {
+      "heading": "How can a moving tip have zero linear twist coordinates?",
+      "paragraphs": [
+        "Consider a rigid arm turning about a fixed vertical axis through the laboratory origin. Its tip sweeps a circle. Yet the spatial twist of a frame attached to that tip can have all three linear entries equal to zero. Interpreting those entries as the laboratory velocity of the tip would turn a correct kinematic prediction into an apparent contradiction.",
+        "The analysis starts from the two velocity definitions in Modern Robotics [1], uses the accompanying frame-change discussion [2] and compares them with the increment conventions of Solà and colleagues [3]. The central question is which point a velocity describes. A change of axes rotates vector components. A change of the point at which a rotational velocity field is evaluated also adds a linear term. The group formulation keeps both operations in a single map."
+      ]
+    },
+    {
+      "heading": "What does a pose carry?",
+      "paragraphs": [
+        "Let $T$ map body coordinates to space coordinates, so a point fixed at body coordinates $b$ occupies $Rb+p$ in space. The rotation $R$ is orthogonal with determinant one and $p$ locates the body origin. These pairs form the special Euclidean group $SE(3)$ under composition. Composing two poses rotates the inner translation before adding the outer one. Reversing the order generally changes the result [1].",
+        "Differentiate $RR^T=I$. The result says $\\dot R R^T$ is skew-symmetric. In three dimensions such a matrix acts by cross product with a unique vector, here the spatial angular velocity $\\omega_s$. The same reasoning applied to $R^TR$ gives a body angular velocity. Neither construction requires choosing a sequence of three Euler angles. Each depends on a differentiable orientation trajectory and a declaration of which way the rotation maps coordinates [1] [3].",
+        "For the full homogeneous matrix, multiplication by its inverse transports the derivative back to the identity. Multiplication on opposite sides gives two matrices in the same six-dimensional tangent space, carrying different coordinates for the motion. Throughout, a twist vector lists angular coordinates first, then linear ones. A hat turns it into the corresponding matrix with skew angular block and linear column."
+      ],
+      "equation": "\\widehat V_b=T^{-1}\\dot T,\\quad \\widehat V_s=\\dot T T^{-1}",
+      "explanation": "The subscripts denote body and space. The matrices represent instantaneous motion, unlike $T$ itself, which represents a finite displacement [1]."
+    },
+    {
+      "heading": "Recovering the velocity field",
+      "paragraphs": [
+        "Block multiplication gives $v_b=R^T\\dot p$ for the body linear coordinate. Its spatial counterpart is $v_s=\\dot p-\\omega_s\\times p$. Substitute the latter into the derivative of $Rb+p$ and eliminate $b$. The result below gives the velocity of any material point currently located at $x$ in space [1].",
+        "At $x=p$ the formula recovers the laboratory velocity of the body origin. At $x=0$ it gives $v_s$. A physical part need not occupy the laboratory origin: the rigid velocity field extends mathematically to the entire space. This distinction explains why reading the bottom half of a spatial Jacobian as a tip-position Jacobian can fail despite correct joint axes and joint rates.",
+        "For the rotating arm, $\\dot p=\\omega_s\\times p$ and the subtraction cancels exactly. Shift the laboratory origin to a point off the rotation axis and the same motion acquires nonzero linear coordinates. In contrast, for pure translation the angular term vanishes everywhere and all points share one velocity. A translation-only check can therefore conceal a frame error."
+      ],
+      "equation": "\\dot x=\\omega_s\\times x+v_s",
+      "explanation": "Here $x$ follows the material point. The spatial linear coordinate $v_s$ evaluates the instantaneous field at the space origin, as implied by the spatial twist definition [1] [2]."
+    },
+    {
+      "heading": "Why a six-dimensional frame change includes position",
+      "paragraphs": [
+        "Insert $TT^{-1}$ into the velocity definitions to obtain $\\widehat V_s=T\\widehat V_bT^{-1}$. This conjugation is linear in the twist. Its vector representation, the adjoint, rotates both parts and adds $p\\times R\\omega_b$ to the rotated linear part. The order of that cross product follows from $-\\omega_s\\times p=p\\times\\omega_s$ [2].",
+        "Solà and colleagues approach the same relation through finite perturbations. A right increment multiplies the current pose from the body side; a left increment multiplies it from the space side. Conjugating the matrix exponential term by term converts one to the other. The equality holds for corresponding exponential increments, even before taking an infinitesimal limit [3].",
+        "That comparison exposes a practical notation hazard. The rigid-motion coordinates in the micro Lie theory treatment place translation before rotation, whereas the twist convention here follows Lynch and Park [1] [3]. Changing the order permutes both the input and output of an adjoint matrix. Converting a vector alone while retaining the other ordering in the matrix sends the lever-arm term into the wrong block."
+      ],
+      "equation": "T\\exp(\\widehat\\delta)=\\exp(\\widehat{\\mathrm{Ad}_T\\delta})T",
+      "explanation": "The body increment $\\delta$ and its spatial counterpart $\\mathrm{Ad}_T\\delta$ generate the same updated pose. This identity concerns a fixed current $T$ [3]."
+    },
+    {
+      "heading": "From an isolated joint to a serial chain",
+      "paragraphs": [
+        "For a fixed-base open chain, describe each joint by a screw axis $S_i$ expressed in the space frame at a chosen home posture. Let $M$ be the home tool pose. The forward map multiplies the exponentials $\\exp(\\widehat S_i q_i)$ in base-to-tip order and ends with $M$ [1]. The coordinates $q_i$ measure displacement from that reference, with angles for unit revolute axes and lengths for unit prismatic directions.",
+        "Differentiate one factor and multiply the entire derivative by the inverse pose on the right. All factors after that joint cancel, including the home tool transform. The factors before the joint conjugate its generator. Thus column $i$ of the space Jacobian is the adjoint of the preceding product applied to $S_i$. The joint moves with its upstream links. Distal joints cannot change its instantaneous axis [1].",
+        "This cancellation gives a revealing tool-change test. Replace the final frame with one rigidly offset from it by a constant transform $D$. The new derivative times inverse is $\\dot T D D^{-1}T^{-1}$, exactly the original spatial twist matrix. The new origin can nevertheless have a different velocity because the field is evaluated at a different point. A point Jacobian must change accordingly. The body twist also changes, by the adjoint of $D^{-1}$."
+      ]
+    },
+    {
+      "heading": "What survives a change of coordinates?",
+      "paragraphs": [
+        "The space and body Jacobians are related by an invertible adjoint and therefore have the same rank for the full rigid motion task. Their ordinary singular values need not match: the lever-arm block generally prevents the adjoint from being orthogonal. Even the choice of metres versus millimetres rescales linear entries relative to angular ones. A numerical conditioning claim needs a declared task metric and reference point [1] [3].",
+        "A related issue arises for uncertain poses. If small random increments at a fixed nominal pose transform by an adjoint $A$, their covariance transforms by $A\\Sigma A^T$. Pure rotational uncertainty in one description can induce translational uncertainty at an offset origin. Treating the covariance blocks as unrelated discards this coupling. A broad distribution across rotations requires extra care: a local logarithm cannot supply unique global coordinates, particularly at the half-turn branch boundary [3]."
+      ]
+    },
+    {
+      "heading": "Conclusion: specify the point before comparing velocities",
+      "paragraphs": [
+        "The apparently stationary tip was a misidentified coordinate. An origin on the rotation axis reports zero linear field velocity; the moving tip samples the same field elsewhere. Pose differentiation, exponential increments and the serial-chain derivative agree once their coordinate order and side of multiplication are reconciled.",
+        "The remaining design question is which motion errors deserve equal weight. A task defined by several contact points can weight their actual point velocities, while an orientation task may need a separate angular tolerance. The group law determines how to transform a motion. It cannot determine the physical cost of that motion for a particular tool."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Modern Robotics: Mechanics, Planning, and Control",
+      "url": "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf",
+      "locator": "Lynch and Park, 2017 preprint, §§3.3, 4.1 and 5.1: twists, products of exponentials and Jacobians."
+    },
+    {
+      "title": "3.3.2. Twists (Part 2 of 2)",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-2-twists-part-2-of-2/",
+      "locator": "Northwestern University, Modern Robotics video transcript: changing the reference frame of a twist."
+    },
+    {
+      "title": "A micro Lie theory for state estimation in robotics",
+      "url": "https://arxiv.org/pdf/1812.01537",
+      "locator": "Solà, Deray and Atchuthan, 2021 revision, II.D–I: increments, adjoint, covariance and integration."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Body increment",
+      "Adjoint map",
+      "Spatial increment"
+    ],
+    "caption": "Conjugation by the current pose converts a right-hand body increment into a left-hand spatial increment that produces the same displaced pose."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": 40,
+  "title": "When Event Timestamps Become Evidence of Robot Motion",
+  "summary": "Event cameras report brightness changes, so estimating robot motion requires a model of scene structure, illumination and the timing of observations.",
+  "tags": [
+    "Event cameras",
+    "Optical flow",
+    "Robot perception"
+  ],
+  "sections": [
+    {
+      "heading": "Does a shorter interval between events imply faster motion?",
+      "paragraphs": [
+        "A robot turns past a painted edge. An event camera reports a sequence of brightness changes as the edge crosses its pixels. Another edge with higher contrast can produce more events during the same motion. The timing is real, but its interpretation depends on the image gradient and on what caused the brightness to change. Treating event rate as a speedometer confuses those influences.",
+        "The analysis uses the sensor model reviewed by Gallego and colleagues [1], the contrast maximization method of Gallego, Rebecq and Scaramuzza [2], and the physical recordings documented by Mueggler and colleagues [3]. The first explains what a pixel measures. The second gives a way to pool measurements into a motion estimate. The third makes explicit the separate timing question that arises when comparing that estimate with an external pose reference."
+      ]
+    },
+    {
+      "heading": "What information does one event contain?",
+      "paragraphs": [
+        "Let $L$ denote the logarithm of positive image intensity. In the ideal event model, a pixel stores a brightness reference and reports a change when the accumulated difference reaches a threshold. Its output identifies the pixel, time and polarity of the change. An increase and a decrease have opposite signs. The interval is measured from the previous reference at that pixel, not from the most recent event anywhere in the image [1].",
+        "An ideal log threshold corresponds to a ratio of intensities. Multiplying both endpoint intensities by the same constant leaves the difference of logarithms unchanged. A change in illumination during the interval does not cancel this way. A stationary camera observing a stationary scene can therefore generate events under changing illumination. Conversely, a camera translating across an extended uniform region can move without producing useful brightness changes there.",
+        "Even with perfect thresholds, adding signed changes reconstructs differences from an initial value. Two brightness histories differing by a constant in log space would produce the same ideal events. The unknown initial value and any subthreshold remainder limit what can be recovered from the stream alone. Threshold variability, noise and the time during which a pixel cannot respond again further qualify the ideal equality [1]."
+      ],
+      "equation": "L(\\mathbf u,t_k)-L(\\mathbf u,t_{k-1})=p_k C",
+      "explanation": "At pixel $\\mathbf u$, successive ideal event times are $t_{k-1}$ and $t_k$, polarity $p_k$ is positive or negative one and $C>0$ is a common contrast threshold. Real thresholds can differ by pixel and polarity [1]."
+    },
+    {
+      "heading": "Which component of image velocity is observable?",
+      "paragraphs": [
+        "If a local brightness pattern moves without changing appearance, differentiating brightness along its trajectory gives the brightness constancy constraint. Over a sufficiently short interval with nearly constant gradient and velocity, the temporal brightness change at a fixed pixel is approximately the negative gradient dotted with the image velocity, multiplied by the interval [1]. The dot product is the critical operation.",
+        "Take an extended straight edge. Its image gradient points across the edge. Motion parallel to the edge contributes nothing to that dot product. Even a long stream of precisely timestamped events along the edge cannot distinguish velocity vectors that share the same normal component under this model. A corner supplies more than one gradient direction, provided its parts move together. An independently moving object can supply extra directions while violating that common-motion assumption.",
+        "The approximation also indicates why a short interval may mean several things: a steep gradient, a large normal velocity or a small threshold. If the brightness change reverses during the interval, the accumulated difference can remain small despite appreciable motion. No event is evidence about accumulated contrast under the model, not a measurement of zero displacement."
+      ],
+      "equation": "p_k C\\approx-\\nabla L^T\\mathbf v\\,\\Delta t_k",
+      "explanation": "Here $\\mathbf v$ is image velocity, $\\nabla L$ the spatial log-brightness gradient and $\\Delta t_k$ the same-pixel interval. The approximation combines the event model and local brightness constancy [1]."
+    },
+    {
+      "heading": "Why align events before accumulating them?",
+      "paragraphs": [
+        "Summing events in fixed image coordinates over time smears a moving contour along its path. The contrast maximization framework instead proposes a motion, maps each event from its own time to a common reference time and accumulates the mapped locations into an image [2]. With a suitable motion model, events from the same physical contour should concentrate. The variance of the accumulated image is one measure of that concentration.",
+        "For a fixed number of unweighted events retained in the same image domain, the mean bin count is fixed. Maximizing variance then favors a larger sum of squared bin counts. Combining contributions in one bin increases that sum relative to placing them in separate bins. This explains both the attraction and the limitation of the criterion: it rewards concentration even when the concentrated events do not share a physical origin.",
+        "For a calibrated camera undergoing pure rotation about its optical center, each viewing ray can be rotated to the reference time without knowing its range. During translation, the displacement of a projected point also depends on depth. A warp that assumes one depth can align a nearby edge while misaligning the background. Comparing contrast values without stating the warp family hides which physical explanation the optimizer was allowed to consider [2]."
+      ]
+    },
+    {
+      "heading": "How recent is an estimate built from asynchronous observations?",
+      "paragraphs": [
+        "An estimator using a fixed number of events covers a short interval in a busy scene and a longer one when changes are sparse. Fixing elapsed time instead bounds the collection interval but leaves the number and spatial distribution of constraints variable. A large count concentrated on one edge can be less informative than fewer events distributed across differently oriented structures. Sensor timestamp resolution alone establishes neither the age nor the conditioning of a motion estimate.",
+        "Mueggler and colleagues provide physical DAVIS recordings with events, intensity images, inertial measurements and external motion-capture poses for relevant sequences [3]. They explicitly discuss the lack of hardware synchronization between the motion-capture and DAVIS clocks and their use of clock resets. That detail matters when interpreting disagreement during rapid rotation. To first order, a time offset produces an angular discrepancy equal to angular velocity times the offset, even with otherwise exact orientations.",
+        "A useful comparison would report the time to which each estimate refers, the time it became available and the support interval of its events. Comparing the estimate with a reference at publication time rather than reference time folds processing delay into geometric error. Both quantities are relevant to a robot, but their remedies differ."
+      ]
+    },
+    {
+      "heading": "Which clock errors can alignment reveal?",
+      "paragraphs": [
+        "For constant image velocity, mapping an event to a reference time subtracts the velocity multiplied by the difference between event and reference times. Adding the same constant offset to both clocks leaves the difference unchanged. A warped contour can therefore look perfectly sharp while the entire motion estimate is assigned the wrong time relative to an external instrument [2] [3].",
+        "A clock scale error behaves differently. If every measured interval is stretched by a constant factor, reducing the estimated velocity by that factor produces the same displacement in the warp. The alignment objective cannot distinguish those two explanations without a time reference. This ambiguity follows from the product of velocity and time; it persists even with abundant image texture.",
+        "An external comparison during changing speed helps distinguish a fixed timestamp shift from a persistent velocity scale mismatch. During constant velocity, a fixed time shift may largely resemble an offset in position. During acceleration it produces a changing position discrepancy. That is a reason to include motion reversals in a physical timing assessment and to inspect time-resolved errors rather than relying solely on a trajectory-wide average."
+      ]
+    },
+    {
+      "heading": "When should the robot withhold a motion estimate?",
+      "paragraphs": [
+        "The difficult case is a sharp accumulation supported by poor geometry. A practical research question is whether the variation of the alignment score across candidate directions, combined with an independent inertial observation, can expose unsupported directions before the estimate is used. A flat direction along an edge deserves different treatment from a sharply constrained rotation contradicted by an illumination change.",
+        "The essential distinction is between observing contrast at known times and explaining that contrast through motion. The event stream supplies the former. Scene geometry, a defensible warp and a comparison on aligned clocks are what allow the latter to become evidence about the robot."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Event-based Vision: A Survey",
+      "url": "https://arxiv.org/pdf/1904.08405",
+      "locator": "Gallego et al., 2020 manuscript, section 2 on the sensor principle, event generation and nonidealities"
+    },
+    {
+      "title": "A Unifying Contrast Maximization Framework for Event Cameras, with Applications to Motion, Depth, and Optical Flow Estimation",
+      "url": "https://arxiv.org/pdf/1804.01306",
+      "locator": "Gallego, Rebecq and Scaramuzza, CVPR 2018, section 2 and equation 3 on warped event variance"
+    },
+    {
+      "title": "The Event-Camera Dataset and Simulator: Event-based Data for Pose Estimation, Visual Odometry, and SLAM",
+      "url": "https://arxiv.org/pdf/1610.08336",
+      "locator": "Mueggler et al., 2017 manuscript version, physical DAVIS recordings and motion-capture clock discussion"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Contrast crossings",
+      "Warped events",
+      "Motion estimate"
+    ],
+    "caption": "A candidate motion maps contrast crossings to a common time, where alignment provides evidence for or against that motion under a scene model."
+  }
+}

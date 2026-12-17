@@ -1,0 +1,75 @@
+{
+  "id": 22,
+  "title": "A note on NEUROBOTS 2026: the demo and the delay",
+  "summary": "At NEUROBOTS 2026, Anjaleena and I built AEGIS-X, and I found myself helping the organizers with a live service disruption.",
+  "tags": [
+    "NEUROBOTS",
+    "AEGIS-X",
+    "Incident response"
+  ],
+  "sections": [
+    {
+      "heading": "Ninety seconds",
+      "paragraphs": [
+        "Anjaleena and I had spent weeks preparing for NEUROBOTS 2026. We had more than 24 hours at IES College of Engineering on August 7–8 to build AEGIS-X. By the time the judges got to our desk, it felt as though we had about ninety seconds to explain it.",
+        "It stung. There’s a particular frustration in getting a system to the point where you can show somebody how it makes a decision, then barely having time to show them the decision itself. I sat there afterward with chai in hand, feeling a bit battered by the noise. Here’s one question worth taking the time to answer now: what happens when the system disagrees with itself?"
+      ]
+    },
+    {
+      "heading": "The part of AEGIS-X I wanted to show",
+      "paragraphs": [
+        "We built AEGIS-X as a multi-agent security operations console for triaging alerts. Anjaleena owned the experience layer and frontend architecture. I built the intelligence core and the backend inference router. Our work met at a deceptively simple question: what does the person looking at the console need to know before approving a decision?",
+        "My router started with deterministic rules. The next tier was a quantized local Qwen3-0.6B model running through llama.cpp. The larger model options were Llama 3.3 70B through Groq and Gemini 2.5 Pro. The idea behind the cascade was to reserve the more involved assessments for cases the earlier stages couldn’t settle. We used LangGraph for the investigation workflow. Its graph of steps sharing state gave us a way to carry earlier assessments into later decisions [1].",
+        "We also had a component called Chronon. It used a damped-wave equation on a network graph to represent how concern might spread between connected systems and fade over time. That was a modeling choice. A connection on a graph gives a reason to consider a relationship; it doesn’t establish that anything actually traveled across it."
+      ]
+    },
+    {
+      "heading": "Why a second opinion can be misleading",
+      "paragraphs": [
+        "The investigation pipeline combined evidence in log-odds form and included an approval gate for dissent. Think about two assessments that both rely on the same underlying observation. If they agree, how many independent observations do we have? Still one. Adding the weight of that observation twice would make the combined judgment appear more certain without giving the reviewer any new information.",
+        "That’s the distinction I wanted room to explain. A reviewer needs to see which observations support each assessment, where they overlap and where the interpretations part company. A single combined score can hide all three. Leaving disagreement visible gives the person at the console a useful question to ask next.",
+        "The local triage design also used a conformal gate. The intuition behind conformal prediction is that a model can return a set of plausible labels, with a coverage target evaluated across cases under suitable assumptions [2]. If several labels remain plausible, passing the case on makes sense. A coverage target across cases is no promise about the particular alert on the screen. Demonstrating that distinction takes more than pointing to a confidence indicator."
+      ]
+    },
+    {
+      "heading": "Meanwhile, the event needed help",
+      "paragraphs": [
+        "As the hackathon got under way, the event platform was struggling. People were waiting, and the judging schedule eventually slipped by nearly three hours. I helped the organizing team triage the live disruption. I can describe the delay and what it felt like in the room. I don’t have enough evidence to assign a cause to the outage.",
+        "There’s a passage in Google’s Site Reliability Engineering book that puts words to what matters in that situation. The incident management chapter separates responsibility for coordinating the response, doing operational work and keeping people informed. It also recommends a shared, current record of the incident [3]. For the people waiting in a room, an accurate update can be useful well before anyone has a complete explanation.",
+        "That brings me back to the console Anjaleena and I built. In both places it matters whether somebody can tell the difference between a thing we’ve seen, an explanation we’re considering and a decision somebody has actually made."
+      ]
+    },
+    {
+      "heading": "Build the thing anyway",
+      "paragraphs": [
+        "I’m glad I stepped in. I’m also disappointed we didn’t get the time I’d hoped for. Helping made sense in the moment, and it didn’t make the rushed demo hurt any less.",
+        "I sometimes come across as stubborn when I keep asking what happens if a system stops working. On those two days the question belonged both at our desk and out in the room. To the organizers, thank you for the invitation and for letting me help. To Anjaleena, thank you for building AEGIS-X with me. The line I’m keeping from NEUROBOTS is a short one: build the thing anyway."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "LangGraph overview",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "locator": "LangChain documentation, shared state, nodes and edges in long-running workflows."
+    },
+    {
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "locator": "Anastasios N. Angelopoulos and Stephen Bates, arXiv:2107.07511, abstract: prediction sets, coverage and distribution shift."
+    },
+    {
+      "title": "Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "locator": "Andrew Stribblehill, Google Site Reliability Engineering, chapter 14, incident roles and Live Incident State Document."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Record observations",
+      "Flag disagreement",
+      "Request review"
+    ],
+    "caption": "In the AEGIS-X design, conflicting assessments remain visible so that a reviewer can examine the evidence before approving a decision."
+  }
+}

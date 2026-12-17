@@ -1,0 +1,97 @@
+{
+  "id": 4,
+  "title": "How ML-DSA verifies a commitment it never receives",
+  "summary": "An algebraic reconstruction of ML-DSA shows why the verifier needs a bounded response, a sparse hint and the exact message context.",
+  "tags": [
+    "ML-DSA",
+    "Digital signatures",
+    "Fiat–Shamir"
+  ],
+  "sections": [
+    {
+      "heading": "Why omit the commitment from a signature?",
+      "paragraphs": [
+        "ML-DSA signs a message using a temporary polynomial vector whose image under a public matrix contributes to the challenge. Yet the signature contains neither that vector nor a complete copy of its image. The verifier receives a challenge seed, a response and a hint. The problem is to reconstruct exactly the information that entered the hash from a public key that has itself been rounded [1].",
+        "Reading the simplified Dilithium construction alongside Algorithms 6–8 of FIPS 204 isolates two distinct discrepancies. One comes from the small error in the public equation. The other comes from omitting low public-key bits. Bounds handle the first; a controlled correction handles the second. This division explains both why signing sometimes restarts and why the verifier can reach a deterministic decision [1] [2]."
+      ]
+    },
+    {
+      "heading": "What would verification look like with full precision?",
+      "paragraphs": [
+        "Let $A$ be a public matrix of polynomials and $s_1,s_2$ two short secret vectors. Key generation forms $t=As_1+s_2$ in the ring modulo $X^{256}+1$ and 8,380,417. A seed lets both sides regenerate $A$. For the moment suppose the verifier knows all of $t$. The signer samples a temporary mask $y$, forms $w=Ay$ and commits to the high part of $w$ [1] [2].",
+        "The signer hashes a message representative together with the encoded high part to obtain a challenge seed. Expanding that seed produces a sparse polynomial $c$ whose nonzero coefficients are signs. The response is $z=y+cs_1$. Substituting it into a public expression eliminates the product involving the first secret vector [1].",
+        "The remaining difference may be small without being harmless. Rounding is discontinuous: values immediately on opposite sides of a boundary can have different high parts even when they differ by one unit. If the verifier hashes the wrong high part, closeness of the coefficients provides no partial credit. The design therefore needs a margin around the rounding boundaries [2]."
+      ],
+      "equation": "Az-ct=w-cs_2",
+      "explanation": "Here $c$ multiplies each polynomial of the corresponding vector. The expression differs from the original commitment input $w$ by the challenge times the second secret vector [1] [2]."
+    },
+    {
+      "heading": "How does sparsity give a usable margin?",
+      "paragraphs": [
+        "Suppose $c$ has exactly $\\tau$ nonzero signs and every coefficient of a secret polynomial has absolute value at most $\\eta$. Each coefficient of their negacyclic product sums at most $\\tau$ signed contributions. Terms that wrap past degree 255 change sign, which does not affect the absolute bound. The triangle inequality gives the quantity called $\\beta$ in the standard [1].",
+        "Algorithm 7 checks the low part of $w-cs_2$ against a strict threshold of $\\gamma_2-\\beta$. In the permitted interior, adding back the bounded term preserves the required high part under the specified decomposition. The special convention near the modular wrap is part of that decomposition. Ordinary integer division applied independently to unsigned representatives need not give the same result [1] [2].",
+        "The response faces its own bound involving $\\gamma_1-\\beta$. A finite masking interval translated by a secret-dependent quantity can have different endpoints for different shifts. Restricting the released response to a common interior removes that simple dependence on the edges. This interval argument motivates rejection sampling; it does not on its own prove the distribution of the whole signature, since the challenge also depends on the commitment [2]."
+      ],
+      "equation": "\\lVert cs_i\\rVert_\\infty\\leq\\tau\\eta=\\beta",
+      "explanation": "The norm takes the largest absolute centered coefficient over vector $s_i$ after multiplication. For ML-DSA-44, 39 signs and a coefficient bound of two yield 78 [1]."
+    },
+    {
+      "heading": "Why does a rounded public key need a hint?",
+      "paragraphs": [
+        "The verifier actually knows $t_1$ from the split $t=2^dt_1+t_0$, where $d=13$. The signer retains the low part $t_0$. Substituting only the published part into the previous identity introduces one more term, with the opposite sign from the original public error [1].",
+        "The signer creates a hint identifying positions where removing that displacement changes a high part. A bound on $ct_0$ keeps the correction within the range handled by the hint rule. The verifier uses its local coefficient and the hint bit to determine the correction; the bit is not a transmitted copy of the missing coefficient. A separate limit $\\omega$ caps the number of marked positions [1] [2].",
+        "For ML-DSA-44 the challenge seed occupies 32 bytes. Four response polynomials at 18 bits per coefficient consume 2,304 bytes. The hint encoding reserves 80 position bytes and four cumulative counts. Together these yield the 2,420 bytes in Table 2. A signature with fewer marked positions still occupies that fixed length. The decoder checks the structure of the encoded positions and padding [1]."
+      ],
+      "equation": "Az-c2^dt_1=w-cs_2+ct_0",
+      "explanation": "The left side is computable from public data and the signature. The signer can anticipate the displacement $ct_0$ because it knows the omitted low bits [1]."
+    },
+    {
+      "heading": "Why insist on one encoding of a set of positions?",
+      "paragraphs": [
+        "Conceptually the hint for each polynomial is a set. Permuting a list of marked positions would leave the set unchanged, and repeating a position would add no new information. A byte string, however, distinguishes both changes. The format in Algorithms 20 and 21 fixes the order within each polynomial, uses cumulative counts to identify the boundaries and requires unused position bytes to be zero [1].",
+        "There is a subtle boundary case at position zero. A zero byte in the used part of the encoding can denote a genuine mark at the first coefficient. A zero in the unused tail denotes padding. Only the counts decide where the meaningful part ends. Treating the first zero as a terminator would therefore discard valid information. Equal successive counts likewise have a precise meaning: the intervening polynomial has no marks [1].",
+        "These rules let the verifier distinguish an invalid serialization from a well-formed hint that leads to the wrong commitment. The former is rejected during decoding, before the mathematical comparison can establish anything about the message. This is why the format is part of verification even when an abstract description treats the hint as a binary vector."
+      ]
+    },
+    {
+      "heading": "Which parts of the transcript must match?",
+      "paragraphs": [
+        "The verifier recomputes the message representative from a hash of the public key and the formatted input. The external interfaces distinguish pure signing from prehash signing and include the context length and context bytes. The prehash mode additionally identifies the digest algorithm. Equal application content therefore does not imply equal signed inputs if the parties disagree about context or mode [1].",
+        "In the default hedged variant, fresh randomness contributes to the private mask seed along with secret material and the message representative. The deterministic variant substitutes a fixed zero string for that random input. Verification requires neither the random input nor a separate declaration of which variant generated the mask. It checks the response and encoding, reconstructs the high bits and compares the recomputed challenge seed [1]."
+      ]
+    },
+    {
+      "heading": "What does a signing restart mean for assurance?",
+      "paragraphs": [
+        "Table 1 gives expected signing-loop counts of 4.25, 5.1 and 3.85 for ML-DSA-44, ML-DSA-65 and ML-DSA-87 respectively. They are expectations, not maximum service times. Their ordering also shows why a parameter-set suffix alone cannot predict the number of trials. The work per trial differs because the matrix dimensions change [1].",
+        "The word rejection has a different meaning in ML-KEM, where an internal ciphertext mismatch selects an alternative shared key. In ML-DSA an unsuitable trial is discarded before a signature is issued [1] [3]. The operational question for a bounded signing service is how its latency policy accommodates that loop and the standard’s error behavior.",
+        "Finally, reconstruction is a correctness argument. FIPS 204 separately identifies Module-LWE and SelfTargetMSIS as security foundations. Showing how an honest response reconstructs a commitment explains agreement between signer and verifier; it does not prove unforgeability. The useful result of the derivation is narrower: each bound, hint and transcript field has a distinct role in making a short public verification equation exact where the hash requires it [1]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "locator": "NIST FIPS 204 (2024), §§2.4–2.5, 3–6, Tables 1–2, Algorithms 6–8, 20–21, §§7.4–7.6 and Appendix C"
+    },
+    {
+      "title": "CRYSTALS-Dilithium Algorithm Specifications and Supporting Documentation (Version 3.1)",
+      "url": "https://pq-crystals.org/dilithium/data/dilithium-specification-round3-20210208.pdf",
+      "locator": "Bai et al. (2021), Figure 1, §§2.4, 3.2 and 6.2"
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203 (2024), §§2.4, 3–8, Tables 1–3, Algorithms 13–21 and Appendix C"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Public approximation",
+      "Hint correction",
+      "Challenge comparison"
+    ],
+    "caption": "The verifier uses the rounded public key to form an approximation, corrects its high bits with a hint and checks the resulting commitment hash."
+  }
+}

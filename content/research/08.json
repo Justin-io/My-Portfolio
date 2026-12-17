@@ -1,0 +1,107 @@
+{
+  "id": 8,
+  "title": "When does hybrid key establishment preserve confidentiality?",
+  "summary": "Comparing composite KEMs with sequential IKEv2 exchanges clarifies what a hybrid combiner protects and where protocol authentication begins.",
+  "tags": [
+    "Hybrid cryptography",
+    "Key establishment",
+    "Protocol design"
+  ],
+  "sections": [
+    {
+      "heading": "Does using two algorithms give two independent guarantees?",
+      "paragraphs": [
+        "A connection can use a traditional key exchange and a post-quantum mechanism while authenticating its peer with a single traditional signature. It can also support both exchanges but negotiate just one. These cases make a label such as hybrid support too vague to establish what a particular connection achieved. The useful question is which property survives if only one component retains its assumed security [1].",
+        "RFC 9794 supplies definitions for that question. NIST SP 800-227 describes combining two key-encapsulation mechanisms behind one interface. RFC 9370 gives a different design in which IKEv2 incorporates exchanges sequentially. The comparison below uses TLS 1.3 to distinguish transcript authentication from key derivation, without treating the base TLS specification as a definition of a particular post-quantum combination [1] [2] [3] [4]."
+      ]
+    },
+    {
+      "heading": "Which property belongs to which layer?",
+      "paragraphs": [
+        "RFC 9794 defines post-quantum/traditional hybrid confidentiality in terms of confidentiality surviving while at least one contributing algorithm for that purpose remains secure. Hybrid authentication makes a corresponding claim about authentication. A component providing only key establishment cannot simply be counted a second time as an independent proof of peer identity [1].",
+        "Hybrid interoperability has a different quantifier. It concerns whether parties sharing support for at least one component can complete the protocol. A policy requiring both exchanges may deliberately give up that flexibility. Conversely, a policy permitting completion with one component can yield sessions that lack the two-component confidentiality argument. The result of negotiation, rather than the set of capabilities advertised, determines which claim is available [1].",
+        "There is also a distinction between a composite primitive and a protocol. A composite KEM exposes one key-generation, encapsulation and decapsulation interface. A protocol can retain the exchanges as distinct messages with separate processing stages. Both approaches need an account of how earlier contributions influence the final key, but their intermediate states and associated proof obligations differ [1] [2] [3]."
+      ]
+    },
+    {
+      "heading": "What must the composite KEM bind together?",
+      "paragraphs": [
+        "In the construction of SP 800-227 §4.6.1, each component produces its own shared secret and ciphertext. The composite ciphertext carries both ciphertexts. The receiver decapsulates each component and evaluates the same combiner as the sender. The input list in equations (9) and (10) includes the public encapsulation keys and parameter information alongside both ciphertexts and secrets [2].",
+        "An immediate storage consequence is that the decapsulating party needs the public keys available or reproducible. An immediate encoding consequence is that both parties must map the tuple to the same bytes unambiguously. Fixed widths can determine boundaries when all lengths follow from the suite. With variable lengths the same concatenated string can admit multiple partitions. Section 4.6.2 explicitly distinguishes a function of a tuple from a function of an unspecified concatenation [2].",
+        "The distinction between a permitted derivation method and a security theorem is crucial. Section 4.6.3 states that deriving a key from the two shared secrets alone does not generically preserve chosen-ciphertext security when only one component has that property. The example analyzed there additionally incorporates the ciphertexts, encapsulation keys and a domain separator identifying the composition. Its preservation argument models the hash as a random oracle [2].",
+        "The same section notes that including encapsulation keys is not necessary for the specific preservation result it cites. Their inclusion can nevertheless help bind protocol context. This qualification separates a proof requirement from an engineering benefit. Even a combiner that incorporates a public key has not established whose key it is; that association requires independent assurance [2]."
+      ],
+      "equation": "K=C(K_1,K_2,c_1,c_2,e_1,e_2,p)",
+      "explanation": "Here $C$ denotes the specified combiner, $K_i$ the component secrets, $c_i$ the ciphertexts, $e_i$ the encapsulation keys and $p$ the parameter choice. This is an interface description, not a standalone algorithm [2]."
+    },
+    {
+      "heading": "How does IKEv2 combine exchanges over time?",
+      "paragraphs": [
+        "RFC 9370 negotiates additional exchanges in the initial IKE exchange. Each additional exchange then runs in an IKE_INTERMEDIATE round protected by the current keys. The method field must agree with the corresponding negotiated method. After each round both parties update the keying material before proceeding to the next exchange or to authentication [3].",
+        "This recurrence captures a dependency across rounds. The prior derivation key is itself an output of earlier processing, and the new seed is expanded into a fresh set of keys. The final IKE_AUTH exchange follows the intermediate exchanges. Replacing the recurrence with a single hash of the raw secrets would describe a different protocol. Equally, the composite KEM theorem does not automatically prove the security of this sequential construction [2] [3].",
+        "Message placement also affects transport. The initial IKE messages lack the inherent IKE fragmentation support available for protected intermediate messages. RFC 9370 identifies this as a reason to put larger contributions in later exchanges. The tradeoff is an additional request and response for each such round. The byte cost and the number of network turns are separate quantities [3]."
+      ],
+      "equation": "S_j=\\operatorname{prf}(D_{j-1},Z_j\\Vert N_i\\Vert N_r)",
+      "explanation": "In the notation of RFC 9370 §2.2.2, $S_j$ is the new SKEYSEED, $D_{j-1}$ the preceding derivation key, $Z_j$ the new shared secret and $N_i,N_r$ the original initiator and responder nonces [3]."
+    },
+    {
+      "heading": "Where does the peer identity enter?",
+      "paragraphs": [
+        "TLS 1.3 illustrates three distinct responsibilities. Its transcript hash represents the included handshake messages. In a certificate-authenticated handshake, CertificateVerify proves possession of the certificate’s private key and covers a transcript-dependent input. Finished authenticates the handshake and computed keys using a value derived from the key schedule. These checks address different questions even though both use the transcript [4].",
+        "ML-KEM provides a concrete reason to distinguish key output from agreement. For checked inputs its internal decapsulation can return an alternative 32-byte key when the ciphertext comparison fails. An output of the expected length is therefore insufficient evidence that the parties derived identical material. A protocol’s confirmation mechanism supplies evidence beyond the component interface [2] [5].",
+        "Resumption deserves a separate statement too. RFC 8446 allows a pre-shared key established in a previous connection to contribute to a later connection. A historical record of a hybrid exchange and a claim that fresh contributions occurred in the current handshake are different propositions. Evaluating the latter requires examining the current mode and its key schedule [4]."
+      ]
+    },
+    {
+      "heading": "Does resilience of confidentiality imply resilience of availability?",
+      "paragraphs": [
+        "For a composite scheme requiring both component results to match, let $F_i$ denote disagreement on component $i$ during honest operation. Assuming consistent public context and deterministic combination, equal component results imply equal combined keys. Any final disagreement therefore lies in the union of the two component disagreement events [2].",
+        "The logic reverses the intuition behind the confidentiality goal. One secure contribution may suffice for secrecy under a suitable theorem, while either disagreement can disrupt completion. Sequential exchanges introduce further opportunities for interruption before a final key exists. A deployment report needs separate evidence for these properties; neither a confidentiality proof nor an honest disagreement bound predicts network availability [2] [3]."
+      ],
+      "equation": "\\Pr[F_{\\rm final}]\\leq\\Pr[F_1]+\\Pr[F_2]",
+      "explanation": "The inequality bounds disagreement after both computations complete. It assumes no independence and excludes transport loss, explicit aborts and mismatched context [2]."
+    },
+    {
+      "heading": "What can a migration report responsibly claim?",
+      "paragraphs": [
+        "An informative report identifies the negotiated methods, the combiner or sequential schedule, the peer-authentication mechanism and the conditions for accepting a session. If single-component completion is permitted, it should be possible to distinguish those outcomes from completion with both contributions. This makes a compatibility decision visible without inflating it into a confidentiality claim [1] [3].",
+        "The remaining question for a particular deployment is whether the assumptions behind the chosen composition cover its exact protocol, including resumed sessions and permitted alternatives. Component diversity can support a precise resilience property. The evidence for that property lies in how the contributions are combined and authenticated, not in the number of algorithm names attached to the connection."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Terminology for Post-Quantum Traditional Hybrid Schemes",
+      "url": "https://www.rfc-editor.org/rfc/rfc9794.txt",
+      "locator": "Driscoll, Parsons and Hale, RFC 9794 (2025), §§2–5 on primitives, protocols and properties"
+    },
+    {
+      "title": "Recommendations for Key-Encapsulation Mechanisms",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf",
+      "locator": "NIST SP 800-227 (2025), §§2.3, 4.1–4.2, 4.6.1–4.6.3 and 5.1.3"
+    },
+    {
+      "title": "Multiple Key Exchanges in the Internet Key Exchange Protocol Version 2 (IKEv2)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9370.txt",
+      "locator": "Tjhai et al., RFC 9370 (2023), §§2.1, 2.2.1–2.2.3 and 4"
+    },
+    {
+      "title": "The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+      "locator": "Rescorla, RFC 8446 (2018), §§2.2, 4.4.1, 4.4.3–4.4.4 and 7.1"
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203 (2024), §§2.4, 3–8, Tables 1–3, Algorithms 13–21 and Appendix C"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Component exchanges",
+      "Combined key material",
+      "Authenticated session"
+    ],
+    "caption": "A combiner derives key material from the component exchanges; the protocol must then associate that material with the negotiated conversation and peers."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": 47,
+  "title": "ADNR: why an indoor robot needs both odometry and a map",
+  "summary": "The ADNR project illustrates how wheel motion, inertial readings and laser scans contribute different evidence to an indoor robot’s pose.",
+  "tags": [
+    "ADNR",
+    "ROS 2",
+    "SLAM"
+  ],
+  "sections": [
+    {
+      "heading": "How can a stationary robot move on a screen?",
+      "paragraphs": [
+        "Picture a small tracked robot returning to the classroom doorway where it began. Its wheels have stopped. A moment later, its marker on the floor plan shifts toward the doorway. The robot may have learned something about where it is without having moved another millimeter.",
+        "That distinction sits at the heart of the Autonomous Disaster Navigation Robot (ADNR) project. The design brings together wheel encoders, a BNO055 inertial unit and an RPLIDAR A2 planar scanner, with a Raspberry Pi 5 running ROS 2 Jazzy. A useful way to understand the project indoors is to ask what each instrument can tell us about that trip back to the door."
+      ]
+    },
+    {
+      "heading": "Two versions of position",
+      "paragraphs": [
+        "ROS gives different jobs to the coordinate frames called odom and map. The pose of the chassis, base_link, should change continuously in odom. It can drift over a long trip. The map frame is intended as a longer-term reference, and the estimated pose in it may jump when localization revises an earlier belief [1].",
+        "Imagine drawing the robot’s local path on tracing paper and laying it over a floor plan. Sliding or rotating the paper changes where the endpoint falls on the plan without adding a segment to the drawn path. That is a helpful picture of a correction to the alignment between frames. A real mapping system can also revise the shape of its historical trajectory, which a single sheet cannot show."
+      ],
+      "equation": "T_{MB}=T_{MO}\\,T_{OB}",
+      "explanation": "Here $T_{AB}$ maps coordinates from frame $B$ into frame $A$. With $M$ for map, $O$ for odom and $B$ for base_link, a correction to $T_{MO}$ changes the map pose while $T_{OB}$ stays continuous [1]."
+    },
+    {
+      "heading": "What the local filter actually knows",
+      "paragraphs": [
+        "Encoders measure rotation. Translating it into travel assumes a relationship between track motion and the floor. A track slipping during a turn breaks that relationship. A gyroscope offers another view of how quickly the chassis turns, but a small sustained bias accumulates when integrated into heading. Neither instrument recognizes the doorway.",
+        "An extended Kalman filter predicts motion and compares incoming observations with what that prediction implies. The difference is the innovation. How strongly it changes the estimate depends on the uncertainty assigned to the prediction and observation. A small reported uncertainty is only persuasive if the assumptions behind it hold.",
+        "One subtle error is to derive forward speed and an integrated position from the same encoder ticks, then treat them as independent witnesses. The robot_localization guide uses a wheeled robot to illustrate this duplication [2]. A slipping track can make both values agree with each other and disagree with the floor. The guide’s planar assumptions also deserve scrutiny on a tracked chassis: a constraint appropriate to a level floor may be wrong once the platform tilts or slides sideways."
+      ]
+    },
+    {
+      "heading": "When a scan can correct the story",
+      "paragraphs": [
+        "Laser scans describe surfaces relative to the scanner. Matching a scan against a nearby submap can constrain motion, but the result need not be an absolute fix. Picture a corridor with parallel walls and no visible ends. Sliding the scanner along the corridor changes the ideal wall distances very little. A doorway introduces structure that can help distinguish positions along the corridor.",
+        "Cartographer’s account of simultaneous localization and mapping (SLAM) separates locally consistent submaps from global optimization over constraints [3]. A credible match to an earlier place can tie distant parts of a trajectory together. Repeated, similar doorways also explain why recognizing a place can be ambiguous. A smooth local estimate and an incorrect global association can coexist."
+      ]
+    },
+    {
+      "heading": "A floor plan is not a clearance estimate",
+      "paragraphs": [
+        "The Nav2 Jazzy example configuration places a rolling local costmap in odom and a global costmap in map. It selects different layers for each, including inflation around obstacles [4]. These are configurable choices. They illustrate why the controller can use nearby, continuously referenced geometry while a planner considers the wider layout.",
+        "A laser beam samples only its own height. An overhanging tabletop can occupy space above the beam, and an unobserved area is different from one observed to be clear. ADNR’s thermal camera and carbon dioxide sensing add environmental observations, but a warm surface or an elevated reading alone cannot identify a person. An indoor demonstration can explain how observations are associated with a pose without establishing suitability for rescue work.",
+        "Return to the doorway and ask which quantity changed. A shift in map alignment with steady local odometry is consistent with localization learning something new. A sudden jump in the local path calls for a different explanation. That distinction makes the display useful as an engineering instrument."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "REP 105 — Coordinate Frames for Mobile Platforms",
+      "url": "https://www.ros.org/reps/rep-0105.html",
+      "locator": "ROS, Coordinate Frames, Frame Authorities and the map, odom and base_link relationships."
+    },
+    {
+      "title": "Configuring robot_localization",
+      "url": "https://docs.ros.org/en/noetic/api/robot_localization/html/configuring_robot_localization.html",
+      "locator": "ROS robot_localization 2.7.7, Operating in 2D and Fusing Unmeasured Variables; wheel-derived information example."
+    },
+    {
+      "title": "Algorithm walkthrough for tuning",
+      "url": "https://google-cartographer-ros.readthedocs.io/en/latest/algo_walkthrough.html",
+      "locator": "Cartographer ROS documentation, Overview, Local SLAM and Global SLAM; submaps and loop closure."
+    },
+    {
+      "title": "Nav2 bringup: nav2_params.yaml",
+      "url": "https://raw.githubusercontent.com/ros-navigation/navigation2/jazzy/nav2_bringup/params/nav2_params.yaml",
+      "locator": "ROS Navigation 2, Jazzy branch, local_costmap and global_costmap parameter groups and active plugins."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Chassis pose",
+      "Continuous odometry",
+      "Map alignment"
+    ],
+    "caption": "The chassis pose is expressed in a continuous local frame, whose alignment to a larger map can change as places are recognized."
+  }
+}

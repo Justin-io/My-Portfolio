@@ -1,0 +1,99 @@
+{
+  "id": 31,
+  "title": "Where the coupling torque comes from in Euler–Lagrange robot dynamics",
+  "summary": "A two-joint derivation connects changing inertia to velocity-dependent torque and gives a power check for comparing robot dynamics models.",
+  "tags": [
+    "Euler–Lagrange equations",
+    "Robot dynamics",
+    "Energy balance"
+  ],
+  "sections": [
+    {
+      "heading": "Can a joint need torque at constant speed?",
+      "paragraphs": [
+        "An arm moves its shoulder and elbow at constant joint rates through a horizontal plane. Gravity does no work on either coordinate. Must the actuator torques vanish? Even without joint acceleration or friction, the mass distribution seen by the shoulder changes as the elbow bends. The answer depends on the derivative of kinetic energy with respect to configuration as well as velocity.",
+        "The following derivation uses the mass-matrix construction of Lynch and Park [1], compares its force conventions with Tedrake’s manipulator equations [2] and asks which pieces can actually be compared through Drake’s multibody interface [3]. A deliberately reduced two-link system isolates the coupling. Its energy balance gives a way to detect some modeling errors and also shows why power agreement cannot identify every torque component."
+      ]
+    },
+    {
+      "heading": "What assumptions are inside the energy function?",
+      "paragraphs": [
+        "Take independent generalized coordinates $q$ for a fixed-base rigid mechanism with time-independent geometry. For now generalized speeds equal $\\dot q$. Write kinetic energy as $K=\\tfrac12\\dot q^TM(q)\\dot q$ and potential energy as $U(q)$. Each body contributes through its translational and rotational velocities, which are linear in joint rates at fixed configuration. Summing their quadratic energies gives a symmetric mass matrix [1].",
+        "For a physically nondegenerate model, every nonzero generalized speed produces positive kinetic energy and the matrix is positive definite. This statement depends on the chosen coordinates and inertias. A massless degree of freedom that moves no inertia would invalidate it. A singular end-effector Jacobian alone does not: a joint combination that holds the tip still can move a massive intermediate link.",
+        "With $L=K-U$, the momentum derivative contains both $M\\ddot q$ and $\\dot M\\dot q$. Subtracting the configuration derivative of $K$ removes part of that second term. Subtracting the derivative of the negative potential contributes $+\\nabla U$ on the left. The right side below contains only generalized forces not already represented by the potential [1]."
+      ],
+      "equation": "\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot q_i}-\\frac{\\partial L}{\\partial q_i}=\\tau_i",
+      "explanation": "The index $i$ selects one independent coordinate. Its generalized force $\\tau_i$ is defined by virtual work, so a translational coordinate pairs with force and an angular coordinate with torque [1]."
+    },
+    {
+      "heading": "An elbow that changes the shoulder inertia",
+      "paragraphs": [
+        "Consider massless rods of lengths $a,b$ with point masses $m_1$ at the elbow and $m_2$ at the tip, all positive. Let $q_1$ be the shoulder angle and $q_2$ the relative elbow angle. The elbow velocity is tangent to the first rod with magnitude $a|\\dot q_1|$. The tip velocity adds a second tangent vector with signed coefficient $b(\\dot q_1+\\dot q_2)$. The dot product of the two unit tangents is $\\cos q_2$.",
+        "Squaring those velocities and summing the mass-weighted energies produces a cross term $m_2ab\\cos q_2\\,\\dot q_1(\\dot q_1+\\dot q_2)$ in $K$. Define $c=m_2ab$. The shoulder diagonal of $M$ is $(m_1+m_2)a^2+m_2b^2+2c\\cos q_2$, the elbow diagonal is $m_2b^2$, and the off-diagonal is $m_2b^2+c\\cos q_2$. This specializes the energy construction in [1] to point masses, with no rotational inertia about their own centers.",
+        "The determinant below remains positive even at full extension, where the planar tip-position map loses rank. Removing the elbow mass changes this conclusion: at extension an instantaneous joint motion can keep the only remaining mass stationary. The contrast identifies which physical assumption prevents the singular inertia."
+      ],
+      "equation": "\\det M=m_2a^2b^2(m_1+m_2\\sin^2 q_2)",
+      "explanation": "This follows by subtracting the squared off-diagonal entry from the product of the two diagonal entries. It tests the reduced model, not an arm with arbitrary distributed mass [1]."
+    },
+    {
+      "heading": "Extracting the force at constant rates",
+      "paragraphs": [
+        "Only $q_2$ appears explicitly in the kinetic energy. Thus the first equation is the time derivative of shoulder momentum. Differentiating the two entries of the first mass-matrix row gives the velocity-dependent shoulder term below. For the elbow, the configuration derivative of kinetic energy contributes an additional subtraction, leaving $h_2=c\\sin q_2\\,\\dot q_1^2$. These are the two entries of the vector $h$ in $M\\ddot q+h+\\nabla U=\\tau$ [1].",
+        "Hold the elbow angle fixed and rotate only the shoulder at constant rate. Then $h_1$ vanishes, but a bent elbow generally requires a holding torque $h_2$. That torque contributes no power because the elbow rate is zero. A check based only on motor power would be blind to a missing elbow holding torque in this motion.",
+        "Now hold the shoulder stationary while the elbow turns at constant rate. The shoulder generally carries a reaction torque despite doing no work. When both joints move, the coupling can change total kinetic energy. These cases are consequences of the same differentiations; they do not require friction or an external disturbance."
+      ],
+      "equation": "h_1=-c\\sin q_2(2\\dot q_1\\dot q_2+\\dot q_2^2)",
+      "explanation": "The mixed product and squared rate arise from the changing shoulder momentum. Here $h$ is on the inertia side of the equation, consistent with the velocity-product construction in [1]."
+    },
+    {
+      "heading": "Which Coriolis matrix should two implementations share?",
+      "paragraphs": [
+        "The Christoffel construction in equations 8.16–8.17 of Lynch and Park combines derivatives of mass-matrix entries into coefficients quadratic in speed [1]. Collecting one velocity factor into a matrix gives $h=C(q,\\dot q)\\dot q$. That factorization is not unique. Adding any matrix that annihilates the current velocity preserves the product. An elementwise comparison of two such matrices can therefore fail even when the generalized force agrees [2].",
+        "For the Christoffel choice, $\\dot M-2C$ is skew-symmetric. Its quadratic form vanishes, giving $\\dot q^TC\\dot q=\\tfrac12\\dot q^T\\dot M\\dot q$. Multiplying the equations of motion by the velocity then yields the power balance below. A different factorization need not retain the full matrix identity to give the same scalar power along the actual velocity [2].",
+        "Gravity conventions also matter. Tedrake writes gravity as an applied generalized force on the right [2]. In the convention used here that force is $-\\nabla U$. A static holding torque with no other load is $+\\nabla U$. Comparing a library’s gravity force with the holding torque without reversing the sign would reject a correct implementation."
+      ],
+      "equation": "\\frac{d}{dt}(K+U)=\\dot q^T\\tau",
+      "explanation": "For the time-independent model, all nonpotential forces belong in $\\tau$. If viscous resistance is included there as $-D\\dot q$, its power contribution is nonpositive for positive semidefinite $D$ [1] [2]."
+    },
+    {
+      "heading": "Where a software comparison can break down",
+      "paragraphs": [
+        "Drake exposes the velocity-product term through CalcBiasTerm and gravity through CalcGravityGeneralizedForces [3]. A meaningful comparison first reconciles coordinate order, speed definitions, force signs and which external loads are present. Comparing the acceleration-dependent torque difference between two accelerations at fixed state isolates the mass matrix action because the velocity and gravity terms cancel. Comparing static states isolates the potential contribution when no other forces act.",
+        "For a floating body represented with a unit quaternion, generalized speeds $v$ need not have the same dimension as the position vector. Drake’s MapVelocityToQDot implements $\\dot q=N(q)v$ [3]. Differentiating gives an extra $\\dot N v$ term in coordinate acceleration. Simply replacing every $\\dot q$ by $v$ in the minimal-coordinate derivation would miss that distinction. The force paired with $v$ must also preserve virtual power [2].",
+        "Actuation imposes another boundary. If inputs enter as $Bu$, a desired generalized-force vector must lie in the range of $B$ after other forces are accounted for. The inverse dynamics calculation can return a well-defined required force even when the actuators cannot produce it. Ideal stationary constraints can add reactions without doing work on admissible velocities, another reason energy agreement alone is insufficient."
+      ]
+    },
+    {
+      "heading": "Conclusion: power is a necessary but incomplete check",
+      "paragraphs": [
+        "Constant rates do not imply constant momentum. The elbow changes the shoulder inertia, and even a stationary joint can carry torque. The energy identity detects inconsistencies in the component of force along motion. The holding-torque example proves why it cannot certify the entire vector.",
+        "For identification, the remaining question is which motions separate inertial coupling from unmodeled resistance and loads. A useful comparison must include individual generalized forces and independent changes in acceleration as well as power. The energy derivation specifies what those comparisons mean before any measurements are interpreted."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Modern Robotics: Mechanics, Planning, and Control",
+      "url": "https://hades.mech.northwestern.edu/images/7/7f/MR.pdf",
+      "locator": "Lynch and Park, 2017 preprint, §8.1, especially equations 8.16–8.17, mass matrix and Newton–Euler comparison."
+    },
+    {
+      "title": "Underactuated Robotics: Multi-Body Dynamics",
+      "url": "https://underactuated.mit.edu/multibody.html",
+      "locator": "Russ Tedrake, chapter 23, The Manipulator Equations: skew symmetry, input map and generalized speeds."
+    },
+    {
+      "title": "MultibodyPlant Class Template Reference",
+      "url": "https://drake.mit.edu/doxygen_cxx/classdrake_1_1multibody_1_1_multibody_plant.html",
+      "locator": "Drake C++ documentation, CalcBiasTerm, CalcGravityGeneralizedForces and MapVelocityToQDot."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Kinetic energy",
+      "Inertia derivatives",
+      "Power balance"
+    ],
+    "caption": "Differentiating configuration-dependent kinetic energy produces velocity terms whose work accounts for the changing inertia in the mechanical power balance."
+  }
+}

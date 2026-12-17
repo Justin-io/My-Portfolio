@@ -1,0 +1,74 @@
+{
+  "id": 17,
+  "title": "Blockchain scaling: what a rollup still owes the base chain",
+  "summary": "Following a withdrawal through an Ethereum rollup shows why execution, data availability and settlement have different costs.",
+  "tags": [
+    "Ethereum",
+    "Rollups",
+    "Sharding"
+  ],
+  "sections": [
+    {
+      "heading": "When is a withdrawal finished?",
+      "paragraphs": [
+        "A wallet can show a payment on a rollup while the recipient still has to wait to move those funds back to Ethereum. Both observations can be correct. The wallet is reporting what happened in one execution environment. The withdrawal asks a contract in another environment to recognize the result. What evidence should persuade that contract to release funds?",
+        "This is a useful way into the blockchain scaling problem. If every participant checking the chain must repeat every computation and receive every byte, increasing the workload also raises the cost of checking it. The familiar trade-off between scalability, security and decentralization is a prompt to ask who does the extra work. It gives no numerical limit on transactions per second. Rollups change the division of labor by computing batches elsewhere and asking Ethereum to settle claims about them [1] [2]."
+      ]
+    },
+    {
+      "heading": "Two ways to justify a new balance",
+      "paragraphs": [
+        "Start with an agreed record of balances. A batch of transfers takes it to a new record. A compact cryptographic commitment can identify that proposed result. By itself it tells a verifier neither how the balances changed nor whether each transfer was permitted. The difference between rollup families lies in how the contract gains confidence in that transition.",
+        "In an optimistic rollup, the proposed result stands provisionally. During a challenge period, a participant who recomputes the transition and disagrees can present a dispute under the protocol’s rules. This design needs accessible data, someone willing and able to check it, and time for a valid objection to be heard. A withdrawal relying on the disputed result cannot safely treat the operator’s first acknowledgment as settlement [1].",
+        "A validity rollup supplies a proof that the transition satisfies a specified computation. The verifying contract checks the proof. That removes the need to wait for an optimistic objection window, but someone still has to assemble the batch, produce the proof and get it verified on Ethereum. A user who just missed a batch boundary can wait even when verification itself is quick. Neither architecture supplies a universal withdrawal time [2]."
+      ]
+    },
+    {
+      "heading": "What does batching actually save?",
+      "paragraphs": [
+        "Consider only the data published for a batch. A fixed header can be shared by all transfers. Information unique to each transfer, or to the resulting state changes, still has to be represented. In a deliberately simple model, doubling the batch size halves the header cost per transfer while leaving the variable part alone. Waiting to fill a bigger batch therefore buys less and less once the variable part dominates.",
+        "Real compression depends on the transactions grouped together. Repeated account identifiers may compress differently from unrelated ones. A rollup publishing state changes may also have different data requirements from one publishing transactions for replay [1] [2]. The model isolates one saving; it cannot predict the fee a wallet will quote."
+      ],
+      "equation": "\\bar b=d+\\frac{H}{n}",
+      "explanation": "For a batch of $n>0$ transfers with a fixed $H$ bytes of overhead and a constant $d$ additional bytes per transfer, $\\bar b$ is the mean published bytes per transfer. This accounting identity omits proof generation and settlement costs [1] [2]."
+    },
+    {
+      "heading": "Sharding the data rather than the accounts",
+      "paragraphs": [
+        "Execution sharding would split responsibility for processing parts of the state. A transfer crossing that boundary then needs coordination between the parts. Ethereum’s blob proposals address a different question: can the network check that rollup data was made available without making each node download every byte? EIP-4844 separates a large payload called a blob from the commitment accessible during Ethereum virtual machine execution [3].",
+        "PeerDAS describes extending the data with redundancy, dividing it into cells and distributing columns across peers. A node can sample a subset. The redundancy matters because missing a few pieces need not prevent reconstruction. Sampling supplies probabilistic evidence about availability; it does not decide whether the sender had sufficient funds [4].",
+        "Return to the withdrawal. Data availability lets others recover what happened. The proof or dispute process establishes which result the contract accepts. The base chain must then settle the relevant transaction. Asking which of those steps is still pending tells the recipient more than a headline throughput figure ever could."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Optimistic Rollups",
+      "url": "https://ethereum.org/en/developers/docs/scaling/optimistic-rollups/",
+      "locator": "Ethereum.org developer documentation, challenge period, fraud proofs and withdrawals."
+    },
+    {
+      "title": "Zero-knowledge rollups",
+      "url": "https://ethereum.org/en/developers/docs/scaling/zk-rollups/",
+      "locator": "Ethereum.org developer documentation, state reconstruction, validity proofs and exits."
+    },
+    {
+      "title": "EIP-4844: Shard Blob Transactions",
+      "url": "https://eips.ethereum.org/EIPS/eip-4844",
+      "locator": "Ethereum Improvement Proposals, Abstract and Motivation: blob contents versus commitments."
+    },
+    {
+      "title": "EIP-7594: PeerDAS - Peer Data Availability Sampling",
+      "url": "https://eips.ethereum.org/EIPS/eip-7594",
+      "locator": "Ethereum Improvement Proposals, Abstract and Motivation: erasure coding, columns and peer sampling."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Execute a batch",
+      "Publish data",
+      "Settle the claim"
+    ],
+    "caption": "A rollup computes a new state off-chain, publishes reconstruction data and submits a claim whose acceptance depends on the settlement rules."
+  }
+}

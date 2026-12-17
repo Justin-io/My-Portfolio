@@ -1,0 +1,93 @@
+{
+  "id": 20,
+  "title": "Which device identity should survive a firmware update?",
+  "summary": "OpenTitan’s key manager and life cycle controller show why embedded systems need different continuity rules for attestation and stored data.",
+  "tags": [
+    "Hardware roots of trust",
+    "Embedded systems",
+    "Key derivation"
+  ],
+  "sections": [
+    {
+      "heading": "What should stay the same when the software changes?",
+      "paragraphs": [
+        "An embedded device may need to prove that it has adopted a new software configuration while retaining access to records created under the previous one. A single identity tied rigidly to every software change makes continuity difficult. A single identity that never changes tells a remote party little about the current software. The tension is a useful way to examine what a hardware root of trust actually promises.",
+        "NIST SP 800-193 describes roots and chains in terms of responsibilities for firmware update, detection and recovery [1]. OpenTitan's key manager documentation describes how hardware combines secrets and configuration inputs into successive internal keys [2]. Its life cycle controller documentation adds the conditions under which capabilities are enabled [3]. Together these sources support an architectural analysis of continuity. They do not establish the behavior of any particular manufactured device or certify a product against NIST guidance."
+      ]
+    },
+    {
+      "heading": "Start with a function, not a chip",
+      "paragraphs": [
+        "A root of trust is easiest to understand by completing the phrase trusted to do what. NIST distinguishes the authority that authenticates updates, the capability that detects corruption and the capability that performs recovery. A platform may build chains from such roots. The functions remain distinct even when they share hardware [1].",
+        "Consider a device that can derive a stable secret but has no trustworthy description of the software requesting its use. Stability alone says little about who should receive the resulting capability. Conversely, a component that reliably identifies software does not automatically know how to restore a usable state after interruption. Inventorying the physical chips would miss both gaps.",
+        "The distinction also clarifies the role of a public device identifier. It can distinguish one derivation context from another without providing the secrecy on which the resulting key relies. OpenTitan explicitly identifies the device identifier among the inputs to creator key derivation and distinguishes secret from nonsecret inputs [2]. An identifier printed in an inventory and a protected device secret serve different purposes even when both participate in naming a device."
+      ]
+    },
+    {
+      "heading": "How does authority move between stages?",
+      "paragraphs": [
+        "OpenTitan describes a root key loaded from one-time programmable storage when valid. The transition into the first operational state uses KMAC with that key and additional inputs including the ROM hash, a hardware revision secret, a life cycle health measurement, a device identifier and a software-programmed binding. The result replaces the previous internal key. Later stages incorporate additional secret seeds and software bindings associated with owner software [2].",
+        "This structure lets a reviewer ask two questions about every input. Who determines its value, and what distinction should that value preserve? A ROM hash represents particular code. A software binding depends on the meaning assigned by the software that sets it. Hardware can process a supplied value faithfully without establishing that the value is a complete description of the next stage. The provenance of that description belongs in the trust argument."
+      ],
+      "equation": "K_{i+1}=F_{K_i}(X_i)",
+      "explanation": "$K_i$ is an internal stage key, $X_i$ summarizes the stage-specific inputs and $F$ represents the keyed derivation. This abstraction of OpenTitan's KMAC transitions omits encodings and the parallel key paths [2]."
+    },
+    {
+      "heading": "Irreversible for how long?",
+      "paragraphs": [
+        "The documented progression runs through creator, owner intermediate and owner root states, followed by a disabled state. The key manager describes advances as irreversible during the current power cycle [2]. The time qualification is fundamental. An earlier internal state being unavailable later in a boot does not mean the device can never derive corresponding material during a future boot.",
+        "Reproducibility and one-way progression can therefore coexist. If the same initial secret and all relevant deterministic inputs return on a later boot, the same derivation can recur. If the desired policy is permanent retirement of an earlier authority, a claim about the ordering of operations within one power cycle is insufficient. The argument needs a persistent change in what configurations or inputs remain authorized.",
+        "There is a related distinction between an internal stage key and a result generated from it. OpenTitan describes separate operations for advancing state, generating output keys and generating identities [2]. A claim about replacement of the internal key should not silently become a claim about every previously generated output. The lifetime of each consumer's copy or capability has to be accounted for separately."
+      ]
+    },
+    {
+      "heading": "Why maintain two derivation histories?",
+      "paragraphs": [
+        "The key manager's DICE support describes separate compound device identifiers for attestation and sealing. The attestation path is expected to reflect hardware and software configuration and thus to change across updates. The sealing path represents authority over the configuration and is expected to remain stable across software updates. Two software binding inputs support this distinction, and both internal histories advance together [2].",
+        "Consider an authorized update that changes the software description but preserves the authority responsible for stored data. If the attestation binding changes, the corresponding derivation can distinguish the new configuration. If the sealing binding, prior sealing key and every other sealing input remain identical, deterministic derivation reproduces the sealing state. The second conclusion depends on all those equalities. A stable label on one register cannot compensate for a changed upstream secret.",
+        "Conversely, a change of ownership may be exactly the moment at which continuity is undesirable. A product policy must decide whether the incoming owner inherits earlier data, receives newly authorized data through a migration process or begins with an empty history. The dual derivation structure can express different boundaries, but the hardware description does not choose a business policy for the owner."
+      ]
+    },
+    {
+      "heading": "Life cycle state and key identity are different maps",
+      "paragraphs": [
+        "OpenTitan's life cycle controller exposes distinct controls for CPU execution, hardware debug and key manager operation. Its documentation states that disabling the key manager enable signal removes existing key manager material and prevents further instantiation and generation. It lists development, production, production-end and return-for-analysis states among those enabling key manager operation [3]. An enable signal therefore answers a capability question, not a complete identity question.",
+        "The key manager documentation separately notes that the health measurement used in creator derivation does not encode every raw life cycle state distinctly. Some states diversify alike [2]. Thus observing that two states permit key management does not establish that they derive identical material. Nor does a change of raw state necessarily imply different derived material through this input alone.",
+        "Formally, if $h$ maps life cycle states to derivation measurements, equality of $h(a)$ and $h(b)$ says only that this input is equal. Other inputs and permissions may differ. A useful product review compares the equivalence classes induced by the measurement with the classes of states that policy allows to share a capability. Any distinction absent from the measurement must be enforced elsewhere if it matters."
+      ]
+    },
+    {
+      "heading": "Recovery tests the meaning of continuity",
+      "paragraphs": [
+        "NIST assigns recovery its own trust responsibility [1]. Restoring authorized firmware and recovering access to previously sealed records are different outcomes. A recovery image may be perfectly legitimate yet derive a different sealing context. A product team should therefore be able to explain whether recovery is expected to restore records, preserve them for later authorized migration or deliberately make them unavailable.",
+        "The hardest open questions concern changes spanning several inputs at once. Can a new owner demonstrate continuity without inheriting the former owner's private material? Which records remain readable after a change of authority? What evidence distinguishes an expected identity transition from an unexplained one? These questions require knowledge of provisioning, binding policy and storage consumers beyond the two hardware blocks.",
+        "The practical conclusion is to specify continuity per purpose. Attestation should distinguish the configurations a relying party cares about. Sealing should preserve exactly the authority relationships required for legitimate access. Life cycle controls determine when those capabilities may operate. A hardware root earns its role through the fit among those three decisions."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Platform Firmware Resiliency Guidelines",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-193.pdf",
+      "locator": "NIST SP 800-193, 2018, section 4.1, roots and chains for update, detection and recovery"
+    },
+    {
+      "title": "Key Manager: Theory of Operation",
+      "url": "https://opentitan.org/book/hw/ip/keymgr/doc/theory_of_operation.html",
+      "locator": "OpenTitan documentation, CreatorRootKey derivation and separate sealing and attestation bindings"
+    },
+    {
+      "title": "Life Cycle Controller: Theory of Operation",
+      "url": "https://opentitan.org/book/hw/ip/lc_ctrl/doc/theory_of_operation.html",
+      "locator": "OpenTitan documentation, conditional transitions and CPU_EN, HW_DEBUG_EN and KEY_MANAGER_EN signals"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Device life cycle",
+      "Key derivation context",
+      "Identity continuity"
+    ],
+    "caption": "Life cycle controls constrain key use, while the inputs bound into derivation determine which identities can persist across authorized changes."
+  }
+}

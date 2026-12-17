@@ -1,0 +1,79 @@
+{
+  "id": 51,
+  "title": "Timing YOLOv10 on Jetson: from camera frame to usable result",
+  "summary": "A TensorRT evaluation needs a clear latency boundary, representative INT8 calibration data and a separate check on detection quality.",
+  "tags": [
+    "TensorRT",
+    "Computer vision",
+    "Jetson"
+  ],
+  "sections": [
+    {
+      "heading": "Where does the stopwatch start?",
+      "paragraphs": [
+        "For a classroom camera pointing at a workbench, the useful question is how old the image is when a detection appears. Timing a TensorRT engine on a Jetson answers a narrower question: how long does inference take once the input is available? A camera can be waiting for a buffer, a conversion can be pending, or an earlier frame can be ahead in a queue. None of those delays needs to appear in the engine time.",
+        "Even the term end-to-end has two meanings here. The YOLOv10 paper describes a training approach that permits inference without the usual non-maximum suppression step for resolving duplicate detections [1]. That is a property of the detector. A camera application still has to acquire pixels, prepare an input tensor and deliver the output to a consumer. Removing one processing step does not define the boundaries of the whole application."
+      ]
+    },
+    {
+      "heading": "What an INT8 scale buys",
+      "paragraphs": [
+        "TensorRT’s signed eight-bit quantization maps a floating-point value onto a limited set of integer codes. The scale controls the distance between adjacent reconstructed values. A small scale preserves fine differences near zero but puts the largest representable magnitude closer to zero too. A large scale accommodates stronger activations at the expense of the smaller differences [2].",
+        "Consider two positive activations at $127s$ and $128s$. Both reconstruct as $127s$ because the second lies outside the positive range. Inside the range, rounding to the nearest code limits the absolute reconstruction error to half a step in exact arithmetic. Outside it, clipping can lose much more. That distinction explains why looking only at average rounding error can conceal a problem in a small set of images."
+      ],
+      "equation": "q=\\operatorname{roundEven}(\\operatorname{clip}(x/s,-128,127))",
+      "explanation": "For activation $x$ and positive scale $s$, $q$ is the INT8 code. Reconstruction gives $sq$. Rounding is to nearest with ties to even [2]."
+    },
+    {
+      "heading": "Calibration and evaluation need different images",
+      "paragraphs": [
+        "NVIDIA distinguishes post-training quantization, which uses representative calibration data, from quantization-aware training, which exposes the model to quantization effects while learning [3]. In the former case, a calibration set consisting almost entirely of near-identical frames can be large while representing very little variation. On a workbench, changes in glare, shadows, object size and background can matter more than another adjacent frame.",
+        "Keep the preprocessing contract visible. Color order, resizing, padding and normalization decide which values reach the network. Calibration performed on one representation may tell little about another. If a workflow retains a calibration cache, record the model, preprocessing, data selection and tool version that produced it. A cache saves work; it supplies no independent evidence of accuracy.",
+        "Use held-out labeled images to compare a floating-point baseline with the exported and quantized models. Keep the detection metric and its thresholds fixed. Inspect missed small objects and class-specific changes alongside the aggregate score. If the floating-point export already disagrees with the baseline, investigate that boundary before attributing the difference to INT8."
+      ]
+    },
+    {
+      "heading": "Separate speed from freshness",
+      "paragraphs": [
+        "NVIDIA’s benchmarking guide distinguishes wall-clock timing, GPU events and engine profiling [4]. GPU events can isolate work in a stream. A host timer around an asynchronous submission may finish while the GPU is still busy. For the application measurement, associate a frame identifier with both the capture timestamp and the point at which the result becomes usable. The timestamps need a common clock or a documented conversion.",
+        "Imagine a pipeline in which preparation and inference overlap on successive frames. Once full, it can produce a result each time its slower stage finishes. Each individual frame still passes through both stages. Reciprocating throughput therefore need not give the delay experienced by a frame. Queuing can widen the difference further, and dropping frames can hide it unless drops are counted."
+      ]
+    },
+    {
+      "heading": "What belongs next to a result",
+      "paragraphs": [
+        "Record the Jetson model, power mode, software versions, input shape, batch size and thermal conditions. Report warm-up separately from sustained operation and include the distribution of frame ages. Shared buffers may remove a copy while leaving format conversion or synchronization on the critical path. Profile that path before changing it. The useful comparison is between configurations that deliver acceptable detections on time under the same workload."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "YOLOv10: Real-Time End-to-End Object Detection",
+      "url": "https://arxiv.org/abs/2405.14458",
+      "locator": "Ao Wang et al., 2024, arXiv:2405.14458, abstract on consistent dual assignments and NMS-free inference."
+    },
+    {
+      "title": "Quantization Schemes",
+      "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/quantized-types-schemes.html",
+      "locator": "NVIDIA TensorRT documentation, INT8 quantization and dequantization, clipping and rounding rules."
+    },
+    {
+      "title": "Quantization Workflows",
+      "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/quantized-types-workflows.html",
+      "locator": "NVIDIA TensorRT documentation, post-training quantization and quantization-aware training."
+    },
+    {
+      "title": "Performance Benchmarking",
+      "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/performance/benchmarking.html",
+      "locator": "NVIDIA TensorRT documentation, Measure End-to-End Performance, timing with CUDA events, hardware and software environment."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Camera timestamp",
+      "Inference and queues",
+      "Result timestamp"
+    ],
+    "caption": "Matching the result to its original frame captures waiting time that an inference-only timer can miss."
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": 5,
+  "title": "When should an AI agent stop working?",
+  "summary": "A code repair illustrates how tool feedback, limits on actions and independent checks determine whether an agent can claim success.",
+  "tags": [
+    "AI agents",
+    "Tool use",
+    "Evaluation"
+  ],
+  "sections": [
+    {
+      "heading": "A passing test and a finished job",
+      "paragraphs": [
+        "A coding assistant can write a convincing explanation of why an edit should fix a failing test. Give it a way to run the test and it can obtain a different kind of evidence. Give it discretion over what to do with that evidence and a more interesting engineering problem appears: who decides when the work is finished?",
+        "In ReAct, Yao and colleagues interleaved reasoning and task-specific actions. An action could return information that changed the next step. On question answering and fact verification tasks, their system could consult an external information source; in interactive benchmarks it could act on an environment. Those results concern particular tasks and comparisons. They do not establish that a model can judge the completeness of an arbitrary software repair [1]."
+      ]
+    },
+    {
+      "heading": "Who chooses the next step?",
+      "paragraphs": [
+        "Anthropic’s engineering guide draws a useful distinction between a workflow, where code defines the path, and an agent, where the model directs the sequence of actions. Either can call tools. A fixed sequence that formats a change, runs a known suite and returns the result may already do everything the user needs. Adding a model to choose the next command can introduce cost and uncertainty without improving that decision [2].",
+        "The balance changes when the relevant check depends on what the previous check revealed. In a repair task, a failure to build and a failed assertion call for different investigations. An agent can select an appropriate next step rather than follow every branch. The surrounding program still decides which actions exist, what information each returns and how much work the run may consume [2]."
+      ]
+    },
+    {
+      "heading": "Trace a repair through the loop",
+      "paragraphs": [
+        "Take a requested change to a parser: it should accept a final line without a trailing newline. Start with the intended behavior. The final record should appear exactly once whether or not the file ends in a newline. A blank file should not acquire a record. These conditions give a reviewer something more precise to inspect than a report that the parser now works.",
+        "A focused check can compare the records returned for the same nonempty input with and without the terminator. Equality alone is insufficient: a parser that drops the last record in both cases would also pass. Checking the expected final record and count addresses that gap. A separate empty-input check covers a boundary that the paired comparison leaves open. This is a proposed evaluation, not a benchmark result.",
+        "The loop needs to preserve which revision each observation describes. If an edit follows a successful check, the check is evidence about the earlier revision. If a build fails before the test runs, the absence of a failing assertion tells us nothing about the parser. A short record of the revision, check and outcome is more useful for resuming work than a summary that says “tested.”"
+      ]
+    },
+    {
+      "heading": "Grade the result separately from the route",
+      "paragraphs": [
+        "Anthropic’s evaluation guide distinguishes the transcript of a run from the resulting state of the environment. For the parser, the transcript can explain why the agent stopped. The edited code and independently evaluated behavior tell us whether the repair succeeded. A grader that demands one exact sequence of edits could reject a good solution; one that rewards a confident final message could accept an empty change [3].",
+        "A second model may help review a diff for clarity. Agreement between two models cannot supply a missing test case. Give reviewers distinct questions and use an executable check where the requirement is precise. Keep the evaluation criteria outside the set of things the repair process is free to redefine [2] [3].",
+        "Finally, limit the working environment to what the task needs. A local repair can end with a proposed change for review. A run that exhausts its iteration budget should report the unresolved condition and last usable evidence. A run that needs a product decision should ask for it. Both are legitimate reasons to stop, and neither should count as a verified repair [2]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "locator": "Yao et al., 2022 preprint, revised 2023. Abstract: interleaving actions and reasoning on QA and interactive tasks."
+    },
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "locator": "Anthropic Engineering, 2024. Sections 1, 2 and 4: workflows, agents, tool feedback and stopping conditions."
+    },
+    {
+      "title": "Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "locator": "Anthropic Engineering, 2026. Sections 2 and 4: transcripts, outcomes and grader selection."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Observe a result",
+      "Choose the next action",
+      "Check the final state"
+    ],
+    "caption": "Feedback can guide the next edit, while a separate check on the resulting revision determines whether the task succeeded."
+  }
+}

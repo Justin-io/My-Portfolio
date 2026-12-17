@@ -1,0 +1,62 @@
+{
+  "id": 6,
+  "title": "Before a staff profile goes public: a privacy review for publishers",
+  "summary": "A publisher can reduce unwanted disclosure by separating internal records from public profiles and planning how corrections will travel.",
+  "tags": [
+    "Privacy",
+    "Data minimization",
+    "Publishing"
+  ],
+  "sections": [
+    {
+      "heading": "Who was the information meant for?",
+      "paragraphs": [
+        "A person can reasonably want credit for a piece of work and still want their day-to-day contact details kept private. A publishing system that offers only “show profile” or “hide profile” forces those preferences into one decision. The design problem begins long before anyone visits the page: which details does the publisher actually need to share to give someone credit?",
+        "The W3C Privacy Principles treat privacy as sensitive to context. Information shared to coordinate work within a team comes with expectations about who will see it and why. Moving it to an unrestricted publication changes that context, even when every word remains accurate. Data minimization asks the publisher to relate what it transfers to the person’s goals, wishes and interests [1]."
+      ]
+    },
+    {
+      "heading": "Separate the byline from the staff record",
+      "paragraphs": [
+        "Work through a byline as a design exercise. Its purpose is attribution. A chosen display name may meet that purpose on its own. A short biography may help readers understand a contribution, but that is a separate editorial choice. Providing a way to contact the publication is another purpose again. An editorial contact channel can serve readers without requiring the contributor to publish a personal address.",
+        "Now consider the data model. If a byline is simply a view of an internal staff record, a change made for administration can unexpectedly alter what readers see. A dedicated publication record can instead carry the approved display name and whichever optional text the contributor has chosen to share. An internal record can change without silently changing the public one. The cost of this separation is that the publisher must decide how the public record will be kept accurate.",
+        "That tradeoff is easier to manage when each field has a reason to exist. For the display name, the reason is credit. For the biography, it might be context for a particular contribution. If the editorial team cannot explain why a field belongs on the public page, the simplest choice is to leave it out. Avoid collecting it in the publication system in the first place [1] [2]."
+      ]
+    },
+    {
+      "heading": "Make the choice visible to the contributor",
+      "paragraphs": [
+        "RFC 6973 discusses minimization and user participation separately. Minimization limits what is collected, used, disclosed and retained. Participation gives the person a meaningful role in decisions about sharing. A small public profile can still contain an unwanted description, while an elaborate preference form can still ask for too much. Both principles matter [2].",
+        "A contributor preview should show the actual public wording and audience. Let the contributor decline a biography without losing the byline. Explain whether the choice applies to one article or also updates earlier work. A person correcting a name across a publication may want a different scope from someone writing a biography for one event. The interface should make that distinction before the person confirms a change."
+      ]
+    },
+    {
+      "heading": "Design the correction before the release",
+      "paragraphs": [
+        "Follow a request to withdraw a biography while keeping credit intact. The editor responsible for the publication needs to know which versions the publisher controls, how they receive updates and who will confirm the change. Updating the current profile may leave an earlier edition untouched if it stores its own copy. Conversely, changing a shared biography can alter historical pages that were meant to preserve a particular context.",
+        "Give the contributor a clear route to request a correction and a response that says which editions changed. Where material has already been distributed beyond the publisher’s control, explain the limits of recall. A promise that every copy will disappear would give the person a false basis for deciding whether to publish [1] [2].",
+        "The correction process deserves its own privacy review. A record that a request was completed may be useful for accountability. Repeating the withdrawn biography in every internal note creates another copy to manage. Keep only what the team needs to explain its decision, set a retention rule and assign someone to carry it out. The best evidence of a working process is that a contributor can change what is shared without giving up the credit they wanted."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Privacy Principles",
+      "url": "https://www.w3.org/TR/privacy-principles/",
+      "locator": "W3C Statement, 15 May 2025. Discussion of context and §2.2, especially principles 2.2.1 and 2.2.2."
+    },
+    {
+      "title": "RFC 6973: Privacy Considerations for Internet Protocols",
+      "url": "https://www.rfc-editor.org/rfc/rfc6973.html",
+      "locator": "Cooper et al., Internet Architecture Board, 2013. Sections 6.1 and 6.2: data minimization and user participation."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Purpose of a byline",
+      "Contributor choice",
+      "Correction process"
+    ],
+    "caption": "Attribution sets the minimum information needed, the contributor chooses optional details, and a correction process keeps that choice meaningful."
+  }
+}

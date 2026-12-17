@@ -1,0 +1,67 @@
+{
+  "id": 14,
+  "title": "Social Engineering Defenses That Let People Pause",
+  "summary": "Independent confirmation, phishing-resistant sign-in and an accountable recovery process protect different decisions in a high-pressure request.",
+  "tags": [
+    "Social engineering",
+    "Identity assurance",
+    "Fraud prevention"
+  ],
+  "sections": [
+    {
+      "heading": "Give the decision a place to wait",
+      "paragraphs": [
+        "An employee reviewing a change to payment details has two jobs that can pull in different directions. One is to keep a legitimate payment moving. The other is to establish that the new destination is authorized. A good procedure lets the employee acknowledge the request immediately while leaving the payment details unchanged until confirmation arrives. The distinction is small enough to write into a form and important enough to put into policy.",
+        "The FBI’s guidance on business email compromise recommends a secondary channel to verify changes in account information [1]. The useful design question is what makes that channel independent. A second conversation adds little assurance if its destination comes entirely from the message under review. A contact already established through the organization’s supplier records gives the reviewer a separate basis for reaching the right party."
+      ]
+    },
+    {
+      "heading": "Confirm the change, not just the conversation",
+      "paragraphs": [
+        "Follow a payment change through that process. The reviewer identifies the supplier record, retrieves its approved contact and uses that route to ask whether a change was requested. Confirmation that the supplier sent a message establishes less than confirmation of the particular destination and effective date. The reviewer needs enough agreement about the proposed change to decide which record, if any, should be updated [1].",
+        "Now consider the boundary case: the contact record also needs updating. Treating the proposed new contact as the independent source of confirmation would make the reasoning circular. Leave the payment change pending and refer the contact update to whoever owns supplier enrollment. If there is a genuine deadline, escalate the decision to a named person who can resolve the discrepancy under the existing policy. Give the employee a way to explain the delay without having to accuse anyone of fraud.",
+        "Record what was confirmed, which approved route was used and who authorized the result. Keep the record proportionate. A reviewer needs a decision trail, not a growing archive of private conversations or copies of unrelated identity documents."
+      ]
+    },
+    {
+      "heading": "Why a familiar voice is the wrong test",
+      "paragraphs": [
+        "The FBI’s advisory on synthetic media recommends ending an uncertain call and contacting the organization through independently researched details [2]. That advice remains useful whether the audio is genuine, altered or simply difficult to understand. It avoids assigning an employee the task of deciding, by ear and under pressure, how a recording was made.",
+        "Even a genuine voice leaves a question open. Someone may be known to the reviewer but lack authority over the account in question. Confirming identity and checking permission are separate decisions. A workflow should name the role that may approve the change and say where the reviewer can check that role."
+      ]
+    },
+    {
+      "heading": "What a strong sign-in actually establishes",
+      "paragraphs": [
+        "NIST describes phishing resistance in terms of the authentication protocol. WebAuthn is an example of verifier name binding: the authentication is tied cryptographically to the intended verifier [3]. This gives a person signing in protection that does not depend solely on recognizing the correct page. It says nothing about whether a proposed bank destination inside the real application is correct.",
+        "The same distinction matters at a help desk. Someone who has lost access needs a legitimate route back. NIST distinguishes account recovery from binding a replacement authenticator when sufficient authentication is still available. It describes recovery methods including saved codes, recovery contacts and repeated identity proofing, with requirements that depend on assurance level [3]. A support team should know which process applies before a difficult call arrives.",
+        "Notifications give the account holder a separate opportunity to notice an unexpected recovery. Make the notice understandable and provide a known route for disputing it [3]. For a payment already sent in error, the FBI advises contacting the financial institution immediately [1]. That response needs to be available even when the employee is unsure what happened. A prompt report is more useful than a confident diagnosis that arrives too late."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Business Email Compromise: The $55 Billion Scam",
+      "url": "https://www.ic3.gov/PSA/2024/PSA240911",
+      "locator": "FBI IC3, September 2024, Prevention Tips and reporting guidance."
+    },
+    {
+      "title": "Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud",
+      "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+      "locator": "FBI IC3, December 2024, guidance on independently contacting an organization."
+    },
+    {
+      "title": "Digital Identity Guidelines: Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+      "locator": "NIST SP 800-63B-4 (2025), Phishing Resistance, section 4.2 Account Recovery and section 4.6 Account Notifications."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Incoming request",
+      "Independent confirmation",
+      "Authorized decision"
+    ],
+    "caption": "The original message supplies a request. A separately established contact confirms the details, and the responsible person checks authority before acting."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": 26,
+  "title": "How a gas molecule can erase an interference fringe",
+  "summary": "A fullerene can reach the detector after a collision yet lose its interference contrast because the surrounding gas carries path information.",
+  "tags": [
+    "Decoherence",
+    "Einselection",
+    "Matter waves"
+  ],
+  "sections": [
+    {
+      "heading": "The molecules that still arrive",
+      "paragraphs": [
+        "Raise the gas pressure in a matter-wave interferometer and two things can go wrong. Collisions can scatter molecules out of the instrument, leaving fewer to count. Or the molecules can still reach the detector while the bright and dark bands of their interference pattern fade. Only the second effect directly changes the contrast of the pattern.",
+        "Hornberger and colleagues designed an experiment in which that distinction mattered. They sent carbon molecules containing seventy atoms through three gold gratings. Moving the third grating sideways let them read the pattern as a periodic change in transmission. The instrument accepted a wide enough range of angles that a fullerene could still be detected after a typical collision. Meanwhile, a gas particle could leave carrying information about where the collision happened [1]."
+      ]
+    },
+    {
+      "heading": "How much did the gas learn?",
+      "paragraphs": [
+        "Consider just two alternatives, left and right, with equal amplitudes. This is a simplified way of understanding the contrast, rather than a model of every path through the gratings. Before a collision the same gas state accompanies either alternative. Afterward the outgoing gas state may differ depending on which path the fullerene followed. No observer needs to intercept the gas for this difference to matter [2].",
+        "To predict the fullerene counts alone, sum over all unobserved gas outcomes. The left-path probability and right-path probability each survive unchanged in an ideal path-preserving interaction. The interference term, which combines the left amplitude with the complex conjugate of the right amplitude, picks up the overlap of the two gas states. This operation is called taking a partial trace [2] [3].",
+        "If the outgoing states are identical apart from a phase, their overlap has magnitude one. The fringes may move but retain their contrast. If the states are orthogonal, a suitable measurement could distinguish the paths perfectly and the fringes disappear. Between those limits, some contrast survives."
+      ],
+      "equation": "\\frac{V}{V_0}=|\\langle E_R|E_L\\rangle|",
+      "explanation": "Here $E_L$ and $E_R$ denote normalized environmental states for the two paths. Visibility $V$ is the difference between maximum and minimum intensities divided by their sum; $V_0$ is the initial nonzero visibility. This two-path result assumes no change in path populations [2]."
+    },
+    {
+      "heading": "Why some records last",
+      "paragraphs": [
+        "Suppose a succession of independent gas particles interacts with the paths. If their conditional states factorize, the total overlap is a product of individual overlaps. Even small reductions can accumulate. If each collision makes exactly the same change to both gas states, however, no number of such collisions will distinguish the alternatives. Pressure alone cannot specify a universal decoherence time. The ability of each encounter to resolve a separation matters [1] [2].",
+        "This asymmetry gives a way to understand environment-induced superselection, or einselection. In the simplified interaction, an initially localized alternative stays localized while the relative phase of a superposition becomes hard to recover locally. Zurek calls the robust alternatives pointer states [2]. A different interaction can favor a different observable, and the system’s own motion competes with this monitoring. Position is a good candidate for many scattering problems because the scattered field is sensitive to where an object is.",
+        "There is a further question about records. If many separate fragments of the environment each reveal nearly the same information, different observers can agree without measuring the object anew. A small total overlap does not guarantee this redundancy. One environmental degree of freedom could carry all the distinguishing information while the rest reveal nothing [2]."
+      ]
+    },
+    {
+      "heading": "What the pressure scan established",
+      "paragraphs": [
+        "The experiment found gradual suppression of interference with increasing gas pressure, in quantitative agreement with a collisional decoherence description [1]. It tested a dependence on a controllable environmental variable. A table assigning each object a single lifetime for quantum behavior would miss the point of that control.",
+        "With orthogonal records the reduced state predicts the same local statistics as a mixture of paths. The joint state can still be a coherent superposition. Schlosshauer explains why that distinction leaves a foundational question open: an account of why interference becomes inaccessible does not by itself select the one result recorded in an individual run [3]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Collisional decoherence observed in matter wave interferometry",
+      "url": "https://arxiv.org/abs/quant-ph/0303093",
+      "locator": "Hornberger et al. (2003), Fig. 1, C70 interferometer acceptance and pressure-dependent fringe suppression."
+    },
+    {
+      "title": "Decoherence, einselection, and the quantum origins of the classical",
+      "url": "https://arxiv.org/abs/quant-ph/0105127",
+      "locator": "Zurek (2001 preprint), environmental monitoring, stability of pointer states and environmental records."
+    },
+    {
+      "title": "Decoherence, the measurement problem, and interpretations of quantum mechanics",
+      "url": "https://arxiv.org/abs/quant-ph/0312059",
+      "locator": "Schlosshauer (2003 preprint), decoherence and the interpretive problem of definite measurement outcomes."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Possible paths",
+      "Scattered gas states",
+      "Fringe contrast"
+    ],
+    "caption": "Scattering correlates each path with a gas state. The less those states overlap, the less interference remains visible in measurements of the molecule alone."
+  }
+}

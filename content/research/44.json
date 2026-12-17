@@ -1,0 +1,96 @@
+{
+  "id": 44,
+  "title": "Neo-Hookean or Mooney–Rivlin? The loading paths that separate them",
+  "summary": "A comparison at equal shear modulus shows why simple shear conceals a second invariant while uniaxial and equibiaxial tests reveal it differently.",
+  "tags": [
+    "Neo-Hookean",
+    "Mooney–Rivlin",
+    "Identifiability"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: can perfect shear data select the wrong model?",
+      "paragraphs": [
+        "Suppose a rubber specimen gives an exactly linear shear stress versus shear amount over a wide range. Within two familiar incompressible elastic models this would determine the shear modulus perfectly and leave an entire coefficient undetermined. Collecting more points on that same curve cannot resolve the ambiguity. The missing information lies in what was measured and in the deformation path [1].",
+        "The comparison below holds the initial shear modulus fixed, derives the observable stress combinations and asks what an additional test buys. Simple shear, planar extension, uniaxial tension and equibiaxial tension tell different stories. The result is a way to decide whether introducing the second Mooney–Rivlin coefficient adds measurable information or merely creates flexibility that the available experiment cannot constrain."
+      ]
+    },
+    {
+      "heading": "Comparison conventions and selected evidence",
+      "paragraphs": [
+        "Bower’s account of isotropic hyperelasticity supplies the stress and incompressibility conventions [1]. Wang and colleagues derive standard test responses and examine transfer to an untested deformation mode for a richer constitutive family [2]. Huri compares fitted rubber models under homogeneous compression and in a component [3]. The calculations here compare two nested energies directly. The latter studies provide context for experimental design and transfer; neither supplies a universal head-to-head verdict for these two laws.",
+        "Assume a homogeneous, isotropic, incompressible material with no memory and positive principal stretches. Write $I_1=\\sum_i\\lambda_i^2$ and, because the product of stretches is one, $I_2=\\sum_i\\lambda_i^{-2}$. Both equal three in the reference configuration. Use energy per reference volume and coefficients in stress units. Conventions that absorb factors of two into the coefficients require conversion before values can be compared [1] [3]."
+      ],
+      "equation": "W=A(I_1-3)+B(I_2-3)",
+      "explanation": "This is the two-coefficient Mooney–Rivlin law, with $A=C_{10}$ and $B=C_{01}$. The incompressible neo-Hookean subfamily has $B=0$ and $A=\\mu/2$ [1] [3]."
+    },
+    {
+      "heading": "Why a pressure term disappears from the comparison",
+      "paragraphs": [
+        "Incompressibility permits a hydrostatic stress that is determined by boundary conditions. For the energy above, principal Cauchy stresses can be written $\\sigma_i=-q+2A\\lambda_i^2-2B\\lambda_i^{-2}$, with an arbitrary isotropic part absorbed into $q$. Subtracting principal stresses removes $q$. Because $1/(\\lambda_i^2\\lambda_j^2)=\\lambda_k^2$ for the remaining direction $k$, the result factors into a geometric difference and a coefficient combination [1].",
+        "The factorization is the central observation. A stress difference weights the second coefficient by the square of the stretch in the direction left out of the difference. Holding that direction fixed makes the two coefficient contributions proportional. Letting it contract suppresses the second term; letting it extend amplifies it. A pressure measured in a cavity is not automatically any one of these stress differences. Converting pressure into material stress requires equilibrium and geometry as well."
+      ],
+      "equation": "\\sigma_i-\\sigma_j=2(\\lambda_i^2-\\lambda_j^2)(A+B\\lambda_k^2)",
+      "explanation": "The indices are distinct principal directions. This expression follows from the incompressible stress law [1]; the hydrostatic multiplier cancels even when individual normal stresses are unknown."
+    },
+    {
+      "heading": "Two ways to miss the second coefficient",
+      "paragraphs": [
+        "In homogeneous simple shear let a point move in direction one by shear amount $\\gamma$ times its coordinate in direction two. The deformation gradient is identity plus one off-diagonal entry. Its squared stretch invariants both equal $3+\\gamma^2$. Along this path the stored energy is $(A+B)\\gamma^2$. Differentiation gives the shear traction $2(A+B)\\gamma$, so the initial shear modulus is $\\mu=2(A+B)$. For this observable the equality between matched models persists at finite shear [1].",
+        "That conclusion does not apply to every component of the stress tensor. In the laboratory shear axes the same constitutive equation gives $\\sigma_{22}-\\sigma_{33}=-2B\\gamma^2$. A normal stress difference would supply another observable, provided the boundary conditions and measurements actually resolve it. The distinction between a shear traction curve and a complete stress measurement is crucial.",
+        "In planar extension take stretches $(\\lambda,1,\\lambda^{-1})$ and leave the thickness direction traction-free. The omitted direction in the axial-minus-thickness stress is fixed at one. The nominal axial stress is consequently $\\mu(\\lambda-\\lambda^{-3})$. Once again the usual axial curve cannot separate the constants. This planar test is often called pure shear in rubber testing; its kinematics differ from the simple shear just considered [2]."
+      ]
+    },
+    {
+      "heading": "Uniaxial tension gives a straight-line diagnostic",
+      "paragraphs": [
+        "With free lateral contraction, the two transverse stretches equal $\\lambda^{-1/2}$. Set lateral stress to zero and divide axial Cauchy stress by $\\lambda$ to convert to nominal stress $P$. Removing the common geometric factor yields a line in reciprocal stretch. A horizontal line is the neo-Hookean prediction; a nonzero slope is the additional freedom in this Mooney–Rivlin law [1].",
+        "There are two traps in using the plot. At the reference state numerator and denominator vanish together. Near it, a small force offset becomes a large error in reduced stress. Also, for a narrow stretch interval the reciprocal stretch barely varies. The intercept and slope can trade against each other even if their sum is tightly determined. Fitting the original stress with a measurement-based weighting and inspecting the reduced plot as a diagnostic avoids giving the noisiest ratios unintended leverage."
+      ],
+      "equation": "\\frac{P}{2(\\lambda-\\lambda^{-2})}=A+\\frac{B}{\\lambda}",
+      "explanation": "Here $P$ uses original area and $\\lambda\\ne1$. The limiting value on the right at unit stretch is $\\mu/2$. The linear form is derived from the stress difference above [1] [2]."
+    },
+    {
+      "heading": "Equibiaxial tension reverses the leverage",
+      "paragraphs": [
+        "Stretch a sheet equally along both in-plane axes and let its thickness contract freely. The stretches are $(\\lambda,\\lambda,\\lambda^{-2})$. For one in-plane stress minus the thickness stress, the remaining stretch is now $\\lambda$ itself. At fixed $\\mu$, a positive $B$ makes the reduced uniaxial response smaller than the neo-Hookean value for $\\lambda>1$, but the reduced biaxial response larger. An actuator wall can therefore show a discrepancy in the opposite direction from a tensile strip even when both materials have the same small-strain stiffness.",
+        "The stress below is for one in-plane direction. Differentiating the energy along an equal biaxial path changes both in-plane stretches at once and gives twice that nominal stress. This factor of two can masquerade as a material discrepancy when comparing a scalar energy derivative with one load cell. Wang and colleagues’ use of withheld equibiaxial data illustrates the value of testing an independently weighted response [2]."
+      ],
+      "equation": "\\frac{P_b}{2(\\lambda-\\lambda^{-5})}=A+B\\lambda^2",
+      "explanation": "The nominal stress $P_b$ acts in either in-plane direction with traction-free thickness. This reduced expression is defined away from unit stretch and assumes homogeneous deformation [1] [2]."
+    },
+    {
+      "heading": "What counts as evidence for an extra parameter?",
+      "paragraphs": [
+        "An informative comparison would estimate $\\mu$ independently, fit the uniaxial response and predict the biaxial curve without changing coefficients. A consistent nonzero slope, repeatable across specimens and supported by the second mode, is stronger evidence than a small residual reduction on the training curve. If the reduced uniaxial plot is distinctly curved, neither of the two candidate laws can reproduce it exactly. If the apparent slope changes between loading and unloading, a single reversible energy is already in question [1].",
+        "Huri’s bumper analysis offers a caution about transferring even a good compression fit: Mooney–Rivlin was competitive for the homogeneous material response, but another model was favored for the tested product under complex deformation [3]. That result concerns a particular compound and calibration protocol. It motivates a component check after selecting the law, especially when contact changes the local loading mode.",
+        "An unresolved practical question is whether normal traction measurements or a second deformation fixture give better discrimination for a given specimen and error budget. The algebra sets a prior constraint on that decision. If all available observables depend only on $A+B$, report the shear modulus and the untested assumption. There is no experimental basis in those observations for assigning a unique split."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Applied Mechanics of Solids: Hyperelasticity",
+      "url": "https://solidmechanics.org/Text/Chapter3_5/Chapter3_5.php",
+      "locator": "A. F. Bower, §3.5: incompressibility, strain energy, stress relations and rubber constitutive laws."
+    },
+    {
+      "title": "A Modified Constitutive Model for Isotropic Hyperelastic Polymeric Materials and Its Parameter Identification",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10421088/",
+      "locator": "Wang et al. (2023), §§2.1–2.5 and 3.1: standard test stresses and prediction of withheld equibiaxial data."
+    },
+    {
+      "title": "Prediction Accuracy of Hyperelastic Material Models for Rubber Bumper under Compressive Load",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11398033/",
+      "locator": "Huri (2024), §§2–3, Figures 9–10 and conclusions: material models, stability and compression errors."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Equal shear modulus",
+      "Different stretch paths",
+      "Distinct stress ratios"
+    ],
+    "caption": "Matching the initial shear modulus fixes a coefficient sum, while changing the stretch path changes how each coefficient contributes to measured stress."
+  }
+}

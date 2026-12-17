@@ -1,0 +1,79 @@
+{
+  "id": 45,
+  "title": "How to Compare HNSW Vector Indexes Under Real Query Filters",
+  "summary": "Exact neighbors define a recall target, but filters, graph construction and compressed storage determine what a fair vector search comparison requires.",
+  "tags": [
+    "HNSW",
+    "Vector databases",
+    "Recall"
+  ],
+  "sections": [
+    {
+      "heading": "Which neighbors should count?",
+      "paragraphs": [
+        "Ask a vector database for the closest passages in a particular document collection. The closest passage in the entire database may belong to another collection. Dropping that result after the search does not reveal which passage should have taken its place. This distinction affects both the index design and the way recall should be measured.",
+        "Start with a fixed snapshot of document identifiers, vectors and filter attributes. For each query, restrict the snapshot to eligible identifiers and rank those vectors exactly. Match the application’s distance function. For cosine similarity, Faiss documents using exhaustive inner-product search after normalizing the vectors [1]. This equivalence follows because the norm of each nonzero normalized vector is one. Decide how to handle zero vectors before building either index.",
+        "An exhaustive scan computes a distance for every eligible vector. For dense vectors the arithmetic grows with both their number and their dimension. A restrictive filter can shrink that set enough to make exact search worth evaluating as a serving option as well as a reference."
+      ]
+    },
+    {
+      "heading": "What the graph skips",
+      "paragraphs": [
+        "Hierarchical Navigable Small World search organizes vectors into layers. In the original algorithm, upper layers contain progressively smaller subsets of the indexed points. A query starts at an entry point, moves toward closer neighbors and uses the result as an entry point for the next layer. At the base it explores a broader candidate set [2]. A useful neighbor can remain undiscovered if the search stops before reaching its part of the graph.",
+        "Three controls act at different times. The connectivity parameter $M$ influences how many links the graph maintains. Construction breadth controls how widely insertion searches for neighbors. Query breadth controls how many promising candidates search retains. In pgvector the latter two settings are called ef_construction and ef_search [3]. Vary query breadth on a fixed build first. Rebuilding simultaneously would obscure whether the topology or the search effort changed the result."
+      ]
+    },
+    {
+      "heading": "Count missing results as misses",
+      "paragraphs": [
+        "Let $E$ contain the exact top $k$ eligible identifiers, or all eligible identifiers if fewer exist. Let $A$ contain the distinct eligible identifiers returned in the approximate top $k$. A search returning only part of $E$ should not receive full credit merely because every returned item belongs there. Use the size of the reference set as the denominator.",
+        "Specify how equal distances at the cutoff are resolved. Identical embeddings can give several identifiers the same score, so arbitrary tie breaking may penalize an equally close result. For queries with no eligible records, report empty-result behavior separately. Average per-query recall within filter selectivity bands so that broad searches cannot hide failures on narrow collections."
+      ],
+      "equation": "R_k=\\frac{|A\\cap E|}{|E|}",
+      "explanation": "This comparison uses a nonempty exact set $E$ from exhaustive search [1] and measures identifier overlap with approximate results $A$ [2]. It does not measure whether a passage answers a reader’s question."
+    },
+    {
+      "heading": "Compare the filtering paths",
+      "paragraphs": [
+        "PostgreSQL can use an index on the filter column to narrow an exact search. The pgvector guide also discusses partial indexes and partitioning [3]. Qdrant documents adding filter-aware links during graph construction and explains why creating a payload index later can require rebuilding the graph to gain those links [4]. Record index creation order and the plan actually used. A product name alone says little about which search took place."
+      ]
+    },
+    {
+      "heading": "Account for bytes and time separately",
+      "paragraphs": [
+        "An inverted file index with product quantization partitions the search space and represents vector residuals with compact codes. With $m$ subcodes of $b$ bits each, the packed code needs $\\lceil mb/8\\rceil$ bytes. Faiss lists an additional identifier cost for IndexIVFPQ [1]. Codebooks, list structures and any originals retained for reranking also belong in the storage budget.",
+        "Compare latency distributions and sustained throughput at matched recall, concurrency and filter mix. State whether timing includes network transit and whether memory covers the whole service or just the index. If a managed service hides resident memory, mark it unobserved. The resulting comparison tells an operator what it costs to meet a retrieval requirement without treating missing measurements as an advantage."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Faiss indexes",
+      "url": "https://github.com/facebookresearch/faiss/wiki/Faiss-indexes",
+      "locator": "Faiss project wiki, index summary table, IndexFlatIP, IndexHNSWFlat and IndexIVFPQ storage."
+    },
+    {
+      "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+      "url": "https://arxiv.org/pdf/1603.09320",
+      "locator": "Malkov and Yashunin, arXiv:1603.09320, algorithms 1, 2 and 5."
+    },
+    {
+      "title": "pgvector: Open-source vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector",
+      "locator": "pgvector project README, HNSW index and query options, Filtering and Troubleshooting."
+    },
+    {
+      "title": "Indexing",
+      "url": "https://qdrant.tech/documentation/concepts/indexing/",
+      "locator": "Qdrant documentation, payload index creation and filterable HNSW edges."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Eligible vectors",
+      "Exact nearest neighbors",
+      "Approximate overlap"
+    ],
+    "caption": "Apply the query filter before finding the exact neighbors, then count how many of those eligible neighbors the approximate search returns."
+  }
+}

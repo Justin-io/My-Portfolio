@@ -1,0 +1,97 @@
+{
+  "id": 32,
+  "title": "Beyond the last prediction: when a robot can keep replanning",
+  "summary": "A braking constraint exposes the gap between finding a feasible robot motion now and retaining a feasible control sequence at the next update.",
+  "tags": [
+    "Model predictive control",
+    "Recursive feasibility",
+    "Robot control"
+  ],
+  "sections": [
+    {
+      "heading": "What happens just beyond the planned motion?",
+      "paragraphs": [
+        "A carriage is moving toward the end of a rail. Every position in a proposed finite sequence lies within travel limits, but the last position is close to the end and the carriage is still moving forward. Is that sequence a defensible basis for feedback? The answer depends on what the controller can do after the last predicted state.",
+        "This analysis uses a braking inequality to compare three accounts of model predictive control. Tedrake gives an equilibrium endpoint argument for repeated feasibility [1]. Rawlings, Mayne and Diehl formulate more general terminal conditions for feasibility and stability [2]. The OSQP example exposes how states, constraints and updates appear in a quadratic program [3]. Together they separate a mathematical continuation argument from the numerical act of solving one finite problem."
+      ]
+    },
+    {
+      "heading": "Why a position bound misses a velocity constraint",
+      "paragraphs": [
+        "Let $s$ increase toward the upper limit $L$ and take forward speed $v>0$. Suppose the carriage obeys $\\dot s=v$, $\\dot v=u$ and the most negative available acceleration is $-b$, with $b>0$. Assume immediate actuation, no disturbances and no additional restrictions on holding still. Under maximum braking, speed decreases linearly to zero in time $v/b$. The area under that velocity line is the minimum forward travel before stopping.",
+        "The resulting inequality below is necessary: any weaker deceleration leaves at least as much forward velocity before that time. It is also sufficient for this one-sided continuous model because maximum braking followed by rest respects the limit. A terminal position constraint alone accepts states that violate the inequality. A penalty on terminal speed may discourage them, but a finite penalty does not exclude them by construction.",
+        "The assumptions matter. If the carriage must coast for a known delay $d$ before braking, the required distance grows by $vd$. If the previous command remains active during that delay, the speed at brake onset also changes. A sampled actuator that cannot switch to rest at the exact stopping time needs its own admissible continuation. The continuous inequality is a diagnostic for that design, rather than a proof for every sampled implementation [1] [2]."
+      ],
+      "equation": "L-s\\geq\\frac{v^2}{2b}",
+      "explanation": "The left side is available distance; the right side follows from integrating the stated bounded-acceleration model. It illustrates the terminal-set question in [2] for forward travel with immediate braking."
+    },
+    {
+      "heading": "What the optimizer actually chooses",
+      "paragraphs": [
+        "At an update, set the initial predicted state $x_0$ equal to the estimated current state. Choose inputs $u_0$ through $u_{N-1}$ and corresponding states satisfying $x_{k+1}=f(x_k,u_k)$ and the allowed state-input pairs. A terminal constraint can require $x_N$ to belong to a set $X_f$. The controller applies the first input and then solves again from a new estimate [1] [2].",
+        "The stage cost can penalize deviations from an attainable steady motion and its associated input. A carriage holding position against a constant load may need nonzero effort. Penalizing deviation from zero input instead of the holding input changes the preferred trade between position and effort. Similarly, a penalty on changes in input needs the previously applied command to define the first change. If command increments are bounded, that previous command also affects feasibility.",
+        "Only the first action reaches the plant before replanning. The rest of the sequence still matters: it supplies evidence that the first action has an acceptable future under the model. This evidence extends to the end of the horizon unless a separate argument carries it farther."
+      ],
+      "equation": "J_N=\\sum_{k=0}^{N-1}\\ell(x_k,u_k)+V_f(x_N)",
+      "explanation": "The stage objective $\\ell$ scores each state-input pair and $V_f$ scores the endpoint. A terminal cost changes preference; membership in $X_f$ changes admissibility [2]."
+    },
+    {
+      "heading": "The shift argument and its missing last input",
+      "paragraphs": [
+        "Take any feasible sequence. Suppose that applying its first command takes the actual state exactly to the predicted $x_1$. The old controls starting at $u_1$ then satisfy the next problem for all but the last interval, provided the model and constraints remain compatible as the horizon advances. The missing interval begins at the old $x_N$.",
+        "Tedrake’s equilibrium construction requires the terminal state to equal the goal and appends the input that keeps it there [1]. Its simplicity also explains its restriction. A robot can be able to stop safely and yet lack enough time to reach the particular goal within the horizon. A terminal equality excludes that initial condition even though a longer motion could work.",
+        "The more general construction asks for an admissible action $\\kappa(x)$ at every terminal state that maps the state back into $X_f$ [2]. Appending that action completes the shifted sequence. By induction, feasibility persists under the nominal assumptions. For a carriage with only the upper travel limit, a braking region suggests a continuation. For a track with both limits one must account for reverse travel as well. If acceleration changes are bounded, a set expressed only in position and velocity may omit essential actuator history."
+      ]
+    },
+    {
+      "heading": "Why feasibility alone cannot prove convergence",
+      "paragraphs": [
+        "A controller that remains still away from the goal can be feasible forever. To obtain a decrease in the optimal cost, compare the shifted candidate with the previous optimum. All shared stage terms cancel. The first cost disappears, and the appended stage cost plus the change in terminal cost remain. The terminal inequality below makes their sum nonpositive [2].",
+        "Since the new optimum costs no more than that candidate, its value decreases by at least the old first stage cost. Turning this comparison into an asymptotic stability statement requires additional bounds, including a suitable positive lower bound on stage cost relative to the regulated state and bounds on the value function. Rawlings and colleagues specify these conditions separately [2]. A cost that ignores drift in an unpenalized coordinate cannot by itself establish convergence of that coordinate.",
+        "This is one sufficient construction. The same text considers when explicit terminal sets can be omitted [2]. Absence of a terminal equality therefore settles neither stability nor instability. The relevant question is which property supplies the continuation and decrease arguments in the proposed formulation."
+      ],
+      "equation": "V_f(f(x,u))-V_f(x)\\leq-\\ell(x,u)",
+      "explanation": "Here $x$ lies in the terminal set and $u$ is an admissible action that keeps the successor there. This is the decrease condition in Assumption 2.14(a) of [2]."
+    },
+    {
+      "heading": "Where the proof meets the solver",
+      "paragraphs": [
+        "For fixed linear dynamics, convex quadratic costs and linear bounds, a stacked formulation places predicted states and inputs in one decision vector. Dynamics link successive state blocks through sparse equality rows. The Python example from OSQP encodes the initial condition with equal lower and upper bounds, checks the solver status, selects the first control block and updates the initial-state rows for the next solve [3].",
+        "Reusing the matrix structure and warm-starting an iteration are computational choices. A previous numerical iterate is not necessarily a feasible shifted plan. The braking inequality also illustrates a formulation boundary: its quadratic dependence on speed is not a linear constraint row. A conservative linear inner approximation on a bounded speed range could use chords above the convex stopping-distance curve. Tangents lie below it and would underestimate the required distance. Any proposed approximation still needs a check that the chosen continuation stays inside the approximated set.",
+        "The example advances its state with its own discrete model [3]. A physical update may instead arrive late or disagree with the prediction. Then the shifted inputs start from a different state. Tube-based MPC addresses bounded deviations by combining nominal plans with corrective feedback and tightening constraints to allow for the resulting error set [2]. Its guarantees depend on the disturbance set and the authority left for feedback. They cannot be inferred from solver status."
+      ]
+    },
+    {
+      "heading": "Conclusion: identify the future that is being promised",
+      "paragraphs": [
+        "For the carriage, a valid position at the horizon can conceal an impossible stop. A terminal action supplies the missing interval, a terminal cost inequality supports a decrease argument, and disturbance assumptions determine whether either argument survives the next measured state. These are separate obligations.",
+        "The practical open question is how much motion remains recoverable under the actual update deadline, actuator history and estimation error. An interrupted solve requires an admissible command in time. A stored continuation can serve that role only while its assumptions still hold. Extending the horizon may help, but the braking calculation shows exactly why horizon length alone is an incomplete answer."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Underactuated Robotics: Trajectory Optimization",
+      "url": "https://underactuated.mit.edu/trajopt.html",
+      "locator": "Russ Tedrake, chapter 10, receding horizon control and recursive feasibility with a terminal equality."
+    },
+    {
+      "title": "Model Predictive Control: Theory, Computation, and Design",
+      "url": "https://sites.engineering.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-5th-printing.pdf",
+      "locator": "Rawlings, Mayne and Diehl, second edition, §§2.4, 2.6–2.7 and 3.5: stability, suboptimal MPC and tubes."
+    },
+    {
+      "title": "Model predictive control (MPC)",
+      "url": "https://osqp.org/docs/examples/mpc.html",
+      "locator": "OSQP documentation, Python example, stacked dynamics, control extraction and initial-state bound updates."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Feasible horizon",
+      "Terminal action",
+      "Shifted candidate"
+    ],
+    "caption": "Under exact prediction, dropping the applied input and appending an admissible terminal action supplies a candidate for the next optimization."
+  }
+}

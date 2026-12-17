@@ -1,0 +1,102 @@
+{
+  "id": 34,
+  "title": "When motion gives a monocular camera a metric scale",
+  "summary": "Visual–inertial odometry can recover metric motion under sufficient excitation while leaving global position and heading undetermined.",
+  "tags": [
+    "Visual–inertial odometry",
+    "Sensor fusion",
+    "Observability"
+  ],
+  "sections": [
+    {
+      "heading": "Does adding an accelerometer give every image a scale?",
+      "paragraphs": [
+        "A calibrated monocular camera can see a scene expand as it approaches a wall. A larger scene viewed along a proportionally longer trajectory produces the same bearings. An accelerometer reports in physical units, but a camera moving uniformly toward the wall can still lack the information needed to select between those reconstructions. When does the inertial stream actually remove the ambiguity?",
+        "This analysis follows the initialization and sliding window in VINS-Mono [1], examines the preintegrated constraints derived by Forster and colleagues [2], and compares those optimization choices with the propagation and observability treatments in OpenVINS [3] [4]. The distinction is between information supplied by motion and information a numerical representation appears to supply. Metric scale, global position and absolute heading have different answers even in a well-calibrated system."
+      ]
+    },
+    {
+      "heading": "The ambiguity in a bearing measurement",
+      "paragraphs": [
+        "Assume a static scene, known intrinsics, synchronized sensors and a known rigid camera-to-IMU transform. For the moment place their origins together. Let $P$ be a world landmark, $p_i$ the camera center and $R_i$ the rotation from camera to world at image time $i$. The camera observes the direction of $R_i^T(P-p_i)$, subject to visibility and measurement noise [1] [2].",
+        "Multiply every landmark and camera position by the same positive factor. Perspective division cancels the factor. Multiple views with sufficient parallax can constrain relative depths and translations, but this common scale remains free. Pure rotation is a stronger degeneracy: when the optical center never translates, bearings can change with orientation without revealing distance to each point. Estimating a common scale presupposes a relative reconstruction worth scaling.",
+        "Known separation between sensor origins changes the bookkeeping. A rotating platform can translate its camera around the IMU. The camera-center trajectory must be converted using the rotated lever arm before it is compared with inertial displacement. The coincident-origin argument isolates the scale symmetry of vision; it should not be applied indiscriminately to every calibrated multi-sensor geometry [1]."
+      ],
+      "equation": "\\pi(\\lambda y)=\\pi(y),\\quad \\lambda>0",
+      "explanation": "For camera coordinates $y$ with positive depth, normalized projection $\\pi$ divides the first two coordinates by the third. This invariance follows from the visual measurement geometry in [1] [2]."
+    },
+    {
+      "heading": "Which acceleration breaks the symmetry?",
+      "paragraphs": [
+        "Use a world frame with gravitational acceleration vector $g$ pointing downward and let $R$ now rotate IMU coordinates into that frame. An ideal accelerometer measures specific force. With additive bias $b_a$ and noise $n_a$, the measured vector is given below. Some derivations use the inverse rotation or define a positive gravity vector to subtract; the convention must be translated before comparing expressions [2] [3].",
+        "Write a visually reconstructed position as $p(t)=s\\bar p(t)+c$ in aligned axes, with unknown constant scale $s$ and translation $c$. Differentiating twice removes $c$ and produces $s\\ddot{\\bar p}$. If orientation is fixed and the trajectory has constant velocity, the accelerometer equation loses all dependence on $s$. Scaling position and initial velocity together preserves the image and inertial predictions. A high inertial sampling rate cannot change this symmetry.",
+        "Even nonzero acceleration can be insufficient. With constant orientation and constant visual acceleration, changing scale produces a constant offset in the predicted sensor reading. An unconstrained constant accelerometer bias can absorb it. Variation in the acceleration history can distinguish the scale term from that offset. Unknown gravity direction, orientation errors and sensor offsets introduce further coupling. The argument explains why informative excitation matters without claiming that any particular movement guarantees good conditioning [1]."
+      ],
+      "equation": "a_m=R^T(\\ddot p-g)+b_a+n_a",
+      "explanation": "Here $p$ is the IMU origin in world coordinates. At rest the ideal sensor reads the rotated negative of gravitational acceleration. This convention is equivalent to the specific-force model in [2] [3]."
+    },
+    {
+      "heading": "How initialization uses a sequence rather than a single frame",
+      "paragraphs": [
+        "VINS-Mono builds a vision-only reconstruction over a window, then aligns it with inertial information. Relative visual rotations provide a way to estimate gyroscope bias before solving for velocities, gravity and scale. The authors defer accelerometer bias in the initial alignment because it is difficult to separate from gravity over a short interval. They subsequently refine gravity using its magnitude constraint [1].",
+        "That ordering makes a deliberate compromise. Fewer unknowns can make the alignment tractable, yet a real accelerometer offset still enters the measurements. If the scale and gravity columns of the alignment equations are nearly dependent, a small unmodeled component can move the estimated scale substantially. A positive scale and a small fitted residual alone cannot show that alternative scales were strongly excluded.",
+        "One diagnostic follows from the linearized equations. Project the scale column onto the complement of the columns associated with nuisance variables, after weighting by measurement uncertainty. A zero projected column means that a scale change can be canceled locally by other changes. A small projected norm signals weak separation in those coordinates. This is a local sensitivity argument, distinct from the implementation’s initialization procedure and from a proof of global uniqueness."
+      ]
+    },
+    {
+      "heading": "Why preintegrate inertial samples?",
+      "paragraphs": [
+        "Between two image times an optimizer may revise the starting pose repeatedly. Integrating every inertial sample in world coordinates after each revision would repeat work. Forster and colleagues instead accumulate relative rotation, velocity and position increments in a local reference, together with noise propagation and sensitivity to bias [2]. The endpoint states then enter a compact residual.",
+        "For example, subtract the initial velocity and gravitational velocity change from the final velocity, then express the result in the initial IMU frame. The corresponding measured increment comes from accumulating bias-corrected specific force through changing relative orientations. The position constraint also removes initial velocity times elapsed time and the gravitational displacement. Rotation uses group composition rather than subtraction of orientation coordinates [2].",
+        "The increments share noise. A gyroscope error changes the orientation used to rotate later acceleration samples, affecting velocity and position as well as attitude. A joint covariance preserves those dependencies. Preintegration also depends on the bias value used when accumulating the samples. Equations 44–45 in Forster and colleagues give a first-order correction for revised biases [2]. For large changes, the neglected higher-order terms may warrant fresh integration. Compression of the measurements does not remove the motion degeneracies described above."
+      ],
+      "equation": "\\Delta v_{ij}=R_i^T(v_j-v_i-g\\Delta t)",
+      "explanation": "This is the ideal state-side velocity increment for times $i,j$ separated by $\\Delta t$. The inertial measurement supplies a noisy, bias-dependent estimate of it [2]."
+    },
+    {
+      "heading": "Which coordinates remain unknowable?",
+      "paragraphs": [
+        "Translate every pose and landmark by a common vector. Relative image geometry and acceleration stay unchanged. Now rotate the whole reconstruction, velocities and orientations together about the gravity axis. The gravity vector stays fixed and the predicted body-frame readings remain the same. These transformations supply three translation freedoms and one yaw freedom even when scale has been resolved [4].",
+        "OpenVINS shows how inconsistent linearization points in a conventional extended Kalman filter can make global yaw appear observable. Its first-estimate Jacobian treatment evaluates selected derivatives at retained estimates to preserve the intended nullspace [4]. This addresses false information introduced by linearization. It does not provide a compass or restore scale during uninformative motion.",
+        "VINS-Mono instead optimizes a bounded collection of states and marginalizes older variables into a prior using a Schur complement [1]. The retained prior represents information at a particular linearization. Later estimates can move while the discarded nonlinear factors are unavailable for fresh evaluation. The comparison with first-estimate Jacobians raises a common question: are old and new constraints consistent about which changes should cost nothing? The two methods manage historical information differently; neither can justify an absolute origin from relative observations alone."
+      ]
+    },
+    {
+      "heading": "Conclusion: metric odometry still needs a reference",
+      "paragraphs": [
+        "Loop observations can correct accumulated disagreement with a previously seen part of a map, as in the relocalization stages of VINS-Mono [1]. If the map itself was created only from these relative measurements, a common translation and yaw of the entire map remain possible. Fixing an initial pose selects coordinates. It does not measure an external heading.",
+        "The practical question is when the motion history supports releasing scale and bias estimates to downstream control. Useful evidence includes parallax, separation of scale from nuisance parameters and stability of the alignment under changes of window. No single feature count answers all three. The constant-velocity counterexample establishes the central limit: inertial units become metric trajectory information only through a motion model that makes competing scales predict different measurements."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "VINS-Mono: A Robust and Versatile Monocular Visual-Inertial State Estimator",
+      "url": "https://arxiv.org/pdf/1708.03852",
+      "locator": "Qin, Li and Shen, 2017 preprint, §§V–VII: alignment, tightly coupled estimation, marginalization and relocalization."
+    },
+    {
+      "title": "On-Manifold Preintegration for Real-Time Visual–Inertial Odometry",
+      "url": "https://arxiv.org/pdf/1512.02363",
+      "locator": "Forster, Carlone, Dellaert and Scaramuzza, 2016 manuscript, §§IV–VI, especially bias updates in equations 44–45."
+    },
+    {
+      "title": "IMU Propagation Derivations",
+      "url": "https://docs.openvins.com/propagation.html",
+      "locator": "OpenVINS, continuous inertial kinematics, sensor biases and multiplicative orientation error."
+    },
+    {
+      "title": "First-Estimate Jacobian Estimators",
+      "url": "https://docs.openvins.com/fej.html",
+      "locator": "OpenVINS derivations, observability matrix, four-dimensional nullspace and first-estimate Jacobians."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Image tracks",
+      "Inertial alignment",
+      "Metric motion"
+    ],
+    "caption": "Image tracks constrain relative geometry. Inertial alignment can resolve its scale under informative motion while the global origin and yaw remain free."
+  }
+}

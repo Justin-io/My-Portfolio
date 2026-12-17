@@ -1,0 +1,126 @@
+{
+  "id": 45,
+  "title": "What a centerline cannot tell us: Cosserat rods for tendon-driven robots",
+  "summary": "A loaded cantilever and a routed tendon show how frame choice, section mechanics and boundary data determine what a Cosserat rod can predict.",
+  "tags": [
+    "Cosserat rods",
+    "Continuum robotics",
+    "Tendon routing"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: can a measured curve determine a robot’s mechanical state?",
+      "paragraphs": [
+        "Imagine a straight circular backbone with a stripe painted along its length. Clamp one end and twist the other about the axis. In a straight, purely torsional equilibrium the stripe winds around a centerline that has not moved at all. A reconstruction from centerline coordinates alone could report perfect agreement while missing the entire rotation and the torque transmitted to the clamp. This is the simplest reason to carry a material frame as well as a curve [1].",
+        "A second ambiguity survives even if the pose of the tip is measured. Different distributions of internal strain can give the same end pose. The analysis below separates three questions: which motions a rod admits, which equations select a loaded configuration, and which measurements distinguish plausible explanations of that configuration. A planar cantilever gives a checkable limiting solution. A tendon passing through spacer disks then exposes a modeling choice that refining a numerical mesh cannot settle [2] [3]."
+      ]
+    },
+    {
+      "heading": "Evidence and scope: two meanings of agreement",
+      "paragraphs": [
+        "Elastica’s theory documentation fixes a concrete frame convention and describes a particular elastic rod formulation [1]. Gilbert places that formulation in the broader context of curve and volume descriptions, approximation spaces and actuator work [2]. Rao and colleagues compare representations and routing assumptions against reference calculations [3]. Wang and colleagues bring a different kind of evidence: an instrumented backbone, identified stiffness and measurements under different tendon paths [4]. The comparison here uses the first two sources for mechanics and the latter two to ask what their accuracy comparisons actually test.",
+        "The derivation is static. It treats the object as slender enough that a force and moment at each section are useful summaries of the stress field. The sections have an orientation but no independent ovalization or warping coordinate. Such a description can predict a transmitted moment without resolving the stress around a tendon hole. The distinction matters near attachments, where a small region can have little influence on tip pose and still be decisive for a local stress question [1] [2] [4]."
+      ]
+    },
+    {
+      "heading": "Which length and which rotation?",
+      "paragraphs": [
+        "Label material sections by reference arc length $S$ from zero to $L$. Let $r(S)$ be the current position of a chosen point on each section. Put the three orthonormal material directors in the columns of a proper rotation $R$. Thus $R$ sends material components to spatial components; the laboratory-to-local matrix in Elastica’s notation acts in the opposite direction [1]. A transpose error here can go undetected when testing only an initially aligned straight rod.",
+        "The local components of the centerline derivative form a vector $v$. Orthogonality implies that differentiating $R^T R=I$ gives a skew matrix $R^T R'$. Its axial vector $u$ describes the change of frame per unit reference length. Both strains survive a useful consistency test: replacing $r$ by $Ar+b$ and $R$ by $AR$ for a constant rotation $A$ and translation $b$ leaves them unchanged. A rigid motion cannot store energy through these strains [2]."
+      ],
+      "equation": "r'=Rv,\\qquad R'=R\\widehat u",
+      "explanation": "A prime means differentiation in $S$ and $\\widehat u x=u\\times x$. The vector $v$ is dimensionless and $u$ has units of inverse length. These are reconstruction equations in a material convention [1] [2]."
+    },
+    {
+      "heading": "Why bending strain need not equal geometric curvature",
+      "paragraphs": [
+        "For a straight unsheared reference with third director along the axis, transverse components of $v$ measure shear and its third component describes axial projection. The stretch of the centerline is $\\lVert v\\rVert$, which equals the positive third component only without shear. The unit tangent points along $Rv/\\lVert v\\rVert$. A photograph of the tangent therefore does not generally supply the third director. Likewise the third component of $u$ measures material twist, even where the geometric curve is straight [1] [2].",
+        "Suppress shear and enforce inextensibility by setting $v=e_3$. Now the tangent is the third director, and differentiating it gives $R(u\\times e_3)$. Its magnitude is the bending strain magnitude. If instead $v=\\lambda e_3$ with positive stretch, the same derivative is still taken per reference length. Curvature per current length requires division by $\\lambda$. Comparing a measured arc radius directly with a reference-coordinate strain can therefore misidentify stiffness even in a perfectly planar experiment.",
+        "In the constrained case the axial and transverse forces do not disappear. They enforce the kinematic constraints. Substituting a prescribed zero strain into a finite elastic stiffness law and concluding that the reaction is zero changes the problem. One must retain unknown reactions or justify a compliant approximation to those constraints [2]."
+      ]
+    },
+    {
+      "heading": "How forces select a curve",
+      "paragraphs": [
+        "Cut the rod and represent the traction over a section by a spatial force $n$ and a spatial moment $m$ about $r$. Choose their signs so that an applied terminal force and couple equal $n(L)$ and $m(L)$. With distributed spatial force $f$ and couple $c$ per reference length, force balance gives $n'=-f$. For moment balance about a fixed origin, differentiate $m+r\\times n$ and include the external moment density $c+r\\times f$. The terms containing $r\\times f$ cancel by force balance [2].",
+        "The surviving cross product is the reason a force can bend a rod in the absence of an imposed couple. It also makes the geometry part of the load calculation: a force fixed in space acts through a lever arm determined by the unknown shape. In a rotating basis even a constant spatial force has varying components. For example, if $N=R^T n$, then $N'=-u\\times N-R^T f$. Mixing that local derivative with spatial balance omits a transport term."
+      ],
+      "equation": "m'+r'\\times n+c=0",
+      "explanation": "All vectors in this static moment balance are spatial. The cross product accounts for the changing point about which the section moment is taken [2]."
+    },
+    {
+      "heading": "Closing the equations without prescribing the answer",
+      "paragraphs": [
+        "A useful first closure takes quadratic energy in strain departures from a stress-free state. With uncoupled shear and extension versus bending and twist, write $R^T n=K_v(v-v_0)$ and use the moment law below. The matrices can vary along the rod. A curved unloaded backbone may have nonzero $u_0$; setting it to zero would require a fictitious load to hold its natural shape. For a section with elastic coupling, separate matrices may be inadequate. An energy with mixed strain terms gives cross contributions to both resultants [1] [2].",
+        "For an ordinary homogeneous beam the bending entry is often approximated by Young’s modulus times the relevant second moment of area. A disk attached with adhesive complicates that interpretation. Wang and colleagues identify system stiffness because fixing disks changes the backbone’s stiffness [4]. Such an effective coefficient belongs to the assembly and its model. Transferring it to a different disk layout requires evidence that the same averaging remains appropriate."
+      ],
+      "equation": "R^T m=K_u(u-u_0)",
+      "explanation": "Here $K_u$ is a bending and torsion stiffness matrix with units of force times length squared. Linear dependence in local strain permits large rotations through reconstruction [1] [2]."
+    },
+    {
+      "heading": "A solvable limit: what does fitting one arc cost?",
+      "paragraphs": [
+        "Take a straight, uniform, planar, unshearable and inextensible cantilever with flexural rigidity $B$. Apply a transverse dead force $F$ at its free end and no terminal couple. For small rotations the lever arm from section $S$ to the tip is approximately $L-S$. With a positive bending convention the moment is $F(L-S)$. The slope starts at zero and increases at rate $F(L-S)/B$. Integrating once gives tip angle $FL^2/(2B)$; integrating the slope gives transverse displacement $FL^3/(3B)$. This is a first-order check derived from the preceding balances, not a finite-rotation solution [2].",
+        "Now choose one circular arc to match that angle. Its curvature must be $FL/(2B)$. At first order its tip displacement is half the angle times length, or $FL^3/(4B)$. It misses one quarter of the displacement despite matching the end rotation. Matching displacement instead would make the angle too large. There is no stiffness adjustment that fixes the ratio of those two outputs for one arc under these assumptions.",
+        "Exchange the force for a pure end couple. The moment is now constant, so uniform bending stiffness gives constant curvature exactly in this planar model, even at large rotation. What changed was the loading, not the quality of the material or the numerical solver. This explains why testing only moment-like actuation can leave a substantial approximation error hidden until contact occurs [3]."
+      ],
+      "equation": "\\frac{y_{\\rm arc}}{y_{\\rm rod}}=\\frac34",
+      "explanation": "The ratio compares leading-order transverse tip displacements for the same end angle under a nonzero small transverse force. It is not a general error bound for circular arcs [2] [3]."
+    },
+    {
+      "heading": "What changes when a tendon passes through a disk?",
+      "paragraphs": [
+        "For a continuously guided tendon with material offset $a(S)$, the path is $p=r+Ra$. Differentiation gives $p'=R(v+u\\times a+a')$. Thus even an offset of constant magnitude may contribute through a changing route. Integrating the norm gives the guided length. A tendon that instead spans free straight chords between guides has a length given by a sum of distances between guide points. These are different mechanical constraints, not simply two quadrature rules for one integral [3].",
+        "At a frictionless guide let $t_-$ and $t_+$ be incoming and outgoing unit directions, both oriented toward increasing path coordinate. The tendon pulls back along the incoming chord and forward along the outgoing chord. Equal tension $T$ therefore gives a guide force $P=T(t_+-t_-)$. Its moment about the section point is $(Ra)\\times P$. A straight-through path with equal tensions gives no intermediate reaction, although terminal anchors may still carry load. With friction, the two tensions can differ and a single measured proximal tension is insufficient to specify both terms [3] [4].",
+        "Integrating balance through the disk gives a jump in the internal force and a corresponding moment jump from the offset force. A solver should put an interface there or otherwise represent the concentrated action consistently. Counting both the guide reaction and the same tendon work as an independent generalized load doubles the action. An independent check for ideal routing is to compare work of all guide and anchor forces with minus tension times the tendon length variation for fixed external supports [2] [3]."
+      ],
+      "equation": "n(S_i^+)-n(S_i^-)=-P",
+      "explanation": "Here $S_i$ labels a guide and the superscripts indicate its distal and proximal sides. The sign follows by integrating $n'+f=0$ across a point force on the backbone [2] [4]."
+    },
+    {
+      "heading": "Boundary data, numerical residuals and physical stability",
+      "paragraphs": [
+        "For a clamped base, prescribe position and orientation there. For a loaded free end, prescribe force and moment there. With invertible stiffness laws a shooting method can guess six base reaction components, recover local strains, integrate toward the tip and correct the guesses using the terminal residual. Prescribed tendon length introduces a different unknown: a taut tendon’s tension must be found jointly with a length condition. A solution requiring compression in an ideal tension-only tendon calls for revisiting the active constraints [2] [3].",
+        "Force and moment residuals have different units. Scaling them by a characteristic force and that force times a characteristic length makes a joint stopping criterion interpretable. Check rotation orthogonality and the total base reaction against independent whole-rod balance, then refine the spatial approximation with physical guide locations held fixed. Adding physical guides instead tests another design. At large deflection, small equilibrium residuals alone do not establish uniqueness or stability. For conservative loading, the second variation of the constrained potential probes local stability; sliding friction requires an appropriate incremental law instead."
+      ]
+    },
+    {
+      "heading": "Which experiment could distinguish the explanations?",
+      "paragraphs": [
+        "Rao and colleagues report favorable constant-curvature performance without external forces for sufficiently many disks, and advantages for representations resolving subsegments in other cases. Their reference is a model, and they explicitly discuss the possibility of fitting different parameters to each representation [3]. Wang and colleagues use optical tracking, several tendon routes and concentrated loading, finding improved agreement when friction is included [4]. Their assumptions about disk thickness and friction limit how far to transfer that result. Neither study supplies a universal hierarchy for arbitrary soft arms.",
+        "A discriminating experiment would identify passive bending stiffness independently, then compare direction reversals under fixed routing and tip load. Record proximal tension, intermediate section positions, a material orientation marker and the tip wrench where measurable. A shape error concentrated near guides motivates a review of load transfer. A repeatable discrepancy between loading directions motivates tests of friction and material history. Neither signature uniquely identifies its cause. Cyclic passive bending without tendon motion would help separate those explanations [2] [4].",
+        "One open question is how few orientation measurements suffice when intrinsic curvature and distributed friction are both uncertain. The stripe example shows why adding more centerline samples alone cannot guarantee success. A practical conclusion follows: specify what the measurements can observe, derive the section loads from the actual routing, and use an analytically soluble limit before interpreting a fitted stiffness. A Cosserat model earns its extra variables when they resolve a distinction the task actually depends on."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Cosserat Rods Theory",
+      "url": "https://www.cosseratrods.org/cosserat_rods/theory/",
+      "locator": "Elastica, Mathematical Description of Cosserat Rods and Reference Frames; shear, stretch and rotation convention."
+    },
+    {
+      "title": "On the Mathematical Modeling of Slender Biomedical Continuum Robots",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8523898/",
+      "locator": "Gilbert (2021), Kinematic Descriptions, Perspective on Discretization and Configuration Spaces, Mechanics and Actuator Models."
+    },
+    {
+      "title": "How to Model Tendon-Driven Continuum Robots and Benchmark Modelling Performance",
+      "url": "https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2020.630245/full",
+      "locator": "Rao et al. (2021), §§3, 5 and 6: backbone representations, tendon constraints and reference-model comparisons."
+    },
+    {
+      "title": "Cosserat Rod-Based Tendon Friction Modeling, Simulation, and Experiments for Tendon-Driven Continuum Robots",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945068/",
+      "locator": "Wang et al. (2025), §§2.3–2.4, 3.2–3.5 and discussion: disk reactions, identification and routing experiments."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Material frame",
+      "Section resultants",
+      "Loaded shape"
+    ],
+    "caption": "A frame attached to each section defines its strain; a section law converts strain to force and moment, which must balance along the loaded rod."
+  }
+}

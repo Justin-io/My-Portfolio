@@ -1,0 +1,68 @@
+{
+  "id": 52,
+  "title": "What a CAN acknowledgment actually proves",
+  "summary": "Classical CAN error checks and AUTOSAR message verification answer different questions about a vehicle signal’s reliability and safe use.",
+  "tags": [
+    "CAN",
+    "Automotive safety",
+    "AUTOSAR"
+  ],
+  "sections": [
+    {
+      "heading": "A small word with several meanings",
+      "paragraphs": [
+        "In a vehicle network review, the sentence “the message was acknowledged” sounds reassuring. A communication engineer may mean that at least one receiver recognized a valid frame. An application engineer may hear that the intended software accepted the value. A safety reviewer may want to know whether the value was recent enough to use. Those are three different claims, and only the first follows from an ordinary Controller Area Network acknowledgment [1].",
+        "The distinction matters even in a system where every component behaves as designed. Communication is a sequence of responsibilities. A clear review names the component that made each decision and the evidence it had at the time."
+      ]
+    },
+    {
+      "heading": "What the shared medium provides",
+      "paragraphs": [
+        "CAN in Automation describes Classical CAN, also called CAN CC, as a broadcast system. Its overview relates the data link to ISO 11898-1 and the familiar high-speed physical medium attachment to ISO 11898-2 [1]. This division explains why an electrical specification, a frame format and a vehicle’s signal dictionary answer different questions. A differential electrical interface can help tolerate disturbances common to both wires. It does not establish the meaning of the data.",
+        "The identifier participates in prioritizing access to the shared medium. Arbitration resolves competing requests so that the selected frame can continue while other requests wait. An application convention assigns meaning to an identifier. Neither its priority nor the fact that receivers recognize it establishes the physical origin or correctness of a sensor reading [1].",
+        "Timing deserves its own argument. Priority can influence waiting time, but the age of a reading also includes the interval between sampling and publication and the delay before the consumer runs. A successful transmission supplies no bound on either interval."
+      ]
+    },
+    {
+      "heading": "Follow the acknowledgment to its limit",
+      "paragraphs": [
+        "Consider the logic of a shared acknowledgment. If several receivers confirm the same frame, their confirmations occupy the same acknowledgment slot. If only one confirms it, the sender can still observe an acknowledgment. Those two outcomes look alike at that boundary [1]. The observation therefore cannot identify a particular receiving application, much less demonstrate that every intended application acted.",
+        "The cyclic redundancy check addresses a different uncertainty. It helps receivers recognize transmission errors. CAN CC also defines error handling and fault confinement [1]. A sensor value that was already inaccurate before transmission can be carried in a perfectly consistent frame. The check concerns the transmitted representation; it has no independent view of the physical quantity."
+      ]
+    },
+    {
+      "heading": "Where AUTOSAR adds a different claim",
+      "paragraphs": [
+        "AUTOSAR’s Secure Onboard Communication specification describes protection for selected communication units. Its terminology is unusually important: the Authentic I-PDU is the data unit to be protected. The name alone does not report a successful verification. The Secured I-PDU carries protection information including an authenticator. The specification describes authenticity and freshness verification at the receiving side [2].",
+        "This is a software communication service with an agreed configuration. Its presence cannot be inferred from the use of CAN, and it should not be attributed to every physical transceiver. The two documents have different scopes: the CiA overview explains shared delivery, while AUTOSAR describes additional evidence a configured receiver can evaluate. Authentication also makes no promise that the contents are confidential."
+      ]
+    },
+    {
+      "heading": "Two clocks behind the word fresh",
+      "paragraphs": [
+        "Protocol freshness and measurement age can diverge. A producer can publish a new, correctly protected report based on an older sample. The report belongs to the current communication sequence, while the physical observation may already be too old for its intended use. The consumer needs a definition of sample time, an acceptable age and a documented response when validity is uncertain.",
+        "For a safety case, replace “acknowledged” with a sentence precise enough to evaluate. Name the receiving function, the signal definition, the applicable verification status and the conditions under which that function may use the sample. Any required behavior when data is missing or inconsistent belongs in the system’s safety requirements. Neither a link acknowledgment nor a successful authenticity check chooses that behavior for the designer."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "CAN CC",
+      "url": "https://www.can-cia.org/can-knowledge/can-cc",
+      "locator": "CAN in Automation (CiA), Principles of data exchange, network arbitration, CAN CC data frame formats and error handling; overview of ISO 11898-1 and -2."
+    },
+    {
+      "title": "Specification of Secure Onboard Communication",
+      "url": "https://www.autosar.org/fileadmin/standards/R24-11/CP/AUTOSAR_CP_SWS_SecureOnboardCommunication.pdf",
+      "locator": "AUTOSAR Classic Platform R24-11, Document 654, §7.1 and Fig. 7.1; §7.1.1.1 and requirement SWS_SecOC_00040."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Frame reception",
+      "Message verification",
+      "Application decision"
+    ],
+    "caption": "A receiver can recognize a valid frame before the system has established message authenticity or decided whether the value is usable."
+  }
+}

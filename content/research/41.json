@@ -1,0 +1,97 @@
+{
+  "id": 41,
+  "title": "How Much Fidelity Does a Manufacturing Digital Twin Need?",
+  "summary": "A validation argument for a manufacturing digital twin links the intended decision to independent physical measurements, timing and uncertainty.",
+  "tags": [
+    "Digital twins",
+    "Model validation",
+    "Measurement uncertainty"
+  ],
+  "sections": [
+    {
+      "heading": "Can a twin be accurate enough for one decision and inadequate for another?",
+      "paragraphs": [
+        "A manufacturing team may want to know whether a machine has warmed to a stable operating condition. A second team may need the position of the tool relative to the workpiece during that warm-up. A digital representation that follows a measured housing temperature closely could be useful for the first question and provide little evidence for the second. Thermal expansion, structural constraints and the location of the measurement intervene between them.",
+        "NIST describes manufacturing digital twins as synchronized virtual models serving purposes including diagnosis and prediction [1]. Shao, Hightower and Schindel place verification, validation and uncertainty quantification across the twin’s life cycle [2]. This analysis asks what that means for a claim about tool position. It develops a physical comparison and its limits from those sources, the acceptance principle in NASA’s modeling standard [3] and NIST’s treatment of measurement uncertainty [4]. The machine example is a proposed validation design, with no performance results assumed."
+      ]
+    },
+    {
+      "heading": "What would make a fidelity claim testable?",
+      "paragraphs": [
+        "Begin with a quantity that someone could independently observe. For the tool-position decision, specify the displacement component, tool point, workpiece datum, axis direction and physical operating state. State whether the output describes the current position or predicts a future position using information available now. A current estimate updated from recent observations and a forecast issued before warm-up can share units and a display while requiring different evidence.",
+        "The next step is to describe how an error could change a decision. If a displacement estimate is used to decide whether to continue a machining operation, errors near the allowable boundary matter differently from errors far from it. A tolerance on the manufactured part does not automatically become an allowable error for the twin. Other contributions, including fixturing and measurement uncertainty, may consume part of that tolerance.",
+        "NASA-STD-7009B assigns the definition of acceptance criteria to the program or project in its own governance setting [3]. The transferable idea is to specify acceptance relative to use before examining agreement. The standard’s scope does not prescribe a manufacturing tolerance or confer approval on a particular twin. For the machine, a useful criterion would name the operating range, error measure, acceptable timing and treatment of inconclusive comparisons."
+      ]
+    },
+    {
+      "heading": "Which parts of the claim can be verified without a physical trial?",
+      "paragraphs": [
+        "Consider the path from a temperature sensor to the displayed displacement. An implementation check can establish that the correct channel is read, units are converted consistently, timestamps retain their meaning and the coordinate transformation uses the specified datum. A separate calculation can check the sign of an expansion correction or whether a rigid change of coordinates leaves a relative distance invariant. These checks concern whether the implementation follows its specification [2].",
+        "They cannot establish that the chosen temperature represents the thermal state that causes tool motion. A housing can reach the same measured temperature during heating and cooling while internal gradients differ. If a model takes that temperature as its only input, it must produce the same output for both states. Independent observations of different displacements at matched temperatures would challenge that representation even if every implementation check passed.",
+        "This suggests a targeted physical contrast. Observe warming and cooling separately, retaining recent operating history and an independent tool-to-datum measurement. Compare the two branches at comparable measured temperatures. A persistent difference exceeding the comparison uncertainty would motivate investigating omitted state or sensor placement. It would not uniquely diagnose the mechanism: changing load or movement of the reference fixture could produce a similar pattern."
+      ]
+    },
+    {
+      "heading": "When is agreement circular?",
+      "paragraphs": [
+        "A synchronized twin can ingest measurements continuously. If a displacement channel corrects the current state and the same channel then serves as the reference, close agreement may establish only that the update was applied. An informative record distinguishes the estimate before correction from the estimate after it. For a forecast, retain the issue time, the last input available at issue and the physical time being predicted [1] [2].",
+        "An independent measurement route should observe the target displacement without sharing avoidable calibration or processing dependencies. Two instruments mounted on the same expanding support may agree because both move with the support. Independence is a property of the error pathways, not of the number of devices. Documenting the datum, mounting and calibration chain makes those pathways open to examination.",
+        "For a model calibrated on complete warm-up cycles, holding out isolated timestamps from those cycles can leave nearly identical neighboring states in calibration. Reserving later complete operating cycles better probes repeatability across starts. Testing a different fixture or load asks a stronger transfer question and should be reported separately. A failure there narrows the domain of use even if the original machine remains well characterized."
+      ]
+    },
+    {
+      "heading": "How uncertain is the comparison itself?",
+      "paragraphs": [
+        "Let the discrepancy be the twin output minus the reference reading at the same physical time. For two quantities with characterized standard uncertainties, expanding the variance of their difference gives the covariance term below [4]. A shared positive bias that varies across calibrations can cancel in the difference, yielding tight agreement while both channels depart from an external datum. A fixed unrecognized bias may be absent from the uncertainty calculation altogether.",
+        "The equation concerns uncertainty in a comparison. An observed discrepancy can also contain a systematic model error that the stated uncertainty components do not cover. Estimating an uncertainty scale from the very discrepancies being judged and then using it to justify those discrepancies risks circular acceptance. The evidence should distinguish reference characterization, propagated input uncertainty and unexplained residual structure.",
+        "Timing adds a further contribution. For a differentiable displacement history, a small reference clock offset $\\delta t$ changes the reading by approximately the displacement rate times $\\delta t$. During a rapid thermal transient, a timing defect can resemble a physical lag. During a steady hold it may be nearly invisible. Comparing both regimes helps expose the ambiguity; an independent clock check is needed to resolve it."
+      ],
+      "equation": "u_e^2=u_y^2+u_r^2-2\\,\\mathrm{cov}(y,r)",
+      "explanation": "For discrepancy $e=y-r$, $y$ is the twin output and $r$ the physical reference. The standard uncertainties $u_y$ and $u_r$ and their covariance must refer to compatible quantities and conditions [4]."
+    },
+    {
+      "heading": "What if uncertainty straddles the decision boundary?",
+      "paragraphs": [
+        "Consider a one-sided upper limit on displacement. If an interval justified for the current operating condition lies entirely below the limit, all values in that interval support the same decision. If it crosses the limit, choosing the midpoint discards information relevant to the decision. A predefined response might require a direct measurement before continuing. A standard uncertainty from [4] does not by itself define the coverage of such an interval. The coverage assumptions and the consequences of either kind of mistaken decision belong in the acceptance argument [3]."
+      ]
+    },
+    {
+      "heading": "Which evidence should survive an update?",
+      "paragraphs": [
+        "Shao and colleagues emphasize credibility throughout the life cycle [2]. A useful consequence is to associate each validation claim with the asset configuration, measurement chain, software version and range of states actually examined. Replacing a sensor can alter timing or offset without changing model equations. Moving a fixture can change the datum itself. A software change that only alters display units still warrants a conversion check, but its evidential consequences differ from those of changing the estimator.",
+        "The open question is how much prior evidence transfers after each change. One way to answer is to trace the changed element to the comparisons that depended on it. If only a reference mounting changed, earlier checks of timestamp processing may remain informative while displacement agreement needs renewed physical evidence. If the intended use changes from monitoring to forecasting, historical records are useful only when the information available at forecast issue can be reconstructed.",
+        "Fidelity is therefore best stated as a bounded claim: which physical quantity, under which conditions, at what time and with what uncertainty supports the decision. Adding geometric detail cannot settle a missing timing comparison. A simpler twin with an independently checked decision variable can have the stronger case for that particular use."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Digital Twins for Advanced Manufacturing",
+      "url": "https://www.nist.gov/programs-projects/digital-twins-advanced-manufacturing",
+      "locator": "NIST, program overview on synchronized virtual models and manufacturing applications"
+    },
+    {
+      "title": "Credibility Consideration for Digital Twins in Manufacturing",
+      "url": "https://www.nist.gov/publications/credibility-consideration-digital-twins-manufacturing",
+      "locator": "Shao, Hightower and Schindel, 2022, abstract on lifecycle verification, validation and uncertainty quantification"
+    },
+    {
+      "title": "Standard for Models and Simulations",
+      "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-7009",
+      "locator": "NASA-STD-7009B, 2024, official document scope on program-defined acceptance criteria"
+    },
+    {
+      "title": "NIST TN 1297: 5. Combined Standard Uncertainty",
+      "url": "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-5-combined-standard-uncertainty",
+      "locator": "NIST Technical Note 1297, section 5, combination of standard uncertainties including covariances"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Intended decision",
+      "Physical comparison",
+      "Validity limits"
+    ],
+    "caption": "The decision defines what must be compared with the physical asset, and the evidence from that comparison limits where the twin can be relied upon."
+  }
+}

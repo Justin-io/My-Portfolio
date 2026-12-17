@@ -1,0 +1,99 @@
+{
+  "id": 37,
+  "title": "What a Tactile Image Can Tell Us About a Slipping Grasp",
+  "summary": "Contact mechanics separates the evidence for local slip in a tactile image from the forces and moments needed to keep an object in a grasp.",
+  "tags": [
+    "Tactile sensing",
+    "Contact mechanics",
+    "Robotic grasping"
+  ],
+  "sections": [
+    {
+      "heading": "Does a moving tactile pattern mean the object is slipping?",
+      "paragraphs": [
+        "A fingertip presses against an object and starts to lift. Markers inside the tactile image move downward. That observation admits at least two interpretations: the compliant skin is shearing while it sticks to the object, or the object is moving relative to the skin. The distinction matters because the first behavior can be how a stable grasp carries weight. A detector that treats all marker motion as failure can respond to the very act of supporting the load.",
+        "The analysis connects three kinds of evidence. The friction and force closure models of Lynch and Park [1] [2] specify forces and moments a contact could support. Dong, Yuan and Adelson [3] describe optical observations of a deforming fingertip. Calandra and colleagues [4] evaluate whether touch helps predict and select successful grasps. These are different questions about feasibility, current motion and future outcome. A two-finger lift makes their differences explicit."
+      ]
+    },
+    {
+      "heading": "How much tangential force can a pinch support?",
+      "paragraphs": [
+        "In the dry Coulomb model, a sticking point contact can exert any tangential force inside a disk whose radius is the compressive normal force multiplied by the friction coefficient [1]. The normal force must be nonnegative for a unilateral contact without adhesion. The disk describes a range. Observing that the surfaces are stuck does not tell us where the actual force lies in that range.",
+        "Consider two opposed fingertips on vertical faces. Assume identical friction coefficients, equal normal loads, a centered mass, a stationary object and no other support. Symmetry allows each contact to carry half the weight. Summing the available upward friction gives the familiar pinch condition below. Equality leaves no reserve for an additional vertical load. An upward acceleration would replace the weight by the larger force required to accelerate and support the object.",
+        "The inequality is useful precisely because its assumptions can be varied. If one contact unloads, using the mean normal load may obscure a local loss of support. If the center of mass is offset, the two vertical forces may have to differ to cancel a moment. A feasible sum of forces then says little about the feasibility of their required distribution."
+      ],
+      "equation": "2\\mu N\\geq mg",
+      "explanation": "Here $N$ is the normal force per finger, $\\mu$ the static friction coefficient, $m$ the object mass and $g$ gravitational acceleration. This symmetric lift condition follows from [1]; it is not a general force closure test."
+    },
+    {
+      "heading": "Which rotations evade a force-only test?",
+      "paragraphs": [
+        "Choose the line through the two point contacts as an axis. The moment of either contact force about that axis is zero: measured from a point on the axis, the position vector to either contact lies along it, and its cross product with the force is perpendicular to it. A load trying to turn the object about this line has no opposing axial moment in that model, however large the pinch force becomes [2].",
+        "A compliant pad changes the geometry. Tangential tractions distributed across a patch can form a couple. Under a local Coulomb bound, a small area at radius $r$ with normal pressure $p$ can contribute at most $r\\mu p$ times its area to the axial moment. Integrating gives an upper bound. Moving pressure outward can raise that bound at unchanged total normal force. A visible outline alone does not reveal where pressure is concentrated.",
+        "The same tractions must supply both lift and twist resistance. Crediting the grasp with maximum vertical friction and maximum torsional friction independently can spend the same capacity twice. Force closure describes the directions of wrenches that contacts can generate under their model [2]. A particular gripper with limited squeeze still needs a load-specific check."
+      ],
+      "equation": "|M_n|\\leq\\mu\\int_A r\\,p\\,dA",
+      "explanation": "For a planar patch $A$, $M_n$ is the moment about the patch normal through the chosen origin. This bound integrates the pointwise friction limit in [1] across the soft contact discussed in [2]."
+    },
+    {
+      "heading": "What moves in the GelSight image?",
+      "paragraphs": [
+        "The GelSight design studied by Dong and colleagues images a reflective membrane on an elastomer. Illumination encodes surface orientation; markers provide identifiable locations on the deforming surface. The authors use a sphere to evaluate recovered normal angles and examine variation across the sensor [3]. That calibration addresses local shape. Inferring a pressure field from shape would also require information about the material response and how the elastomer is supported.",
+        "For a textured object, apparent motion of its imprint can be compared with marker motion in the same image region. If the two travel together, substantial marker displacement can coexist with sticking. Relative translation or rotation supplies more direct evidence of slip [3]. Comparing corresponding locations matters for rotation because points farther from a rotation center naturally move farther even under a common rigid motion.",
+        "A smooth, nearly uniform surface can translate while leaving a similar imprint. Dong and colleagues use differences between peripheral and central marker displacements as another cue, motivated by slip beginning around the edge. They also consider a pronounced reduction of contact area [3]. These cues do not have identical interpretations. A shrinking area could accompany a reduction of normal load, while a spatial gradient in displacement may reflect uneven compliance. A convincing diagnosis should say which cue remains observable for the surface in question."
+      ]
+    },
+    {
+      "heading": "Can touch predict a successful lift without identifying friction?",
+      "paragraphs": [
+        "Calandra and colleagues split prediction data by object identity, then separately evaluate grasp selection on new physical objects [4]. Their comparison favors using tactile information alongside vision in the reported selection task. Keeping objects separate addresses a specific concern: a predictor tested on repeated grasps of familiar objects could exploit identity rather than transferable contact information. Evaluating actual grasp choices goes further because the policy changes which grasps are attempted.",
+        "An outcome predictor can exploit cues such as shape or how deeply an object seats between the fingers without identifying a friction coefficient. Conversely, a locally correct slip observation may occur during harmless settling while the other finger maintains support. A binary lift label cannot resolve the sequence of partial slip, redistribution and recovery. Evidence for better selection therefore complements the optical slip study rather than validating its intermediate measurements."
+      ]
+    },
+    {
+      "heading": "How far can a friction estimate be trusted before slip?",
+      "paragraphs": [
+        "Suppose independent force sensing supplies the resultant tangential load $T$ and normal load $N$ at a contact that remains stuck. The friction cone gives $\\mu\\geq |T|/N$ for positive $N$ [1]. Repeating the observation at progressively larger force ratios improves a lower bound. A sequence of successful holds provides no corresponding upper bound. Any larger coefficient is also compatible with those observations under the point-contact model.",
+        "At a point contact on the verge of pure translational sliding, equality can be informative. At a finite patch, the first local movement may instead occur where pressure is low while much of the contact still sticks. Equating the total force ratio at that instant with the friction coefficient silently turns a local event into a claim about the whole patch. Torsional loading introduces another ambiguity because differently directed local tractions can partly cancel in the resultant force.",
+        "The optical evidence in [3] is particularly useful here: separating peripheral motion from gross translation changes which mechanical inference is justified. A first peripheral slip cue may be valuable for early intervention even when it cannot calibrate the friction cone."
+      ]
+    },
+    {
+      "heading": "What would distinguish settling from impending loss?",
+      "paragraphs": [
+        "A useful physical comparison would synchronize pad images with independently observed object motion and fingertip loads. One condition would vary tangential loading at near-constant squeeze; another would change squeeze with little applied tangential load. A separate applied moment would test the two-contact axis that the scalar lift inequality misses. Reporting the onset of relative motion separately from loss of the object would preserve the distinction between a local event and a task outcome.",
+        "The open question is how to express confidence when the object lacks trackable features and the pressure distribution is unknown. The strongest inference may be a set of possible contact states. A tactile image can narrow that set through evidence of relative motion. To decide whether the object will remain held, the analysis must still close the force and moment balance across the grasp."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "12.2.1. Friction",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-1-friction/",
+      "locator": "Kevin Lynch and Frank Park, Modern Robotics, transcript on sticking, sliding and friction cones"
+    },
+    {
+      "title": "12.2.3. Force Closure",
+      "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-3-force-closure/",
+      "locator": "Lynch and Park, Modern Robotics, transcript on spatial two-finger grasps and soft contacts"
+    },
+    {
+      "title": "Improved GelSight Tactile Sensor for Measuring Geometry and Slip",
+      "url": "https://arxiv.org/pdf/1708.00922",
+      "locator": "Dong, Yuan and Adelson, 2017, Figures 5–7 and discussion of slip cues for smooth objects"
+    },
+    {
+      "title": "The Feeling of Success: Does Touch Sensing Help Predict Grasp Outcomes?",
+      "url": "https://arxiv.org/pdf/1710.05512",
+      "locator": "Calandra et al., sections 6.1–6.2 and Tables 1–2 on prediction and grasp selection"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Gel deformation",
+      "Local slip evidence",
+      "Grasp assessment"
+    ],
+    "caption": "Deformation relative to object features can reveal local slip, which must be interpreted alongside loads and other contacts to assess the grasp."
+  }
+}

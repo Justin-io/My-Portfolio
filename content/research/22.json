@@ -1,0 +1,94 @@
+{
+  "id": 22,
+  "title": "What a Rebuilt Binary Can Tell Us About a Software Release",
+  "summary": "An independent rebuild tests agreement on bytes, while provenance connects those bytes to a builder, a source revision and a release policy.",
+  "tags": [
+    "Reproducible builds",
+    "Supply chain integrity",
+    "Provenance"
+  ],
+  "sections": [
+    {
+      "heading": "Can an independent rebuild establish that a release was authorized?",
+      "paragraphs": [
+        "A distributor can publish a binary that anyone can reproduce and still have published the wrong revision. Conversely, an authorized builder can produce bytes that nobody else can reproduce because the package records the time of assembly. What evidence would distinguish these cases? The answer determines how much confidence a consumer can place in the connection between reviewed source and the file actually delivered.",
+        "The Reproducible Builds definition makes a precise claim about specified outputs under specified conditions [1]. SLSA describes the build behind an artifact and how a consumer can check that description against expectations [2] [3]. Read together, they support a stronger release argument than either supports alone. The argument depends on identifying the same object throughout, choosing expectations independently of the release being evaluated and stating which inputs the two builds share."
+      ]
+    },
+    {
+      "heading": "Where does the comparison begin and end?",
+      "paragraphs": [
+        "The method here follows a release backward from the consumer's file. First identify the bytes to which a decision applies. Then ask what provenance says about their origin. Finally consider what an independent reconstruction could establish about those same bytes. This order exposes an ambiguity in the word “package”: it can refer to an archive, an executable inside it or a collection that also includes signatures and installation metadata.",
+        "Under the project definition, the specification names the artifacts to reproduce, along with source, environment and instructions [1]. If only the inner executable is specified, matching it is a complete result for that narrow question. The installer could still contain independent configuration, so the result cannot support a statement about the entire installation. If the archive itself is specified, matching only the extracted contents falls short even when a difference seems operationally unimportant.",
+        "Detached signatures illustrate a useful separation. A publisher can define a reproducible payload and authenticate it separately. A rebuilder can then compare that payload without needing the publisher's signing authority. This arrangement requires an explicit link from the authenticated release to the payload, and a separate decision about any other material shipped with it. Excluding a field after seeing a mismatch changes the question retrospectively."
+      ]
+    },
+    {
+      "heading": "What is the mathematical claim behind a match?",
+      "paragraphs": [
+        "Treat the build as a function of a declared input tuple and residual conditions. The tuple includes source, instructions and relevant environmental attributes. Residual conditions are variations the declared environment permits, such as different wall-clock times. For a fixed tuple, reproducibility requires the specified output to be invariant across those variations. The distinction between a universal property and a finite observation matters even when a comparison is exact [1].",
+        "A single successful reconstruction establishes equality for the observed runs. It cannot show invariance over every permitted environment. Conversely, one differing pair within scope refutes invariance, although it says nothing by itself about the cause. Where comparison uses cryptographic digests rather than direct byte comparison, the inference also relies on the digest algorithm and the integrity of the expected value [3]."
+      ],
+      "equation": "\\forall u,v\\in U:\\ B(x,u)=B(x,v)",
+      "explanation": "Here $x$ fixes the declared inputs, $U$ contains permitted residual conditions and $B$ returns the specified byte strings. This formalizes the scope of [1] for successful builds; it does not model build availability."
+    },
+    {
+      "heading": "How much can a provenance statement establish?",
+      "paragraphs": [
+        "SLSA distinguishes the requested build from what an invocation resolved. A repository reference can be a parameter while the commit it resolved to appears among dependencies. The distinction matters when a reference can change over time. Repeating the request later need not select the same source. SLSA also qualifies dependency recording by what is known and treats some platform interactions as implicit in the builder identity [2]. A provenance record therefore needs interpretation before it can serve as a reconstruction recipe.",
+        "The verification guidance starts with a configured relationship between trusted signing identities and builders. It connects the statement to the artifact digest and checks the predicate type. A separate step evaluates expectations such as source, build type and external parameters [3]. The division is significant: authenticating who made a statement does not determine whether the described build was appropriate for this release channel.",
+        "Consider a policy that permits a particular repository but requires a particular approved revision for publication. A repository match answers only the first question. The second requires evidence of the revision and a source of approval independent of the statement being assessed. If the same statement supplies both the observed revision and the entire definition of what should have been built, the comparison has no independent criterion for catching an unintended selection."
+      ]
+    },
+    {
+      "heading": "Why does a timestamp deserve its own investigation?",
+      "paragraphs": [
+        "The Reproducible Builds timestamp guidance describes tools that substitute a supplied epoch for the current time through SOURCE_DATE_EPOCH [4]. This changes which time the artifact represents. A stable time associated with the source can be a legitimate build input, whereas the time a particular worker ran belongs naturally in a record of the invocation. Those facts answer different historical questions.",
+        "If the declared epoch is identical but one packaging stage still uses local time, reproducibility of an enclosing archive can fail even when compilation is deterministic. If the epoch itself varies between runs, the first question becomes whether the recipe actually fixed it. These interpretations lead to different corrections: supporting the agreed convention throughout the pipeline, or specifying the missing input. Neither inference follows from a digest mismatch alone."
+      ]
+    },
+    {
+      "heading": "When are two builds independent enough?",
+      "paragraphs": [
+        "Independence is relative to the failure under consideration. Separate operators using identical compiler binaries provide evidence about repeatability across operators. They provide little independent evidence about the compiler's translation semantics. Requiring a different compiler can address a different concern, but may also move the experiment outside the specified build environment, where different bytes would be unsurprising [1].",
+        "The same distinction applies recursively. A dependency can be fixed precisely enough to reproduce the top-level artifact while the dependency's own origin remains uncertain. SLSA treats recursive dependency checking as a separate verification step [3]. A useful release record would identify where that recursion stopped and which prebuilt inputs both parties accepted. The open question for a particular ecosystem is how far independent reconstruction should extend before its cost displaces more informative source or dependency review."
+      ]
+    },
+    {
+      "heading": "What should a release decision record?",
+      "paragraphs": [
+        "Record the object compared, the conditions held fixed, the observed equality or difference, and the policy used to interpret authenticated provenance. A match with missing authorization evidence leaves publication authority unresolved. Valid provenance with differing output leaves reconstruction unresolved. Even a positive result on both questions leaves source behavior and shared toolchain assumptions to other forms of review. The strongest conclusion is consequently quite specific: the selected bytes agree with a reconstruction of the declared inputs, and the authenticated account of their production meets an independently chosen release policy [1] [3]."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Definitions",
+      "url": "https://reproducible-builds.org/docs/definition/",
+      "locator": "Reproducible Builds, “When is a build reproducible?” and the scope of specified artifacts."
+    },
+    {
+      "title": "Build: Provenance",
+      "url": "https://slsa.dev/spec/v1.2/build-provenance",
+      "locator": "SLSA v1.2, build definition, resolvedDependencies and builder identity."
+    },
+    {
+      "title": "Build: Verifying artifacts",
+      "url": "https://slsa.dev/spec/v1.2/verifying-artifacts",
+      "locator": "SLSA v1.2, steps 1–3: trust roots, expectations and recursive dependency verification."
+    },
+    {
+      "title": "Timestamps",
+      "url": "https://reproducible-builds.org/docs/timestamps/",
+      "locator": "Reproducible Builds, discussion of SOURCE_DATE_EPOCH and tool support."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Declared build inputs",
+      "Independent rebuild",
+      "Release comparison"
+    ],
+    "caption": "A rebuilder follows the declared recipe and compares its output with the release artifact identified in the provenance statement."
+  }
+}

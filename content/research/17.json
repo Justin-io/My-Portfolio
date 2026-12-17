@@ -1,0 +1,102 @@
+{
+  "id": 17,
+  "title": "Perfect secrecy and the cost of hiding a whole transcript",
+  "summary": "Shannon’s secrecy criterion links unchanged beliefs to a lower bound on secret randomness and exposes the limits of per-message guarantees.",
+  "tags": [
+    "Information theory",
+    "Perfect secrecy",
+    "Entropy"
+  ],
+  "sections": [
+    {
+      "heading": "Can a ciphertext leave every prior belief unchanged?",
+      "paragraphs": [
+        "Imagine a recipient who can recover a message exactly and a second observer who sees the same public transmission. The recipient holds a secret key. What must that key supply if the observer, even with unlimited computation, is to learn nothing from the transmission? The answer depends as much on the scope of the observation as on the cipher.",
+        "Shannon's secrecy paper gives a necessary and sufficient condition in terms of probabilities of cryptograms [1]. His earlier communication paper supplies the conditional entropy identities needed to quantify the cost [2]. Boneh and Shoup restate the result for finite ciphers and contrast fixed-length and variable-length pads [3]. Comparing these formulations separates three questions: whether beliefs change, how much secret material exact decoding requires, and whether a sequence of individually protected observations remains protected as a whole."
+      ]
+    },
+    {
+      "heading": "From beliefs to a test on the channel",
+      "paragraphs": [
+        "Let $M$ be a message, $K$ an independent shared secret and $C$ the public ciphertext. Start with finite alphabets and error-free decoding. For any observed ciphertext of positive probability, perfect secrecy requires that the conditional probability of each message equal its prior probability. This does not require a uniform prior. A message that was overwhelmingly likely beforehand can remain overwhelmingly likely afterward [1].",
+        "Bayes' rule expresses the posterior as the prior multiplied by the ratio of the ciphertext likelihood given the message to its marginal probability. For a message with positive prior, unchanged beliefs require that ratio to be one. If every message induces the same distribution of ciphertexts, their weighted average is that same distribution under any prior. Conversely, a prior assigning positive mass to every message makes equality necessary across the whole alphabet. This is the substance of Shannon's Theorem 6 [1]."
+      ],
+      "equation": "\\Pr(C=c\\mid M=m)=p_c",
+      "explanation": "$p_c$ may vary with ciphertext $c$ but must be independent of message $m$ for the all-message criterion. Uniform ciphertexts are sufficient when their conditional laws are uniform on the same set, but uniformity itself is unnecessary [1]."
+    },
+    {
+      "heading": "The recipient's advantage has an entropy cost",
+      "paragraphs": [
+        "Use base-two logarithms so entropy is measured in bits. Independence means that observing the ciphertext leaves the entire message entropy unresolved. Exact decoding means that the remaining uncertainty vanishes once the key is also supplied. The difference between those two conditional entropies is the conditional mutual information between message and key given ciphertext [2].",
+        "Expand that same mutual information in the other direction. It equals key uncertainty given the ciphertext minus key uncertainty given both ciphertext and message. The subtracted term cannot be negative for discrete variables. Conditioning cannot increase entropy on average, so the remaining quantity is bounded by the original key entropy. Thus the secret must carry at least as much entropy as the message for this distribution [1] [2]."
+      ],
+      "equation": "H(M)=I(M;K\\mid C)\\le H(K)",
+      "explanation": "$H$ is Shannon entropy and $I$ conditional mutual information. The equality uses both perfect secrecy and exact decoding. A public transcript can replace $C$ if those same premises hold for the transcript [1] [2]."
+    },
+    {
+      "heading": "Why counting keys answers a different question",
+      "paragraphs": [
+        "For a uniform message on a finite alphabet, entropy is the logarithm of its size. Key entropy cannot exceed the logarithm of the key alphabet's size. Combining these facts yields the familiar cardinality lower bound. Boneh and Shoup's Theorem 2.5 also gives a direct counting argument that reveals why the support of the message distribution matters [3].",
+        "Fix one possible ciphertext. For every supported message there must be a key under which that ciphertext decodes to that message; otherwise its observation would rule out the message. A single key paired with that fixed ciphertext can decode to only one message. Consequently at least as many distinct possible keys as supported messages are needed. This remains true when some supported messages are exceedingly rare [1] [3].",
+        "The two bounds answer different design proposals. A very skewed source can have low entropy yet broad support, so its average uncertainty alone does not justify a tiny fixed key alphabet. Conversely, a device might store a long key string generated from very little secret randomness. Counting all syntactically valid strings exaggerates what the generator supplies. A deterministic expansion cannot increase the entropy of its seed because the expanded string has zero uncertainty given that seed [2]."
+      ]
+    },
+    {
+      "heading": "A construction that meets the bound",
+      "paragraphs": [
+        "For an $n$-bit message, choose an independent uniform $n$-bit key and form the bitwise exclusive-or of message and key. For any fixed message and ciphertext there is exactly one corresponding key. Its probability is $2^{-n}$, irrespective of the message. Applying the key again recovers the message. This gives both the constant likelihood condition and exact decoding, with equality in the entropy bound when messages are uniform [3].",
+        "Notice the two jobs performed by the construction. The public result has the same distribution for every input, yet it carries enough structure for a key holder to reverse the operation. Simply publishing independent random bits would meet the first requirement and usually fail the second. That is why exact recovery appears explicitly in the lower bound.",
+        "Nothing in the likelihood argument establishes the origin or integrity of a received string. The event being compared is what an observer sees under different messages. Whether the recipient should accept a transmission as authentic is a separate decision with different premises. A channel specification needs to state both requirements if both matter [3]."
+      ]
+    },
+    {
+      "heading": "Length can change the answer before content is considered",
+      "paragraphs": [
+        "Boneh and Shoup's variable-length example shows why the observation alphabet matters. If the ciphertext always has the message's length, observing a given length excludes every message of a different length. The likelihood of that event is one for some inputs and zero for others. No improvement in the randomness of the protected content can equalize those probabilities [3].",
+        "There is a narrower statement worth making when length is intentionally public. Let $L$ be that length. Within each length class, require the ciphertext to reveal nothing further about the message. Under a fixed-length pad applied with the right independent uniform key for each class, this conditional statement can hold even though unconditional secrecy fails. It is meaningful only if the acknowledged disclosure is acceptable."
+      ],
+      "equation": "I(M;C\\mid L)=0",
+      "explanation": "This condition says that after learning $L$, the observer gains no additional information from $C$. If $L$ is determined by both $M$ and $C$, the chain rule then gives $I(M;C)=H(L)$ [2] [3]."
+    },
+    {
+      "heading": "Why two perfect marginals do not make a perfect transcript",
+      "paragraphs": [
+        "Consider a protected bit $M$ and an independent fair bit $R$. Let one public observation be $R$ and a second be $R\\oplus M$. Each observation considered alone is fair for either message. Together they determine the message exactly. This elementary probability construction demonstrates a failure of inference from marginal independence to joint independence. It does not depend on computational resources [1] [2].",
+        "The chain rule locates the missing term. The first observation contributes zero information, but the information in the second conditional on the first equals the entire message entropy. A statement about a sequence must therefore include earlier observations in its conditioning context. This applies as much to accompanying metadata as to symbols called ciphertext.",
+        "For a collection of independent uniform messages decoded exactly from a public transcript and a shared key, apply the entropy proof to the message vector. Its entropy is the sum of the component entropies. The required secret entropy grows with that sum. For correlated messages the joint entropy replaces the sum, although the support argument still constrains which keys must be possible. Neither case permits a per-message proof to stand in for a transcript proof [2] [3]."
+      ]
+    },
+    {
+      "heading": "What remains to be specified?",
+      "paragraphs": [
+        "A practical claim must identify the prior side information, the public transcript and the recipient's complete private state. If an observer already knows a variable $Z$, the incremental question is whether the transcript and message are independent given $Z$. The fair-bit construction shows why independence without this conditioning may be inadequate. Conversely, a fact already determined by $Z$ cannot be made unknown by keeping the next transmission secret.",
+        "The unresolved engineering questions concern where independent secret randomness originates, how recipients share it, and which observable features the service must expose to operate. Shannon's criterion provides a way to test the resulting claim once these choices are made. It cannot choose the acceptable disclosures. The central result remains exact: for the specified transcript to change no beliefs while enabling lossless recovery with a key, the recipient must possess enough private uncertainty to account for the message."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Communication Theory of Secrecy Systems",
+      "url": "https://pages.cs.wisc.edu/~rist/642-spring-2014/shannon-secrecy.pdf",
+      "locator": "Claude E. Shannon, 1949, Theorem 6 and the perfect secrecy key count"
+    },
+    {
+      "title": "A Mathematical Theory of Communication",
+      "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
+      "locator": "Claude E. Shannon, 1948, conditional entropy and equivocation"
+    },
+    {
+      "title": "A Graduate Course in Applied Cryptography",
+      "url": "https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf",
+      "locator": "Dan Boneh and Victor Shoup, version 0.6, 2023, Theorems 2.2 and 2.5 and Example 2.5"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Observer’s transcript",
+      "Unchanged beliefs",
+      "Secret randomness"
+    ],
+    "caption": "Once the observer’s transcript is fixed, requiring unchanged beliefs and exact decoding places a lower bound on shared secret randomness."
+  }
+}

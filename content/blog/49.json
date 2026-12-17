@@ -1,0 +1,70 @@
+{
+  "id": 49,
+  "title": "Reading a high-speed PCB layout one edge at a time",
+  "summary": "Comparing edge time with trace delay reveals why impedance, reference-plane continuity and differential skew belong in the same layout review.",
+  "tags": [
+    "PCB design",
+    "Signal integrity",
+    "Transmission lines"
+  ],
+  "sections": [
+    {
+      "heading": "The clock period hides the first problem",
+      "paragraphs": [
+        "Two outputs can toggle at the same repetition rate yet present different layout problems. One driver takes its time moving between logic levels. The other completes the transition while the first part of its edge is still traveling along the board. A receiver at the far end cannot influence the source until information has had time to propagate back.",
+        "Texas Instruments illustrates this behavior with a differential cable and an unterminated receiver. A mismatch at the far end sends a reflection toward the driver, where another mismatch can send part of it back again [1]. The cable example explains the physics of a PCB trace too, though its particular delay and termination values do not transfer to a board.",
+        "For a uniform route of length $l$ and propagation speed $v$, the round trip takes $2l/v$. Compare that interval with the fastest relevant rise or fall time. Holding the clock rate fixed while shortening the edge makes the round trip a larger fraction of the transition. This comparison tells you when to look closely at distributed behavior; it does not predict a failed logic threshold by itself."
+      ]
+    },
+    {
+      "heading": "Derive the reflection at one boundary",
+      "paragraphs": [
+        "Consider an ideal lossless line with characteristic impedance $Z_0$ ending in a resistance $R_L$. At the load, the incident and reflected voltages add. Their currents have opposite signs because the waves travel in opposite directions. Calling the voltage waves $V_i$ and $V_r$, the load current is $(V_i-V_r)/Z_0$. Equate the total voltage to that current times the load resistance and solve for the reflected fraction.",
+        "Matching the load to the line makes the numerator zero. At the opposite extreme, an ideal open circuit gives a reflected fraction approaching positive one. That doubles the incident voltage at the open end on first arrival. It does not necessarily double the driver’s nominal output: the voltage launched in the first place depends on the source impedance. This distinction is central to understanding series termination [1]."
+      ],
+      "equation": "\\Gamma_L=\\frac{V_r}{V_i}=\\frac{R_L-Z_0}{R_L+Z_0}",
+      "explanation": "The load reflection coefficient $\\Gamma_L$ is a voltage ratio for a single resistive boundary. The derivation idealizes the mismatched line discussed in [1]; a real input can have frequency-dependent impedance."
+    },
+    {
+      "heading": "What the fabricator needs to know",
+      "paragraphs": [
+        "Characteristic impedance describes the traveling wave. A continuity meter measuring the copper’s DC resistance cannot verify it. For an ideal uniform lossless line, the wave impedance is the square root of inductance per length divided by capacitance per length. The electric and magnetic fields around the copper determine both quantities.",
+        "An outer-layer microstrip has a different dielectric environment from a stripline between planes. Width alone therefore cannot specify impedance. Ask for the actual layer construction, dielectric spacing, copper thickness and intended reference conductors. A differential pair also needs its separation specified because the two conductors interact. Compare the resulting geometry with the interface requirements rather than copying a width from another board."
+      ]
+    },
+    {
+      "heading": "Read the layer underneath the route",
+      "paragraphs": [
+        "On a four-layer board with signals on top and an unbroken ground plane immediately below, a short top-layer route may have a straightforward return path. Move part of that route to the bottom and its nearest plane may instead be a divided power layer. The schematic still shows the same connection, and the routing tool may report almost the same length. The field geometry has changed.",
+        "TI’s layout guide illustrates plane voids and splits and recommends continuous ground reference for high-speed routing [2]. Inspect the reference along the route, especially at connectors and layer changes. A detour in the return path can enlarge the current loop and introduce a discontinuity even where the signal trace itself is perfectly straight."
+      ]
+    },
+    {
+      "heading": "Match arrival times, then check what the match cost",
+      "paragraphs": [
+        "A differential receiver subtracts two inputs. An equal disturbance arriving simultaneously on both cancels in ideal subtraction. Delay one side and the two waveforms can differ during a transition. Equal drawn lengths help only when the propagation environments are comparable. The layout guide also discusses skew associated with the glass weave in board material [2].",
+        "Before adding a length-tuning pattern, compare the estimated delay difference with the interface’s timing allowance. Extra bends and close parallel runs change coupling. A pair that looks perfectly matched in the length report can have a worse electrical path than a shorter pair routed symmetrically over continuous copper."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "AN-903 A Comparison of Differential Termination Techniques",
+      "url": "https://www.ti.com/lit/an/snla034b/snla034b.pdf",
+      "locator": "Texas Instruments, SNLA034B, revised 2013, Unterminated, Series Termination and Parallel Termination; Figures 1–2."
+    },
+    {
+      "title": "High-Speed Interface Layout Guidelines",
+      "url": "https://www.ti.com/lit/an/spraar7j/spraar7j.pdf",
+      "locator": "Texas Instruments, SPRAAR7J, revised 2023, §§2.3–2.4 on length matching and reference planes, §3 on differential routing."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Launched edge",
+      "Impedance change",
+      "Returning reflection"
+    ],
+    "caption": "An impedance change sends part of the incident voltage wave back toward its source, with arrival time set by the electrical path."
+  }
+}

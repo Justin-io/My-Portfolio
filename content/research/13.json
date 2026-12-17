@@ -1,0 +1,103 @@
+{
+  "id": 13,
+  "title": "Planning post-quantum protection across an industrial asset’s lifetime",
+  "summary": "Maintenance windows, data retention and firmware trust impose different deadlines on post-quantum migration in operational technology.",
+  "tags": [
+    "Operational technology",
+    "Post-quantum security",
+    "Firmware trust"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: Which clock should set the deadline?",
+      "paragraphs": [
+        "When equipment remains in service through several generations of cryptography, should its next upgrade be driven by the age of the controller or by the lifetime of the information it protects? Neither measure alone captures the decision. This analysis connects NIST guidance on operational technology and cryptographic agility with two post-quantum standards. It derives a scheduling screen for confidentiality and a separate test for continuity of firmware authorization. The distinction explains why a recent gateway can deserve early attention while an older embedded verifier requires a longer procurement decision."
+      ]
+    },
+    {
+      "heading": "What does industrial operation add to the migration problem?",
+      "paragraphs": [
+        "NIST SP 800-82 distinguishes specifying controls during new development from identifying gaps when an existing installation changes. Its implementation guidance calls for scheduling changes during an operational maintenance window and verifying that the controls do not degrade performance or safety. It acknowledges that scheduling can delay a change and that interim controls may be needed [1]. This makes the date of a software release an incomplete measure of readiness.",
+        "The updated NIST crypto-agility white paper adds a second constraint. Firmware authentication may run before application code, and fixed hardware may implement only a limited set of operations. Different devices permit replacement, field reconfiguration or neither without replacing the platform. An inventory of application libraries alone cannot establish which of those cases applies [2].",
+        "These documents supply different evidence. The operational guide describes how changes enter service; the agility paper locates dependencies that can block them. Neither establishes the timing margin of a particular installation. The analysis below treats vendor support, qualification time and permitted outage dates as inputs to be obtained locally, not as quantities inferred from the standards."
+      ]
+    },
+    {
+      "heading": "Which cryptographic service protects the asset?",
+      "paragraphs": [
+        "FIPS 203 specifies ML-KEM, a mechanism for establishing shared secret key material. A protocol can use that material to derive keys for protecting data. FIPS 204 specifies ML-DSA, a signature scheme through which a verifier checks a signed message against a public key [3] [4]. A change in session key establishment does not change how a controller decides whether an update is authorized. Equally, a new signature on an update does not alter how previously transmitted information was protected.",
+        "For a data flow, the important inventory entry is the interval during which disclosure would matter, together with every boundary at which protection terminates. For firmware, the entry is a sequence of authorization decisions: which signer can authorize a package, which verifier checks it and what trust material the verifier recognizes on startup and during restoration. The same physical asset can participate in both chains while different teams control their replacement [2] [3] [4]."
+      ]
+    },
+    {
+      "heading": "How early must confidentiality protection change?",
+      "paragraphs": [
+        "Consider an exposure model in which a copy of previously transmitted protected data can persist after a protocol is retired. Assume records continue to be created under the old protection until cutover and each remains sensitive for the same duration. The last such record can remain sensitive for nearly a full retention interval beyond cutover. A planning horizon for loss of confidence in the old protection must accommodate that interval as well as the migration time [2] [3]."
+      ],
+      "equation": "M+L\\leq H",
+      "explanation": "Measured from today, $M$ is time to verified cutover, $L$ the remaining confidentiality requirement of a newly created record and $H$ a chosen horizon for relying on the old protection. This screening inequality is a planning derivation, not a NIST deadline or a prediction of quantum capability [2] [3]."
+    },
+    {
+      "heading": "What happens when the screen fails?",
+      "paragraphs": [
+        "If the inequality fails even at the earliest feasible cutover, the result identifies an interval of exposure under the chosen assumptions. It does not estimate the probability that anyone will recover a record. One can revisit whether all information must be collected or retained, whether a particular transfer can end sooner, and whether a different authorized protection boundary can take effect earlier. Each option changes a different term or assumption in the model.",
+        "The special case $L>H$ is important: even immediate migration cannot retrospectively change the protection of copies already outside operational control. Reprotecting a managed archive can improve the status of that archive while leaving earlier transmissions outside the claim. Conversely, a high-volume flow with short-lived sensitivity may contribute little to this particular confidentiality concern while still requiring strong authentication and continuity. Retention volume is a poor proxy for all three properties.",
+        "Where retention varies, the correct test applies to each creation time plus its own sensitivity interval. A single maximum duration can be conservative if the longest-lived records already moved to another service. The planning question then becomes which records still cross the old boundary and when that actually stops. Repeating the screen for several explicit horizons reveals decisions that do not depend on a single forecast."
+      ]
+    },
+    {
+      "heading": "Why is firmware authorization a different schedule?",
+      "paragraphs": [
+        "A firmware image can remain in storage for a long time without its contents being confidential. Its critical moment may be a future restoration when a device must decide whether to accept it. The operational question is whether the verifier available at that moment can validate an authorized artifact under the policy then in force. The validity of the authorizing key, the installed trust anchor and the ability to parse the package all matter alongside signature verification [2] [4].",
+        "Consider an application whose normal update service supports a new signature scheme while the recovery environment still understands only the previous format. Updating the application changes the ordinary path. It does not establish that a replacement unit can start from the approved recovery media. If the earliest verifier resides in immutable hardware, the relevant lead time may include equipment replacement. A vendor statement about application support should therefore identify the first verifier reached in each supported startup path [2].",
+        "The distinction also affects procurement. For a new system, a buyer can ask how the authorized verifier itself is updated, which parts require physical replacement and how long compatible recovery artifacts will be supplied. For an installed system, the same questions become requests for evidence about the exact hardware revision and supported service procedure. This follows the new-versus-legacy distinction in the operational guide [1]."
+      ]
+    },
+    {
+      "heading": "Can the replacement fit inside a real outage?",
+      "paragraphs": [
+        "Encoded object sizes supply a first check. FIPS 203 lists a 1,184-byte encapsulation key and 1,088-byte ciphertext for ML-KEM-768. FIPS 204 lists a 1,952-byte public key and a 3,309-byte signature for ML-DSA-65 [3] [4]. The objects serve different functions. Adding all four to every control message would misrepresent both protocols and their timing. A stored trust key, a handshake object and a package signature recur at different frequencies.",
+        "The useful comparison maps each object to its container and processing phase. A package may fit in persistent storage but exceed a recovery parser’s allocation. A normal operating cycle may be unaffected while startup exceeds its allowed duration. These are questions for qualification on representative equipment, including restoration and return to service. Object sizes alone predict neither processing time nor operational acceptability [1] [2]."
+      ],
+      "equation": "w^*=\\min\\{w\\in W:w\\geq R\\}",
+      "explanation": "Here $W$ contains starts of approved windows already long enough for installation, verification and contingency work. $R$ is readiness time on the same clock. The first feasible start $w^*$ exists only for a nonempty eligible set; cutover follows verification [1]."
+    },
+    {
+      "heading": "Which decisions should be made first?",
+      "paragraphs": [
+        "A small delay in readiness can move the work past an entire outage opportunity. The practical uncertainty to resolve first is often whether the earliest verifier can be changed under existing support arrangements. In parallel, data owners can identify flows whose confidentiality intervals already extend beyond conservative planning horizons. Neither decision requires a precise date for a future computer.",
+        "The strongest completion evidence is specific: the last use of the prior protection for the named flow, a verified startup and restoration path for the named revision, and evidence that the operational performance requirement still holds. This leaves an explicit open question for each unsupported component: when will an acceptable replacement be qualified, and what protection can be justified until then?"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Guide to Operational Technology (OT) Security",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
+      "locator": "Stouffer et al., NIST SP 800-82 Rev. 3, 2023. Section 4.3.4, Table 9: implementation for operational systems."
+    },
+    {
+      "title": "Considerations for Achieving Crypto Agility: Strategies and Practices",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.39-upd1.pdf",
+      "locator": "Barker et al., NIST CSWP 39-upd1, 2025, updated June 2026. Sections 3.2.3–3.2.4, 4.4–4.5 and Fig. 3, negotiation, embedded systems, hardware and strategic planning."
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203, 2024. Figure 1 and Table 3, shared key establishment and encoded sizes."
+    },
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "locator": "NIST FIPS 204, 2024. Table 2 and Section 5, signature sizes and external functions."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Protection lifetime",
+      "Feasible outage",
+      "Verified transition"
+    ],
+    "caption": "The lifetime of a protected record or trust decision sets a planning constraint. A feasible outage must leave enough time to verify the replacement in its operational setting."
+  }
+}

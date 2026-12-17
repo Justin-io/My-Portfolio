@@ -1,194 +1,193 @@
 import { useEffect, useState } from 'react';
-import posts from './posts.json';
+import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
+import type { Listing } from './catalog';
 
-export type Post = (typeof posts)[number];
-export const pathFor = (post?: Post) => (post ? `/blog/${post.slug}` : '/blog');
-const categories = [
-  'All Topics',
-  ...Array.from(new Set(posts.map((p) => p.category))).sort(),
-];
-
-export function BlogNavigation() {
+export function BlogNavigation({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const update = () => setScrolled(scrollY > 50);
-    const move = (e: MouseEvent) => {
-      document
-        .querySelectorAll<HTMLElement>('.cursor, .cursor-follower')
-        .forEach((el) => {
-          el.dataset.active = 'true';
-          el.style.left = `${e.clientX}px`;
-          el.style.top = `${e.clientY}px`;
-          el.classList.toggle(
-            'hover',
-            !!(e.target as Element).closest('a,button'),
-          );
-        });
-    };
-    update();
-    window.addEventListener('scroll', update);
-    window.addEventListener('mousemove', move);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('mousemove', move);
-    };
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
   }, []);
   return (
-    <>
-      <div className="cursor" />
-      <div className="cursor-follower" />
-      <nav id="navbar" className={scrolled ? 'scrolled' : ''}>
-        <div className="nav-container">
-          <div className="logo">JA</div>
-          <ul className={'nav-links' + (open ? ' active' : '')}>
-            <li>
-              <a className="nav-link" href="/">
-                Home
-              </a>
-            </li>
-            <li>
-              <a className="nav-link" href="/about">
-                About Me
-              </a>
-            </li>
-            <li>
-              <a className="nav-link" href="/projects">
-                Projects
-              </a>
-            </li>
-            <li>
-              <a className="nav-link active" href="/blog">
-                Blog
-              </a>
-            </li>
-            <li>
-              <a className="nav-link" href="/resume.pdf">
-                Resume
-              </a>
-            </li>
-          </ul>
-          <button
-            type="button"
-            aria-label="Menu"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className={'menu-toggle' + (open ? ' active' : '')}
+    <header className="publication-nav glass-nav">
+      <a className="wordmark" href="/">
+        HK <span>·</span> Hari Nandan K.
+      </a>
+      <nav
+        aria-label="Primary"
+        id="links"
+        className={open ? 'links active' : 'links'}
+      >
+        {Object.entries({
+          '/projects': 'Work',
+          '/blog': 'Blog',
+          '/research': 'Research',
+          '/publications': 'Library',
+          '/references': 'Sources',
+          '/about': 'About',
+        }).map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            aria-current={
+              path === href
+                ? 'page'
+                : path.startsWith(href + '/')
+                  ? 'location'
+                  : undefined
+            }
           >
-            <span />
-            <span />
-            <span />
-          </button>
-        </div>
+            {label}
+          </a>
+        ))}
       </nav>
-    </>
+      <div className="nav-end">
+        <a href="/contact" className="liquid-pill-action">
+          Get in Touch
+        </a>
+        <button
+          className="menu-toggle"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="links"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+    </header>
   );
 }
-
-export function Archive() {
+export function Archive({ listing }: { listing: Listing }) {
+  const { posts, title, summary } = listing;
   const [query, setQuery] = useState('');
-  const [topic, setTopic] = useState(categories[0]);
-  const matches = posts.filter(
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const groups = ['category', 'collection', 'year', 'level'] as const;
+  const labels = {
+    category: 'All topics',
+    collection: 'Both collections',
+    year: 'All years',
+    level: 'All math levels',
+  };
+  const entries = posts.map((p) => ({ ...p, year: p.published.slice(0, 4) }));
+  const matches = entries.filter(
     (p) =>
-      (topic === categories[0] || topic === p.category) &&
-      [p.title, p.category, p.excerpt, ...p.tags]
-        .join(' ')
+      groups.every((k) => !filters[k] || p[k] === filters[k]) &&
+      query
         .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+        .trim()
+        .split(/\s+/)
+        .every((term) =>
+          [p.title, p.summary, p.category, ...p.tags]
+            .join(' ')
+            .toLowerCase()
+            .includes(term),
+        ),
   );
   return (
     <>
       <section className="blog-hero">
-        <div style={{ position: 'relative', zIndex: 2 }}>
+        <div>
           <span className="blog-hero-label">
-            {posts.length} RESEARCH ARTICLES BY HARI NANDAN K
+            {listing.path === '/blog'
+              ? 'Engineering journal'
+              : listing.path === '/research'
+                ? 'Working manuscripts'
+                : 'Publications'}{' '}
+            · {posts.length}
           </span>
-          <h1 className="blog-hero-title">
-            Insights &amp;
-            <br />
-            Research
-          </h1>
-          <p className="blog-hero-subtitle">
-            Exploring the frontiers of Theoretical Physics, Zero-Trust
-            Cybersecurity, Autonomous AI Swarms, and Hardware Systems. Grounded
-            in formal mathematics and production code.
-          </p>
+          <h1 className="blog-hero-title">{title}.</h1>
         </div>
+        <p className="blog-hero-subtitle">{summary}</p>
       </section>
-      <div className="blog-search-wrapper">
+      <div className="archive-bar">
         <div className="blog-search-box">
-          <i className="fas fa-search" />
+          <Search size={17} aria-hidden="true" />
           <input
             type="search"
             className="blog-search-input"
             aria-label="Search articles"
-            placeholder={`Search ${posts.length} technical papers, algorithms, tags, or topics...`}
+            placeholder="Search articles"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <span role="status">
-            {matches.length} paper{matches.length === 1 ? '' : 's'}
-          </span>
+          <span role="status">{matches.length} results</span>
         </div>
-      </div>
-      <div className="blog-filters-container">
-        {categories.map((name, i) => (
+        <div className="library-options">
+          {groups.map((k) => {
+            const options = [...new Set(entries.map((p) => p[k]))].sort();
+            if (options.length === 1) return null;
+            return (
+              <select
+                key={k}
+                aria-label={labels[k]}
+                value={filters[k] || ''}
+                onChange={(e) =>
+                  setFilters({ ...filters, [k]: e.target.value })
+                }
+              >
+                <option value="">{labels[k]}</option>
+                {options.map((o) => (
+                  <option key={o} value={o}>
+                    {o === 'research'
+                      ? 'Research drafts'
+                      : o === 'blog'
+                        ? 'Blog'
+                        : o}
+                  </option>
+                ))}
+              </select>
+            );
+          })}
           <button
-            key={name}
-            className={'blog-filter-btn' + (topic === name ? ' active' : '')}
-            aria-pressed={topic === name}
-            onClick={() => setTopic(name)}
+            disabled={!query && !Object.values(filters).some(Boolean)}
+            onClick={() => {
+              setQuery('');
+              setFilters({});
+            }}
           >
-            {name}{' '}
-            <span className="blog-count-badge">
-              {i === 0
-                ? posts.length
-                : posts.filter((p) => p.category === name).length}
-            </span>
+            Reset
           </button>
-        ))}
+        </div>
       </div>
       <div className="blog-grid-pro">
         {matches.map((p, i) => (
-          <a
-            key={p.id}
-            className="blog-card-pro"
-            href={pathFor(p)}
-            style={{ animationDelay: `${Math.min(i * 0.03, 0.4)}s` }}
-          >
+          <a className="blog-card-pro" key={p.key} href={p.path}>
             <div className="blog-card-image-wrapper">
               <img
-                className="blog-card-image"
-                width="1200"
-                height="630"
-                loading={i < 3 ? 'eager' : 'lazy'}
-                src={`/images/blog/blog${p.id}.svg`}
+                src={p.image + '-small.webp'}
                 alt=""
+                width={576}
+                height={324}
+                loading={i < 3 ? 'eager' : 'lazy'}
+                className="blog-card-image"
               />
-              <span className="blog-badge-pro">{p.category}</span>
             </div>
             <div className="blog-card-content">
               <div className="blog-meta-pro">
-                <time dateTime={p.published}>
-                  <i className="far fa-calendar" /> {p.date}
-                </time>
-                <span>•</span>
-                <span>
-                  <i className="far fa-clock" /> {p.read_time} min read
-                </span>
+                <span>{p.category}</span>
+                <span>{p.minutes} min read</span>
               </div>
               <h2 className="blog-title-pro">{p.title}</h2>
-              <p className="blog-excerpt-pro">{p.excerpt}</p>
+              <p className="blog-excerpt-pro">{p.summary}</p>
               <div className="blog-read-more">
-                Read Analysis <i className="fas fa-arrow-right" />
+                <time dateTime={p.published}>{p.date}</time>
+                <span>
+                  {p.collection === 'research'
+                    ? 'Working draft'
+                    : 'Read article'}{' '}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </span>
               </div>
             </div>
           </a>
         ))}
         {!matches.length && (
           <p className="empty">
-            No matching research papers found. Try adjusting your search
-            keywords or switching category filters.
+            No matches. Try another keyword or reset the filters.
           </p>
         )}
       </div>

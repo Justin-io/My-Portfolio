@@ -1,0 +1,92 @@
+{
+  "id": 12,
+  "title": "What does a quantum random number generator certify?",
+  "summary": "A comparison of entropy-source validation and Bell experiments traces how physical assumptions constrain claims about private random bits.",
+  "tags": [
+    "Quantum randomness",
+    "Min-entropy",
+    "Bell tests"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: Unpredictable to whom?",
+      "paragraphs": [
+        "If a quantum random number generator produces equal numbers of zeros and ones, what else is needed to call the bits private? The missing evidence concerns what an observer could predict given the circumstances of the measurement. This analysis compares NIST guidance for validating entropy sources with a photonic Bell experiment and its later published account. It distinguishes an estimate of unpredictability in digitized observations from a guarantee about an extracted string. The distinction matters for interpreting output rates, the use of independent random inputs and the meaning of a successful health test."
+      ]
+    },
+    {
+      "heading": "Why does a balanced histogram leave the central question open?",
+      "paragraphs": [
+        "Consider a source that chooses one fair bit and repeats it throughout a block. Every position considered over fresh blocks is individually balanced. Yet the whole block has only two possible values. An observer who knows the first bit knows all the others. This limiting case separates the distribution at one position from the unpredictability of the sequence, without requiring any claim about a particular instrument.",
+        "NIST SP 800-90B uses min-entropy to express how much probability can concentrate on the most likely outcome [1]. For a discrete variable, the largest point probability is the success probability of the best single guess in the absence of additional information. In the repeated-bit construction the most probable block has probability one half regardless of length. Its min-entropy stays at one bit. Independent fair bits would instead give every block of length $n$ probability $2^{-n}$."
+      ],
+      "equation": "H_{\\min}(X)=-\\log_2\\max_x P(X=x)",
+      "explanation": "The random variable $X$ can be one digitized sample or a complete block. The choice changes the claim. This unconditional definition follows Section 2.1 of [1]."
+    },
+    {
+      "heading": "How does an observer change the calculation?",
+      "paragraphs": [
+        "Suppose the observer receives a classical record $E$ correlated with the source. For each observed value $e$, the best guess is now the most likely outcome conditional on that value. Averaging those conditional successes gives a guessing probability at least as large as that of any fixed guess, because the observer can always ignore the record. A source can therefore have high marginal entropy and provide little private randomness.",
+        "One practical question is whether fluctuations in a digitized signal are attributed to a quantum measurement or to a classical state of the equipment known outside the generator. Treating the entire variation as private assumes the answer. The source model should identify which variables the observer may know and justify a bound after accounting for them. The Bell experiment discussed below tackles this problem by imposing physical constraints on correlations rather than assigning a detailed noise spectrum to each component [1] [2]."
+      ],
+      "equation": "p_{\\rm guess}=\\sum_e P(e)\\max_x P(x\\mid e)",
+      "explanation": "For discrete classical side information $E$, this follows by optimizing the guess separately for each observed $e$. Its negative base-two logarithm is an average conditional min-entropy. It does not cover a quantum memory held by the observer, a distinction relevant to [2]."
+    },
+    {
+      "heading": "What does validation establish before extraction?",
+      "paragraphs": [
+        "NIST separates a noise source, optional conditioning and health tests. Its validation procedure distinguishes a track for independent and identically distributed samples from one that does not make that assumption. Restart tests revisit the entropy estimate with records collected after repeated restarts. They address a weakness of evidence gathered entirely in steady operation: behavior at a given position after startup may differ from the pooled distribution [1].",
+        "Pooling can hide exactly the dependence that matters. If a device follows a repeatable startup pattern and then produces a long irregular stream, early positions may account for little of an aggregate histogram. Aligning records at restart asks whether those positions remain predictable across starts. The definition of restart must correspond to actual use. A laboratory sequence beginning after a long settling period cannot by itself characterize an interface that exposes earlier samples [1].",
+        "The repetition count and adaptive proportion tests in Section 4.4 address different warning signs. One concerns prolonged repetition; the other concerns unexpectedly frequent recurrence of a value in a window. Passing them is evidence about the monitored conditions. It supplies neither a proof about every possible temporal dependence nor evidence that an external observer lacks a correlated record. Conditioning can also change visible statistics, which is why the location of the observation point matters [1]."
+      ]
+    },
+    {
+      "heading": "How does a Bell experiment earn a different guarantee?",
+      "paragraphs": [
+        "Bierhorst and colleagues use a photonic Bell test with separated measurements. Each station receives a choice of setting and produces an outcome. Under independent setting choices, predetermined local answers obey constraints on the joint statistics. A sufficiently strong observed violation, analyzed with a finite-data protocol, limits predictability under the physical assumptions of the experiment. The paper specifically invokes the impossibility of superluminal signaling and independence of choices [2].",
+        "This changes what must be trusted. A detailed account of every optical imperfection need not carry the whole entropy argument. Instead, setting independence, separation, isolation from outside observers and the statistical decision rule become central. The preprint discusses the distinction between public settings and settings predictable to the devices before use. It also identifies quantum side information as further work for that protocol. An extractor suitable for quantum side information cannot, on its own, strengthen the preceding entropy argument [2].",
+        "There is a further distinction between obtaining a violation and deciding how much output to release. A finite record fluctuates. A certification rule must allow for unusually favorable data and the possibility of failing its acceptance condition. The preprint distinguishes a previously analyzed data set from blind data sets considered after the method was developed. That distinction is useful whenever a threshold could have been selected with advance knowledge of a record [2]."
+      ]
+    },
+    {
+      "heading": "Why do two accounts give different bit counts?",
+      "paragraphs": [
+        "The February 2017 preprint reports extraction of 256 bits within 0.001 of uniform from approximately $1.32\\times10^8$ trials. It separately accounts for random settings and an extractor seed. NIST’s account of the April 2018 Nature publication describes 1,024 extracted bits from 55,110,210 trials and gives a different uniformity guarantee [2] [3]. These figures belong to their respective reports. Combining the earlier trial count with the later output length would create a result that neither source presents.",
+        "The two input strings also have different roles. Settings determine which correlations the stations must realize. An independent seed selects the extraction map applied to the raw record. A strong seeded extractor aims for output close to uniform even when the seed is included in the observer’s record. That property does not license a seed correlated with the raw source in a way the proof excludes [2] [3].",
+        "Counting only output ignores the cost of the settings. The preprint discusses recovering the extractor seed and why the settings cannot automatically receive the same treatment after conditioning on success. Turning public randomness into private randomness can be useful even when the experiment consumes more random input than it returns. Net expansion is a separate accounting claim [2]."
+      ]
+    },
+    {
+      "heading": "What should accompany an output rate?",
+      "paragraphs": [
+        "A defensible rate specifies the elapsed interval, the number of accepted blocks, the bound applied to each and what happens when certification fails. To compare devices, one would also need to know how drift, restarts and discarded records enter the denominator. An open question for an operating source is how quickly the evidence for its bound becomes stale when conditions change.",
+        "The most informative specification names the observer, states the physical assumptions, identifies the data used to bound predictability and gives the extraction guarantee. Health monitoring then has a clear purpose: to flag departures from conditions on which that specification depends. A quantum origin is relevant evidence only through the argument connecting those conditions to the delivered bits."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Recommendation for the Entropy Sources Used for Random Bit Generation",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf",
+      "locator": "NIST SP 800-90B, 2018. Sections 2.1, 3.1.4 and 4.4, min-entropy, restart testing and continuous health tests."
+    },
+    {
+      "title": "Experimentally Generated Random Numbers Certified by the Impossibility of Superluminal Signaling",
+      "url": "https://arxiv.org/pdf/1702.05178",
+      "locator": "Bierhorst et al., 2017 preprint v1. Abstract and p. 8, extraction result, settings, isolation and side information."
+    },
+    {
+      "title": "NIST’s New Quantum Method Generates Really Random Numbers",
+      "url": "https://www.nist.gov/news-events/news/2018/04/nists-new-quantum-method-generates-really-random-numbers",
+      "locator": "NIST, April 2018. Account of the Nature publication, Bell trials, input strings and extracted output."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Observed outcomes",
+      "Entropy bound",
+      "Extracted bits"
+    ],
+    "caption": "A physical and statistical model bounds predictability in the observed record. Extraction converts part of that bound into a shorter output with a stated uniformity guarantee."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": 32,
+  "title": "When service monitoring becomes a record about people",
+  "summary": "A privacy review of monitoring data asks which decisions need personal detail, how long that need lasts and who can justify reuse.",
+  "tags": [
+    "Privacy",
+    "Data minimization",
+    "Monitoring"
+  ],
+  "sections": [
+    {
+      "heading": "Whose activity does a service record describe?",
+      "paragraphs": [
+        "A service history can double as an account of someone’s working day. The organization may care only about continuity, while the person described in the record may care very much who can draw conclusions about their schedule. Both readings can be accurate. The privacy question begins with the difference between them.",
+        "The W3C Privacy Principles frame minimization in relation to users’ goals, wishes and interests. They also address the purposes actors specify when requesting or accessing personal information [1]. For an engineering team, the useful challenge is to name a decision that would actually be different if a particular detail were absent. “It might be useful later” leaves both the decision and the beneficiary unspecified."
+      ]
+    },
+    {
+      "heading": "Two questions about the same interruption",
+      "paragraphs": [
+        "Compare a service owner asking whether an interruption occurred with a customer asking whether it affected their own entitlement to a credit. For the first question, evidence about the service as a whole may suffice. A person’s name adds nothing to the truth of a claim about general availability. For the second, the relationship between the claimant and the service can matter directly.",
+        "It would be a mistake to conclude that because some claims require individual evidence, every reader of a service report needs individual histories. The entitlement decision has a narrower audience and a different purpose. It might also have a longer useful life, since the right to dispute a decision can outlast the period covered by a reliability report.",
+        "There is a privacy cost to losing information too early as well. Without a defensible record of the basis for a decision, a customer may find it difficult to challenge an error. That argument supports preserving the evidence relevant to the right of appeal. It offers little justification for keeping unrelated personal detail for the same length of time."
+      ]
+    },
+    {
+      "heading": "Why removing names is an incomplete promise",
+      "paragraphs": [
+        "Whether a record identifies someone depends partly on what the recipient already knows. A report about a group that consists of one person describes that person even if the report contains no name. Repeated observations can also describe the same individual over time without ever supplying a civil identity. W3C treats de-identification as a separate concern from minimizing data [1].",
+        "The singleton case puts a limit on what the word “aggregate” can promise. A total may be exactly the right statistic for the service question and still reveal an individual fact in context. A privacy claim should describe the intended audience and the assumptions about that context. A change of audience can make the old claim unreliable without any change to the report."
+      ]
+    },
+    {
+      "heading": "Who can authorize a different use?",
+      "paragraphs": [
+        "NIST’s control catalog offers two distinct points of accountability. AU-3(3) ties permitted personal elements in audit records to a privacy risk assessment. SI-12 addresses management and retention under applicable requirements [2]. These controls help express a decision about what belongs in the record and how long it belongs there. They supply neither a universal retention period nor legal permission to collect personal data.",
+        "Reusing reliability records to judge individual productivity changes the decision, the affected interests and the consequences of error. A service record may be entirely accurate yet say little about the value of someone’s work. The original justification therefore cannot carry the full burden of the new proposal. The people responsible for that proposal owe a fresh explanation of necessity, fairness and available recourse.",
+        "The best short description of a monitoring policy is one an affected person can use: what question the record answers, who may rely on it, when the justification expires and where to challenge an inference. That description gives engineering and privacy teams a shared standard for recognizing when a familiar report has acquired a new purpose."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Privacy Principles",
+      "url": "https://www.w3.org/TR/privacy-principles/",
+      "locator": "W3C Statement (15 May 2025), §§2.2, 2.6 and 2.10–2.11 on minimization, de-identification, purpose and transparency."
+    },
+    {
+      "title": "Security and Privacy Controls for Information Systems and Organizations",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf",
+      "locator": "NIST SP 800-53 Rev. 5 (2020), AU-3(3), Limit Personally Identifiable Information Elements, and SI-12, Information Management and Retention."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Declared purpose",
+      "Necessary detail",
+      "Retention limit"
+    ],
+    "caption": "The stated purpose sets a reason for personal detail and a limit on how long that reason can justify keeping it."
+  }
+}

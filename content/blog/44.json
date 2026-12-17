@@ -1,0 +1,80 @@
+{
+  "id": 44,
+  "title": "Raft, Paxos and PBFT: What Does a Quorum Prove?",
+  "summary": "Quorum overlap preserves evidence across leadership changes, but the evidence required depends on the protocol and its failure model.",
+  "tags": [
+    "Raft",
+    "Paxos",
+    "PBFT"
+  ],
+  "sections": [
+    {
+      "heading": "Can a partition produce two histories?",
+      "paragraphs": [
+        "Split a five-server Raft group into two connected sets of two and three. Put the current leader on the smaller side. It may still believe it leads the group, and its neighbor may accept a new log entry. The critical question is whether that entry can become committed while the larger side chooses a different history.",
+        "Separate safety from progress. Safety rules out conflicting decisions. Progress asks whether the group will eventually decide. Fischer, Lynch and Paterson showed that a deterministic consensus protocol in their fully asynchronous model admits a nonterminating execution even with only one possible crash [1]. The theorem does not say that every execution stalls. It explains why counting votes alone cannot establish a deadline for agreement."
+      ]
+    },
+    {
+      "heading": "Raft: carry the committed prefix forward",
+      "paragraphs": [
+        "In a fixed five-server configuration, a majority requires three votes. The isolated leader cannot commit a fresh entry using only its own copy and its neighbor’s. The larger side can elect a leader if an eligible candidate gathers the votes. Timeouts initiate elections; a timeout by itself proves nothing about whether another server has failed [2].",
+        "The election includes a log check. A voter compares the candidate’s last log term with its own, using the last index to break a tie. A candidate with a less up-to-date log cannot obtain that vote. This restriction works with Raft’s replication and commitment rules to preserve committed entries across terms [2].",
+        "One subtlety appears in Figure 8 of the Raft paper. A new leader cannot declare an older-term entry committed simply by discovering it on a majority. It can count replicas to commit an entry from its current term. The preceding prefix then commits with it [2]. When communication resumes, conflicting uncommitted suffixes can be replaced as followers reconcile with the leader."
+      ]
+    },
+    {
+      "heading": "Paxos: ask what was already accepted",
+      "paragraphs": [
+        "Lamport’s basic Paxos presentation starts with one value rather than an entire log. A proposer seeks promises from a majority of acceptors for a numbered proposal. The replies also report earlier accepted proposals. If any are reported, the proposer must use the value attached to the highest-numbered accepted proposal among those replies [3].",
+        "That rule explains why an acceptor’s memory matters. Once a majority has accepted a value, a later majority must encounter evidence from the earlier one. The proposal rules preserve the value through intervening rounds. A mere poll asking each acceptor what it prefers now would lack that property.",
+        "For state machine replication, successive instances choose commands for successive positions. A distinguished proposer can reduce interference between competing proposals [3]. Describing Paxos as simply leaderless misses this distinction between the safety argument for one decision and the organization of a working log."
+      ]
+    },
+    {
+      "heading": "PBFT: how much overlap is enough?",
+      "paragraphs": [
+        "A majority intersection can be as small as one participant. If that participant may give inconsistent accounts, the overlap no longer supplies a dependable witness. Classical PBFT uses $3f+1$ replicas to tolerate up to $f$ Byzantine faults [4]. Consider two sets of $2f+1$ replicas in that population.",
+        "The sets share at least $f+1$ replicas in total. Up to $f$ of the shared replicas could be faulty, leaving at least one correct participant. With four replicas and one possible fault, two sets of three share at least two members, only one of whom is guaranteed correct."
+      ],
+      "equation": "|A\\cap B|\\ge 2(2f+1)-(3f+1)=f+1",
+      "explanation": "For the PBFT population and set sizes above [4], subtract the largest possible union from the sum of both set sizes. The bound counts all shared replicas, including faulty ones."
+    },
+    {
+      "heading": "What changes when the primary changes?",
+      "paragraphs": [
+        "PBFT’s pre-prepare and prepare messages establish evidence about the request assigned to a sequence number in a view. Commit messages and the view-change rules preserve the relevant decisions across views [4]. The overlap calculation helps explain the required population; it cannot replace those rules. For any of these protocols, ask what evidence survives a change of leader, which participant must carry it forward and under what conditions progress can resume."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Impossibility of Distributed Consensus with One Faulty Process",
+      "url": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf",
+      "locator": "Fischer, Lynch and Paterson, JACM 1985, abstract and nontermination result."
+    },
+    {
+      "title": "In Search of an Understandable Consensus Algorithm (Extended Version)",
+      "url": "https://raft.github.io/raft.pdf",
+      "locator": "Ongaro and Ousterhout, 2014, §§5.2–5.4, especially Figure 8 and Leader Completeness."
+    },
+    {
+      "title": "Paxos Made Simple",
+      "url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+      "locator": "Leslie Lamport, 2001, §§2.2–2.4 and §3, choosing values and implementing a state machine."
+    },
+    {
+      "title": "Practical Byzantine Fault Tolerance",
+      "url": "https://css.csail.mit.edu/6.824/2014/papers/castro-practicalbft.pdf",
+      "locator": "Miguel Castro and Barbara Liskov, OSDI 1999, §§4.2 and 4.4, normal operation and view changes."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Earlier quorum",
+      "Shared evidence",
+      "Later decision"
+    ],
+    "caption": "Intersecting quorums give a later decision access to earlier evidence; the protocol determines what a participant must retain and report."
+  }
+}

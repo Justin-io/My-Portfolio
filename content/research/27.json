@@ -1,0 +1,105 @@
+{
+  "id": 27,
+  "title": "Exact Residues or Approximate Values? Arithmetic Choices in Homomorphic Encryption",
+  "summary": "The choice between BFV and CKKS depends on the intended arithmetic, the depth of the computation and the error a final decision can tolerate.",
+  "tags": [
+    "Homomorphic encryption",
+    "Numerical analysis",
+    "CKKS"
+  ],
+  "sections": [
+    {
+      "heading": "When does correct decryption give the wrong answer?",
+      "paragraphs": [
+        "An encrypted computation can return exactly the residue it was asked to compute and still give the wrong total for an accounting application. A different scheme can return a slightly perturbed real number that is entirely adequate for a numerical estimate. What makes either result correct? The answer starts with the mathematical object an application intends to recover, including the range of possible inputs and the decision made after decryption.",
+        "Microsoft SEAL distinguishes BFV and BGV arithmetic on modular integers from CKKS arithmetic on approximate real or complex values [1]. Cheon and colleagues describe the approximate construction and its rescaling operation [2]. This analysis uses SEAL's worked examples to trace consequences for an encrypted sum of squares. The workload is symbolic. The derivations compare correctness conditions rather than estimating running time, parameter security or deployment cost from an example program."
+      ]
+    },
+    {
+      "heading": "What does exact integer arithmetic promise?",
+      "paragraphs": [
+        "Suppose the intended statistic is the sum of squares of $n$ signed integers with magnitudes at most $B$. Every square is nonnegative and no larger than $B^2$, so the ordinary sum lies between zero and $nB^2$. In modular arithmetic the result instead belongs to a residue class. Many ordinary integers share that class, and decryption alone cannot decide which one the application meant [1].",
+        "For an unsigned representative between zero and one less than the plaintext modulus, a strict upper bound below the modulus suffices. Equality at the boundary would already allow the maximum total to share its representation with zero. If a surrounding application instead decodes all results into a centered signed interval, it must leave room on the positive side of that interval. The choice of representative changes the usable range without changing a single encrypted operation.",
+        "An intermediate modular reduction does not necessarily spoil the answer. Addition and multiplication respect congruence, so a polynomial evaluated entirely in the residue ring gives the residue of its ordinary integer evaluation. If the final value lies in a known uniquely decodable interval, it can be recovered there. This reasoning ceases to apply automatically when an intermediate result must be ordered, rounded or divided according to ordinary integer semantics."
+      ],
+      "equation": "0\\leq \\sum_{i=1}^{n}x_i^2\\leq nB^2<t",
+      "explanation": "The inputs satisfy $|x_i|\\leq B$ and $t$ is the plaintext modulus. This sufficient unsigned decoding condition follows from the modular semantics in [1], assuming correct cryptographic evaluation."
+    },
+    {
+      "heading": "Why is a large enough plaintext range insufficient?",
+      "paragraphs": [
+        "The BFV example describes a ciphertext noise budget determined by encryption parameters and consumed by evaluation [3]. Multiplications generally consume substantially more of that budget than additions. This budget addresses recovery of the intended residue. It does not encode the application's acceptable numerical error. Once successful decryption is no longer assured, there is no general promise that the answer is merely a little less precise.",
+        "The two checks are logically independent. An evaluation with adequate noise margin can still produce an ambiguous ordinary total because the chosen plaintext interval was too small. A mathematically adequate interval does not ensure the encrypted computation retains the required margin. Consequently, increasing the plaintext modulus to accommodate a wider input range calls for reconsidering the cryptographic parameters as well. The range inequality alone is not a parameter-selection rule [3]."
+      ]
+    },
+    {
+      "heading": "What changes when the inputs are approximate?",
+      "paragraphs": [
+        "CKKS represents numerical values at a scale. A useful scalar intuition is to imagine encoding a value by a large scaled quantity and interpreting low-order perturbations relative to that scale. The actual construction operates on encoded polynomials and can represent vectors of complex numbers [2]. The scalar picture explains scale propagation but does not capture all sources of error in that encoding.",
+        "Multiplying two quantities with the same scale gives a product with the square of that scale. SEAL's example describes rescaling as removing a prime from the coefficient modulus and dividing the scale by that prime [4]. Choosing a prime near the original scale brings the product's scale near the starting value. Near equality still matters: polynomial terms following different paths can reach an addition with different scales or incompatible encryption parameters.",
+        "Rescaling makes room for further numerical work at the cost of a level and rounding. A finite chain of primes therefore limits the sequence of rescalings in this style of evaluation [2] [4]. Many independent squares can occupy the same multiplication layer. A succession of dependent multiplications requires a different depth budget even when the number of multiplications is identical. Operation count and the longest dependent path capture different costs."
+      ],
+      "equation": "S_{\\mathrm{next}}=S^2/P",
+      "explanation": "Two factors have scale $S$ and the product is rescaled once by coefficient prime $P$. This is the scale update described in [4], not a formula for the remaining precision."
+    },
+    {
+      "heading": "How does input error propagate through a square?",
+      "paragraphs": [
+        "Let each real input be perturbed by an error of magnitude at most $\\eta$. Expanding the square gives a linear term in the input times the error, plus the error squared. Applying the triangle inequality and the original input bound gives the expression below. It describes the effect of perturbing the inputs even if every subsequent arithmetic operation were exact.",
+        "For a sum of $n$ squares the worst-case bound multiplies by $n$. Averaging instead of summing removes that factor from this part of the bound, provided the division itself is exact. There is no assumption that errors cancel. Additional encoding, evaluation, rescaling and decoding effects must be covered separately to obtain an end-to-end error guarantee. The CKKS construction's explicit approximation [2] is the reason to keep that accounting visible.",
+        "Suppose the decrypted statistic is compared with a threshold. If an established absolute error bound is smaller than the distance from the decoded value to the threshold, the exact statistic lies on the same side. If the interval touches the threshold, the calculation alone may not resolve the decision. An application that requires a definitive result for arbitrarily close values needs a policy for that boundary, regardless of how small a typical error appears."
+      ],
+      "equation": "|(x+e)^2-x^2|\\leq 2B\\eta+\\eta^2",
+      "explanation": "Here $|x|\\leq B$ and $|e|\\leq\\eta$. This algebraic bound isolates input perturbation for the approximate arithmetic discussed in [2]; it is not a CKKS noise theorem."
+    },
+    {
+      "heading": "Does packing eliminate the cost of a sum?",
+      "paragraphs": [
+        "SEAL's BatchEncoder example arranges modular integer slots in two rows under suitable parameters [5]. CKKS also supports vector encoding, with different mathematical semantics [2]. Packing lets one operation act on many corresponding entries. A pointwise square of a packed vector therefore produces a vector of squares. It has not yet produced the scalar sum.",
+        "Combining slots requires an additional reduction, whether through supported rearrangements and additions during encrypted evaluation or after decryption. That placement changes disclosure. A recipient permitted to know only the total cannot simply be handed every squared contribution for local summation. The layout decision thus depends on what the recipient may see as well as how many values fit in a ciphertext. A comparison based only on cost per packed multiplication omits this distinction [1] [5]."
+      ]
+    },
+    {
+      "heading": "Which arithmetic should a service commit to?",
+      "paragraphs": [
+        "For integer totals, specify the decoding interval and prove it contains every intended result, then establish that the encrypted circuit can recover the corresponding residue. For real estimates, state the output tolerance, trace scales through dependent operations and account for the complete error at the point of use. In both cases identify the party authorized to decrypt each output. Confidential evaluation alone supplies no argument that a released statistic is appropriate for every recipient.",
+        "The remaining question is workload-specific: how much computation can be arranged into parallel slots without disclosing intermediate values or spending more depth than the calculation permits? SEAL's examples explain why that question arises [3] [4] [5]. Answering it for a service requires the actual circuit, parameter constraints and measurements on its target platform. A scheme name cannot substitute for that numerical and operational contract."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Microsoft SEAL",
+      "url": "https://github.com/microsoft/SEAL",
+      "locator": "Microsoft Research, repository README, introductory comparison of BFV, BGV and CKKS and limits of encrypted operations."
+    },
+    {
+      "title": "Homomorphic Encryption for Arithmetic of Approximate Numbers",
+      "url": "https://eprint.iacr.org/2016/421",
+      "locator": "Cheon, Kim, Kim and Song, IACR ePrint 2016/421, abstract on approximate arithmetic, rescaling and batching."
+    },
+    {
+      "title": "Microsoft SEAL: 1_bfv_basics.cpp",
+      "url": "https://raw.githubusercontent.com/microsoft/SEAL/main/native/examples/1_bfv_basics.cpp",
+      "locator": "Microsoft SEAL native examples, opening discussion of encryption parameters and invariant noise budget."
+    },
+    {
+      "title": "Microsoft SEAL: 5_ckks_basics.cpp",
+      "url": "https://raw.githubusercontent.com/microsoft/SEAL/main/native/examples/5_ckks_basics.cpp",
+      "locator": "Microsoft SEAL native examples, rescaling by the last coefficient prime and alignment of polynomial terms before addition."
+    },
+    {
+      "title": "Microsoft SEAL: 2_encoders.cpp",
+      "url": "https://raw.githubusercontent.com/microsoft/SEAL/main/native/examples/2_encoders.cpp",
+      "locator": "Microsoft SEAL native examples, BatchEncoder slot count, two-row layout and integer residues."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Numerical contract",
+      "Encrypted arithmetic",
+      "Decoded result"
+    ],
+    "caption": "The numerical contract determines the encoding and allowable operations, which in turn determine how to interpret the decrypted result."
+  }
+}

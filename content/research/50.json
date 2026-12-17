@@ -1,0 +1,95 @@
+{
+  "id": 50,
+  "title": "When a touch disappears into stretch: Identifiability in electronic skin",
+  "summary": "Opposite electrical responses can classify isolated stimuli yet leave simultaneous pressure and stretch ambiguous on a moving surface.",
+  "tags": [
+    "electronic skin",
+    "tactile sensing",
+    "identifiability"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: What does a quiet taxel mean?",
+      "paragraphs": [
+        "An electrical reading close to baseline is tempting evidence that a patch of flexible skin is unloaded. On a bending finger, the substrate may stretch while an object presses into the same patch. If those effects drive resistance in opposite directions, a quiet channel can be consistent with contact. This paper distinguishes three specifications that are easy to conflate: recognizing an isolated stimulus, detecting pressure despite stretch and estimating both loads at once. A local inverse model shows why the first can benefit from opposite signs while the last needs independent information. The analysis leads to a calibration question: which physically different states remain indistinguishable after mounting the skin?"
+      ]
+    },
+    {
+      "heading": "Three meanings of discrimination",
+      "paragraphs": [
+        "Lei and colleagues describe conductive microcilia that bend under pressure, increasing contact and lowering resistance. Stretch separates conductive material and raises resistance. The authors use distinct responses to encode ternary inputs [1]. When a user intentionally selects one of several actions, the sign of a change can carry precisely the information a command interface needs. An interface can succeed without recovering the magnitude of every force that produced the command.",
+        "Zhao and colleagues address a different requirement. Their transparent skin uses combined polymer and carbon nanotube electrodes to detect pressure or proximity at different states of stretch [2]. Here stretch can be a nuisance variable. A pressure channel that is entirely insensitive to extension would be valuable even though it tells the observer nothing about extension itself. Proximity adds another distinction: a response before contact cannot automatically be interpreted as a compressive load.",
+        "Ge and colleagues report simultaneous mapping and quantification of effects from pressure, lateral strain and flexion in a fabric made with stretchable coaxial electrodes [3]. Their reference to a single kind of sensing unit describes the construction. It does not imply that the whole fabric supplies only one scalar observation. The analysis below compares the questions posed by these abstracts rather than inferring readout circuitry, joint calibration ranges or error distributions from their descriptions."
+      ]
+    },
+    {
+      "heading": "Cancellation at a moving operating point",
+      "paragraphs": [
+        "Choose a mounted state and let the electrical baseline be the resistance there. Expand the fractional change in resistance to first order in small increments of pressure and in-plane tensile strain. For a response with the signs described in [1], write both coefficient magnitudes as positive. Treat temperature, bending and loading history as fixed for this expansion. Relaxing any of these restrictions adds possible sources of ambiguity."
+      ],
+      "equation": "r=-a\\,\\Delta p+b\\,\\Delta\\epsilon",
+      "explanation": "The dimensionless response $r$ is the resistance increment divided by baseline resistance. Pressure increment $\\Delta p$ multiplies an inverse-pressure sensitivity $a$; strain increment $\\Delta\\epsilon$ and coefficient $b$ are dimensionless. This is a local interpretation of [1], not a fitted joint response."
+    },
+    {
+      "heading": "What sign can establish",
+      "paragraphs": [
+        "With extension fixed, increasing pressure produces a negative increment. With pressure fixed, extension produces a positive increment. If the two increase together in the proportion $a\\Delta p=b\\Delta\\epsilon$, the first-order response vanishes. This is a direction in input space, not a claim that a particular fabricated sensor cancels exactly over a finite range. Curvature of the response surface can shift the equal-reading contour without making a single smooth reading a reliable coordinate system for two independent variables.",
+        "There is a useful intermediate case. Suppose a separate mechanical constraint bounds the possible extension increment between zero and a known positive value $E$. For a measured negative $r$, rearrangement gives a pressure increment between $-r/a$ and $(bE-r)/a$. The width of that interval is $bE/a$. Thus an engineering decision about whether a threshold has certainly been exceeded may remain possible even when the exact pressure is unknowable. If the interval straddles the threshold, the uncertainty matters directly to the decision.",
+        "This bound depends on the allowed direction of motion. During relaxation the strain increment can be negative, so a resistance decrease could arise without any pressure increase. Resetting the baseline while the skin is already loaded also converts a question about absolute contact into one about change. A classifier trained only on stretches away from a relaxed state would have no logical basis for treating the return path identically."
+      ]
+    },
+    {
+      "heading": "A second channel must supply a different contrast",
+      "paragraphs": [
+        "Let two readings be locally linear in the same two inputs. On a graph of pressure against extension, each reading restricts the state to a line. The lines cross at one point only if the coefficient pairs are not proportional. Duplicating a sensor with twice the gain doubles its signal and still gives the same line. A mechanically isolated strain reference, by contrast, can fix the extension coordinate and leave the first channel to determine pressure."
+      ],
+      "equation": "D=a_1 b_2-a_2 b_1",
+      "explanation": "For readings with pressure coefficients $-a_i$ and strain coefficients $b_i$, $D$ is the negative determinant of the local sensitivity matrix. A nonzero value permits ideal local inversion in this linear model. The mapping problem in [3] motivates this criterion; it is not a reported device metric."
+    },
+    {
+      "heading": "Why a map can help and when it cannot",
+      "paragraphs": [
+        "Adjacent units can supply a useful contrast if extension is approximately common across a neighborhood while pressure is localized. Subtracting a nearby unloaded reading then removes a shared component, provided the gains match. If a broad object covers both sites, subtraction can remove the contact signal too. If bending creates a steep strain gradient, subtraction can create an apparent contact edge where none exists. The assumptions about spatial extent do as much work as the electronics.",
+        "Even with two independent channels, nearly parallel equal-reading lines produce a poorly localized intersection under noise. To judge that geometry, pressure and strain should first be scaled by meaningful operating ranges and readings by their uncertainty. Otherwise changing pressure units alters the numerical impression of sensitivity. A large response to an isolated small pressure, such as the low-pressure characterization in [1], answers a different question from stable inversion under a mixed load."
+      ]
+    },
+    {
+      "heading": "A calibration that can expose the ambiguity",
+      "paragraphs": [
+        "The critical comparison would include pressure applied at several held stretches, extension applied under held pressure and simultaneous ramps in both directions. The first probes the stretched operating condition central to [2]. The second determines how much contact changes the extension response. The last deliberately follows directions where cancellation is plausible. Holding out complete combinations rather than isolated samples would test interpolation across the load plane. Repeating the paths after remounting would separate a property of the transducer from a fortunate mounting geometry.",
+        "The appropriate output depends on the promised use. For a command surface, report confusion between intended actions and idle periods. For a contact detector, examine missed touches during motion and false events during release. For quantitative mapping, compare reconstructed fields with independent load and deformation references, including broad patches and bending without contact. Whether flexion provides a useful constraint or a third unknown remains an open question for each mounting arrangement."
+      ]
+    },
+    {
+      "heading": "Conclusion: Choose what silence must rule out",
+      "paragraphs": [
+        "A quiet channel can be an adequate idle symbol in a constrained interaction. Interpreting it as absence of touch requires stronger evidence about the motions allowed during use. The most informative specification for a flexible skin therefore describes the family of loads compatible with each reading, and whether those loads demand different actions. Sensitivity becomes useful once that ambiguity is small enough for the intended decision."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Breathable and Waterproof Electronic Skin with Three-Dimensional Architecture for Pressure and Strain Sensing in Nonoverlapping Mode",
+      "url": "https://doi.org/10.1021/acsnano.2c04188",
+      "locator": "Lei et al. (2022), abstract: conductive microcilia, resistance signs and ternary commands."
+    },
+    {
+      "title": "Strain-Discriminable Pressure/Proximity Sensing of Transparent Stretchable Electronic Skin Based on PEDOT:PSS/SWCNT Electrodes",
+      "url": "https://doi.org/10.1021/acsami.0c16546",
+      "locator": "Zhao et al. (2020), abstract: pressure and proximity detection under different imposed strains."
+    },
+    {
+      "title": "A Stretchable Electronic Fabric Artificial Skin with Pressure-, Lateral Strain-, and Flexion-Sensitive Properties",
+      "url": "https://doi.org/10.1002/adma.201504239",
+      "locator": "Ge et al. (2016), abstract: coaxial fabric electrodes and simultaneous mechanical mapping."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Pressure and stretch",
+      "Electrical responses",
+      "Recoverable quantities"
+    ],
+    "caption": "Different combinations of pressure and stretch can produce the same electrical response, limiting what a tactile measurement can recover."
+  }
+}

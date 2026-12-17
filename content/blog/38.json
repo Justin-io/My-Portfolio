@@ -1,0 +1,63 @@
+{
+  "id": 38,
+  "title": "When may an AI team reuse a dataset?",
+  "summary": "Dataset documentation explains where records came from, while a separate decision establishes whether a new AI use is justified.",
+  "tags": [
+    "AI governance",
+    "Data provenance",
+    "Dataset documentation"
+  ],
+  "sections": [
+    {
+      "heading": "An accurate dataset can answer the wrong question",
+      "paragraphs": [
+        "Records of requests for assistance describe people who asked for help through the channels represented in those records. A proposal to infer who needs help asks something different. People who needed assistance but never made a request have no necessary place in the first collection. Every recorded request could be accurate and the gap would remain.",
+        "This distinction is central to AI data governance. A team deciding whether to reuse a collection needs to consider what an entry means, whose experience is missing and what the proposed decision would imply for those people. A broad label such as “customer data” hides the very information that determines whether the inference is defensible."
+      ]
+    },
+    {
+      "heading": "What the creator knows",
+      "paragraphs": [
+        "Gebru and colleagues propose datasheets that organize questions around a dataset’s history and intended life. Their sections on composition and collection give context for interpreting the records. The section on uses asks creators to consider tasks for which the data should and should not be used. The maintenance section raises responsibility for continued support and communication with consumers [1].",
+        "The value of this account lies partly in the decisions it preserves. A label may record an administrative outcome because that was the fact available to the original collector. A later reader might interpret the same label as an expert judgment about need. A clear account of the label’s origin can settle what was recorded. It cannot establish that the administrative outcome is a fair substitute for the new concept.",
+        "The NIST AI Risk Management Framework puts a related responsibility on the organization considering the AI system. MAP 2.3 calls attention to data selection, representativeness, suitability and the validity of the concept being measured. Its discussion of accountability also connects training data provenance to transparency [2]. The creator can explain the collection; the adopting organization owns the argument linking it to a new decision."
+      ]
+    },
+    {
+      "heading": "Why more records may leave the uncertainty intact",
+      "paragraphs": [
+        "Return to the distinction between requests and need. Hold the complete history of requests fixed. The people absent from that history could have had little need, or they could have faced substantial barriers to asking. Both interpretations are compatible with the same observed records. The history alone cannot distinguish them.",
+        "Collecting a longer history under the same conditions can tell the organization more about requests while leaving the experience of people who never ask unresolved. The limitation concerns the relationship between the recorded event and the intended conclusion. A narrower proposal about demand through the documented channels may be supportable even when a proposal about unmet need is not.",
+        "That narrower purpose still requires a rights decision. The fact that a collection is relevant to a task says nothing conclusive about permission to reuse it. Equally, a broad license cannot supply missing evidence about a population. The two judgments belong side by side so that a favorable answer to one cannot silently substitute for the other."
+      ]
+    },
+    {
+      "heading": "Who inherits a correction?",
+      "paragraphs": [
+        "Datasheets ask who maintains the collection and how that party can be contacted [1]. NIST’s GOVERN 6.1 addresses organizational policies for risks and benefits associated with third-party data and software [2]. Read together, they suggest a practical division of responsibility: the provider explains revisions, while the adopting organization remains responsible for deciding which prior commitments those revisions affect.",
+        "A correction to a label definition can matter even if no individual record changes. An earlier decision may have depended on an interpretation the provider has now withdrawn. The adoption record should therefore identify the edition, the interpretation relied upon, the permitted purpose and the owner responsible for reconsideration. Where uncertainty remains, the record should say which inference it prevents.",
+        "The result is a decision someone else can understand and challenge. It explains why a particular collection may support one use, why another remains unjustified and who owes affected people an answer when the evidence changes."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Datasheets for Datasets",
+      "url": "https://arxiv.org/pdf/1803.09010",
+      "locator": "Gebru et al. (2021), Datasheets for Datasets, §§3.2–3.3 and 3.5–3.7 on composition, collection, uses, distribution and maintenance."
+    },
+    {
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+      "locator": "NIST AI 100-1 (2023), §3.4, Accountable and Transparent; MAP 2.3 on data suitability and GOVERN 6.1 on third-party data."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Dataset history",
+      "Proposed use",
+      "Accountable decision"
+    ],
+    "caption": "A dataset’s history gains decision value when an accountable owner compares it with the population, purpose and rights involved in a proposed use."
+  }
+}

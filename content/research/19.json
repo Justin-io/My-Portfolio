@@ -1,0 +1,98 @@
+{
+  "id": 19,
+  "title": "Who can authorize a secret inside confidential computing?",
+  "summary": "Tracing a key request across guest memory, attestation and service policy reveals which parties still control a confidential workload.",
+  "tags": [
+    "Confidential computing",
+    "Remote attestation",
+    "Key management"
+  ],
+  "sections": [
+    {
+      "heading": "When can a data owner release a secret to a machine someone else operates?",
+      "paragraphs": [
+        "A hosting provider can control when a workload runs without necessarily being entitled to read its private memory. This separation is valuable, but it leaves a data owner with a practical question. Before permitting a cryptographic operation, how can the owner know which workload will benefit, what it is allowed to do and whether the decision is still current?",
+        "Three sources answer different parts of that question. The Linux kernel's x86 confidential computing model identifies the assets a guest expects to protect [1]. RFC 9334 separates the roles involved in interpreting attestation evidence [2]. AWS documents a concrete enclave boundary and the use of measurements in key policies [3] [4]. The comparison follows a single authorization decision. The Linux guest and the AWS enclave are distinct architectures; neither document supplies the other's guarantees."
+      ]
+    },
+    {
+      "heading": "Draw the boundary around state rather than a machine name",
+      "paragraphs": [
+        "The Linux model identifies private guest memory and execution context as central assets. It assumes that the relevant platform protections are present and working. A host still controls resources such as processor time and network bandwidth. The guest's expectation of confidentiality and integrity for private state therefore coexists with dependence on that host for progress. The model explicitly excludes host denial of service from its security objectives [1].",
+        "Now follow a record from private memory to an external device. The kernel documentation distinguishes private state from shared pages, device interfaces and data in transit through host-managed resources. A guarantee about bytes while resident in private memory cannot establish their confidentiality or freshness throughout this journey. Each crossing needs a statement about the form of the data, who receives it and what that recipient may change [1].",
+        "This observation changes how to read a system diagram. A single box labeled confidential VM may contain the kernel, a runtime, application logic and services that can all see different portions of plaintext. Isolating the box from its host does not establish separation among its occupants. The application designer still owes an account of which internal components are trusted to process the record and which outputs they may produce."
+      ]
+    },
+    {
+      "heading": "What can a measurement establish?",
+      "paragraphs": [
+        "A cryptographic measurement can support a comparison with an expected configuration. A matching value becomes meaningful only when the relying organization knows what was measured and why the reference value deserves approval. The Linux documentation specifically calls attention to host-supplied launch material, including firmware, kernel and command-line configuration [1]. An image identifier alone cannot answer questions about other inputs unless the measurement scheme actually covers them.",
+        "RFC 9334 gives names to the decisions. An Attester produces Evidence. A Verifier appraises it under policy, drawing on material such as endorsements and reference values, and provides Attestation Results. A Relying Party applies its own policy to those results [2]. One organization can implement several roles. Keeping the roles conceptually distinct makes it possible to ask who endorses the platform, who approves software and who controls the data.",
+        "An authentic description of an unapproved configuration is still useful evidence. A verifier might also return a valid result for a workload approved for one class of data but unsuitable for another. Conflating successful verification with authorization loses both distinctions. The party responsible for the secret has to specify the action and resource to which an appraisal applies."
+      ]
+    },
+    {
+      "heading": "A release rule with an explicit recipient",
+      "paragraphs": [
+        "Consider a proposed service that permits a key operation only for an approved workload. Separate three predicates: the evidence supports an acceptable state, the request is associated with the intended recipient, and current policy authorizes that recipient's requested operation on that resource. The middle predicate matters because a decision about one environment says little about a different endpoint receiving the benefit.",
+        "This is an analytical policy model, not a wire protocol. A deployment must explain what binds a request and its protected response to the appraised environment. It must also identify whether the result is permission to use a key, delivery of data to a workload, or authority to make later requests. These confer different powers, even if the same measurements appear in every decision [2] [4]."
+      ],
+      "equation": "G=A\\land B\\land P",
+      "explanation": "$G$ denotes a grant, $A$ acceptable and timely appraisal, $B$ binding to the intended recipient and $P$ authorization for the specific resource and operation. The conjunction expresses this proposed policy using the role separation in [2]."
+    },
+    {
+      "heading": "How the Nitro Enclaves example divides responsibility",
+      "paragraphs": [
+        "AWS describes a Nitro enclave as a virtual machine with its own kernel, CPUs and memory partitioned from a parent instance. It lacks persistent storage and external network connectivity. Its local communication path is a vsock connection with the parent. The parent consequently remains important to communication even though AWS describes the enclave's isolated memory as inaccessible to parent processes and users [3].",
+        "The AWS documentation describes a signed attestation document produced by the Nitro Hypervisor containing measurements. For supported SDK operations, the request carries the document to AWS KMS. A key policy can impose conditions based on the enclave image measurement or specified platform configuration registers. KMS evaluates the supplied measurements against the policy when deciding whether to permit the requested operation [4].",
+        "The KMS proxy illustrates a distinction between carrying traffic and being its logical endpoint. AWS describes the proxy running on the parent while the protected KMS session is logically between the enclave and KMS [3]. That statement concerns this session. It does not imply that every application message sent over the parent connection enjoys the same protection. A separate output protocol still needs a named recipient and a disclosure policy."
+      ]
+    },
+    {
+      "heading": "How old is the fact being relied upon?",
+      "paragraphs": [
+        "RFC 9334 discusses timestamps, nonces and epoch identifiers as ways to reason about freshness. In the nonce approach an unpredictable challenge included in signed evidence can establish that signing occurred after the challenge was issued [2]. The distinction between signing and measurement is essential. A freshly signed statement may describe an earlier launch measurement. The relevant question is whether that earlier fact still answers the current policy question.",
+        "Suppose approval of a software release changes while an instance remains active. Its original measurement may still describe the launch accurately. Whether new operations should continue is now a question about the current reference policy and the lifetime of earlier grants. Reappraising new requests cannot, by itself, withdraw plaintext already delivered to a workload. Authorization duration and the lifetime of data inside the workload therefore deserve separate treatment.",
+        "Persistent application state introduces a second clock. A fresh appraisal of the executing environment does not establish that an externally supplied record is the latest accepted record. The Linux model explicitly identifies freshness of data in transit as a concern [1]. A workload whose correctness depends on record order needs independent evidence for that order."
+      ]
+    },
+    {
+      "heading": "What remains after a successful grant?",
+      "paragraphs": [
+        "Imagine two approved requests processing the same record. One returns an aggregate to an authorized recipient; the other exports the underlying record. If both behaviors are allowed by the measured program, the image measurement cannot distinguish the intended business purposes. The authority to obtain a secret and the rule governing what may leave the computation are separate parts of the design.",
+        "Open questions for an operator follow from this distinction. Who updates the approved reference set when software changes? How long can a previous appraisal support a new decision? Which party decides whether an output is appropriate, and who can resume service if the host stops scheduling it? The sources specify mechanisms and role relationships, not universal answers to those governance questions [1] [2] [4].",
+        "Confidential computing can remove the host from a defined set of plaintext operations while leaving it essential to resource delivery. Attestation supplies evidence about selected properties of that arrangement. A defensible release decision connects those properties to a current recipient, a particular action and an explicit rule for the resulting data."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Confidential Computing in Linux for x86 virtualization",
+      "url": "https://docs.kernel.org/security/snp-tdx-threat-model.html",
+      "locator": "Linux kernel documentation, guest security objectives, assets and guest kernel threat matrix"
+    },
+    {
+      "title": "Remote ATtestation procedureS (RATS) Architecture",
+      "url": "https://www.rfc-editor.org/rfc/rfc9334.txt",
+      "locator": "IETF RFC 9334, 2023, roles, section 7 trust relationships and section 10 freshness"
+    },
+    {
+      "title": "Nitro Enclaves concepts",
+      "url": "https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave-concepts.html",
+      "locator": "AWS Nitro Enclaves User Guide, Enclave, Attestation document and Vsock socket"
+    },
+    {
+      "title": "Using cryptographic attestation with AWS KMS",
+      "url": "https://docs.aws.amazon.com/enclaves/latest/user/kms.html",
+      "locator": "AWS Nitro Enclaves User Guide, measurement-based key policy conditions and SDK requests"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Protected execution",
+      "Appraised evidence",
+      "Authorized operation"
+    ],
+    "caption": "Evidence describes selected properties of a protected environment; a relying party uses the appraisal to decide whether to authorize a particular operation."
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": 7,
+  "title": "Will ML-KEM fit? Reading a Cortex-M4 benchmark as a memory budget",
+  "summary": "A comparison of two published ML-KEM-768 implementations shows how stack measurements, live buffers and cycle counts affect embedded feasibility.",
+  "tags": [
+    "Embedded systems",
+    "ML-KEM",
+    "Memory budgeting"
+  ],
+  "sections": [
+    {
+      "heading": "How much RAM does a decapsulation really need?",
+      "paragraphs": [
+        "The pqm4 results list 2,844 bytes in the decapsulation memory column for one ML-KEM-768 implementation. The standardized decapsulation key and ciphertext together already occupy 3,488 bytes. The apparent contradiction is a matter of ownership: the benchmark measures memory inside the procedure, while the caller supplies the encoded objects [1] [2] [3].",
+        "This article compares the m4fspeed and m4fstack rows in a fixed revision of the Cortex-M4 project. It reconstructs a conditional memory budget from the standard’s object sizes, then compares measured cycle counts and code sizes. All measurements come from the project’s published tables. The calculations below are accounting identities under stated storage choices; they do not represent a new board test [1] [2]."
+      ]
+    },
+    {
+      "heading": "What exactly did the project count?",
+      "paragraphs": [
+        "The pqm4 documentation describes separate binaries for speed, stack consumption, time spent in common cryptographic routines, and functional checks. Its stack measurement excludes memory allocated outside the procedure, explicitly including keys and ciphertexts. The code-size measurement also has a boundary: common code such as hashing routines and standard library functions is excluded. Each column answers a narrower question than the size of a complete firmware image [1].",
+        "The selected source is benchmarks.md at revision 1e8dc49. The README distinguishes these tables from separately reproduced records. It documents a 24 MHz measurement clock to avoid memory-controller wait cycles and an Arm GNU 11.3 toolchain. The rows used here say ten executions, so the reported extrema apply to those ten calls. The repository’s general description of more repetitions for many schemes does not override that row label [1] [2].",
+        "Keeping the parameter set and operation fixed controls two sources of variation. Comparing encapsulation in one implementation with decapsulation in another would change the work and the interface at once. Comparing different parameter sets would additionally change the amount of encoded data. The relevant unit here is one decapsulation of an ML-KEM-768 ciphertext [2] [3]."
+      ]
+    },
+    {
+      "heading": "Which objects are live at the same time?",
+      "paragraphs": [
+        "Assume the caller allocates separate RAM arrays for an expanded decapsulation key, a ciphertext and a shared-key output. Table 3 of FIPS 203 gives 2,400, 1,088 and 32 bytes respectively. Their sum is 3,520 bytes. The expanded decapsulation key already contains an encapsulation key, so adding another public-key array solely because re-encryption occurs would count data for which this interface requires no separate copy [3].",
+        "Under the separate-array assumption all 3,520 bytes remain allocated through the procedure’s peak. Adding the published m4fstack value gives 6,364 bytes; adding the m4fspeed value of 6,452 gives 9,972 bytes. These are subtotals before other application memory, stack alignment and scheduling overhead. They are not universal minimum RAM requirements: a platform that reads an expanded key directly from suitable nonvolatile storage has a different budget [2] [3].",
+        "The absolute reduction is 3,608 bytes in either comparison. Relative to the procedure stack alone this is about 56 percent. Relative to the two subtotals it is about 36 percent. A percentage without its denominator can therefore exaggerate the improvement a system integrator will see. Additional common live storage reduces the percentage further without changing the number of bytes saved."
+      ],
+      "equation": "M_{\\rm peak}=\\max_t\\{S(t)+B(t)+O(t)\\}",
+      "explanation": "At time $t$, $S$ is live procedure stack, $B$ is distinct caller storage and $O$ is other concurrent RAM occupancy. The partition must count each byte once and uses the measurement boundary documented in [1]."
+    },
+    {
+      "heading": "Does the smaller stack cost much time?",
+      "paragraphs": [
+        "For decapsulation the m4fspeed row reports a mean of 707,827 cycles and a range from 704,858 to 716,842. The m4fstack mean is 714,194 cycles, with a range from 710,433 to 722,374. The difference between means is 6,367 cycles, about 0.90 percent of the speed-oriented mean. The observed ranges overlap; the table does not provide paired observations from which to estimate uncertainty in the difference [2].",
+        "At the documented clock, dividing the means by 24 million gives about 29.5 and 29.8 milliseconds of cycle-equivalent time. These are conversions of published counts. They exclude radio transfer, scheduling delays and application work. Moving to a different clock need not preserve cycle counts if the memory system changes its wait behavior. Neither row measures the energy consumed by a complete exchange [1] [2].",
+        "The hashing table attributes 69.2 percent and 68.7 percent of decapsulation cycles respectively to the measured common routines. This matters when interpreting the code-size table: the corresponding implementation-specific text sizes are 16,016 and 13,320 bytes. Code omitted from the size calculation can account for a substantial share of execution. The marginal cost of adding ML-KEM to firmware therefore depends on which compatible routines are already linked [1] [2]."
+      ]
+    },
+    {
+      "heading": "What changes when several operations share a device?",
+      "paragraphs": [
+        "For m4fstack the published stack values for key generation, encapsulation and decapsulation are 2,820, 2,860 and 2,844 bytes. Adding them would assume simultaneous occupancy. Sequential operations sharing one stack instead require the largest live total at any instant. Conversely, two tasks with separately reserved stacks may consume both reservations even when only one executes. Peak live data and statically reserved memory answer different scheduling questions [2].",
+        "FIPS 203 permits retaining the two 32-byte seeds used by key generation for later expansion. Replacing the stored 2,400-byte key with 64 bytes changes persistent storage. It also creates a reconstruction step whose working memory and timing must enter the operation schedule. If reconstruction materializes the same expanded key in RAM, the persistent saving does not translate into an equal reduction at the decapsulation peak [3].",
+        "Workload direction matters as well. A device verifying firmware signatures needs a verification budget rather than a signing budget. FIPS 204 gives a 3,309-byte signature and a 1,952-byte public key for ML-DSA-65, while its variable rejection loop belongs to signing. Applying that loop’s expected repetition count to the verifier would mischaracterize the task. Whether either encoded object must be fully resident depends on the chosen interface [4]."
+      ]
+    },
+    {
+      "heading": "How do buffer lifetimes affect the choice of implementation?",
+      "paragraphs": [
+        "Consider the receive path rather than the arithmetic routine. If the incoming ciphertext already occupies a contiguous region that can serve as the input, the 1,088 bytes counted above cover that copy. If the transport retains the original while a second contiguous copy is passed to the routine, another 1,088 bytes coexist at the peak. If the original is released first, the copy may increase memory during assembly without increasing it during decapsulation [3].",
+        "The distinction can be expressed as two candidate peaks: memory during assembly and memory during computation. The larger determines the required capacity. Reducing the computation peak has no effect on total capacity once assembly dominates. This boundary case helps prioritize measurements: before choosing between two arithmetic implementations, establish whether the bottleneck occurs inside either one. A table that excludes the caller cannot answer that question [1]."
+      ]
+    },
+    {
+      "heading": "What evidence would settle a deployment decision?",
+      "paragraphs": [
+        "The unresolved quantities are the actual linked image, the location and lifetime of each input, the stack available under concurrent work and the time allowed by the application. A target measurement should identify the build, memory placement, operation and input ownership so its result can be compared with the same accounting boundary. A cycle counter alone cannot settle a battery-life question; that needs power over the relevant operating interval.",
+        "Within the published comparison, the smaller-stack implementation trades a modest difference in mean cycles for a much larger difference in temporary storage. The strongest conclusion is the 3,608-byte difference for this operation and revision. Turning it into a claim that a particular device fits requires the caller’s allocation schedule. The standardized byte strings are a useful starting point precisely because they expose what the benchmark leaves outside the call."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "pqm4",
+      "url": "https://raw.githubusercontent.com/mupq/pqm4/1e8dc49a41a51682a944db28d47ff71e6cc48696/README.md",
+      "locator": "mupq, revision 1e8dc49, README descriptions of speed, hashing, stack and test-vector binaries"
+    },
+    {
+      "title": "pqm4: benchmarks.md",
+      "url": "https://raw.githubusercontent.com/mupq/pqm4/1e8dc49a41a51682a944db28d47ff71e6cc48696/benchmarks.md",
+      "locator": "mupq, revision 1e8dc49, ML-KEM-768 rows in Speed, Memory, Hashing and Size Evaluation"
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203 (2024), §§2.4, 3–8, Tables 1–3, Algorithms 13–21 and Appendix C"
+    },
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "locator": "NIST FIPS 204 (2024), §§2.4–2.5, 3–6, Tables 1–2, Algorithms 6–8, 20–21, §§7.4–7.6 and Appendix C"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Procedure stack",
+      "Concurrent buffers",
+      "Peak live memory"
+    ],
+    "caption": "Stack figures must be combined with distinct buffers that coexist during the call before the peak can be compared with accessible device memory."
+  }
+}

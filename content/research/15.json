@@ -1,0 +1,98 @@
+{
+  "id": 15,
+  "title": "Where trust resides in quantum key distribution and post-quantum protocols",
+  "summary": "Comparing quantum key distribution with post-quantum key establishment reveals how authentication, relay design and key supply shape deployment.",
+  "tags": [
+    "Quantum communication",
+    "Key distribution",
+    "Post-quantum cryptography"
+  ],
+  "sections": [
+    {
+      "heading": "Abstract: What service reaches the application?",
+      "paragraphs": [
+        "If two sites need protected communication, when does a quantum link change whom they must trust? This comparison follows a key from peer identification to its use by an application. It examines quantum key distribution, or QKD, alongside the standardized ML-KEM mechanism and digital signatures. The central distinction concerns the argument for secrecy and the equipment inside that argument. Both approaches still require an account of authentication, endpoints and delivery. A finite-key balance shows why even an excellent optical link may provide a different service from the one a network operator expects."
+      ]
+    },
+    {
+      "heading": "Which parts of quantum communication are comparable?",
+      "paragraphs": [
+        "Quantum communication encompasses tasks beyond key distribution. The narrower comparison here concerns two parties that want shared secret material for subsequent classical communication. Xu and colleagues describe BB84 using a quantum channel and an authenticated conventional channel. The users prepare and measure signals, compare selected information, estimate relevant properties of the observations and process their records into a shared key. Authentication of the classical exchange is an input to this account [1].",
+        "FIPS 203 describes a different interface. A party generates an encapsulation key and a corresponding private decapsulation key. A second party uses the encapsulation key to produce a ciphertext and shared secret. The first party uses its private key and the ciphertext to recover the corresponding secret under correct operation [2]. The exchanged objects are classical data. The security argument relies on computational assumptions rather than on observations of an optical channel.",
+        "The common output makes a comparison possible, but it also sets a limit. Neither description alone establishes who may request keys from a site’s key manager, which identities an application recognizes or what protection is applied to a stored message. Those properties belong to the system consuming the key. A fair comparison must place the application endpoints at the same locations in both designs [1] [2]."
+      ]
+    },
+    {
+      "heading": "Why must identity be considered before secrecy?",
+      "paragraphs": [
+        "The authenticated channel in the QKD description need not conceal every public announcement. The security analysis accounts for information made public during processing. But the parties must be able to attribute the relevant messages to the intended peer. Authentication can draw on previously shared secret material, which introduces a provisioning requirement and a recurring cost if part of the generated key is reserved for further authentication [1].",
+        "For an ML-KEM exchange, possession of a syntactically valid encapsulation key does not by itself establish whose key it is. A surrounding protocol has to bind the exchange to the intended party. FIPS 204 specifies signature generation and verification, providing a possible component of that binding. The verifier still needs a trustworthy association between a public verification key and an identity or role [2] [3].",
+        "This distinction changes the interpretation of a migration. Replacing key establishment while leaving authentication unchanged may alter the confidentiality argument without changing the identity argument. RFC 9794 makes a closely related distinction for post-quantum traditional hybrids: hybrid confidentiality and hybrid authentication are separate properties. Its terminology concerns post-quantum and traditional algorithms; it does not certify an arbitrary combination of QKD and a classical protocol [4]."
+      ]
+    },
+    {
+      "heading": "What changes when a third site joins the route?",
+      "paragraphs": [
+        "In the trusted-relay construction described in note 11 of Xu et al., each endpoint shares key material with an intermediate site. The relay participates in transferring the key relationship and knows the link secrets. This can extend reach and reduce the need for direct links between every pair. It also puts the relay inside the confidentiality boundary. An operator who controls the endpoints but delegates that site has made an additional trust decision [1].",
+        "Measurement-device-independent QKD changes the role of the middle station. The endpoints prepare signals for a joint measurement at a relay that can be untrusted in the protocol’s security model. Its announcement supports correlations from which the users derive key material. It does not need to hold the same pair of link secrets as the trusted relay. This construction shifts assumptions toward state preparation and other endpoint behavior; the terms of its proof still matter [1].",
+        "The difference is functional, not geographic. Two diagrams with an intermediate building in the same place can describe different trust models. The analogous question for classical infrastructure is whether a middle service merely forwards protocol messages or terminates the protected connection and establishes a new one. A forwarding node and a key-holding gateway should not receive the same designation simply because both carry traffic [1] [2]."
+      ]
+    },
+    {
+      "heading": "How many secret bits are available for use?",
+      "paragraphs": [
+        "An optical detection count is several accounting steps away from an application key. Some observations inform parameter estimation. Reconciliation reveals information, and privacy amplification shortens the reconciled record to account for what an observer might know. Xu et al. include finite-data uncertainty and postprocessing costs in their finite-key discussion and distinguish contributions to the security parameter [1]. An asymptotic rate cannot specify the output of an arbitrary short acquisition interval.",
+        "To compare service levels, begin after the protocol has established its finite-key output. Then deduct any further reservations that have not already been charged, and divide by elapsed wall time including interruptions. The bookkeeping must identify where authentication consumption enters. Charging it both inside a published net rate and again at the application interface would understate supply [1]."
+      ],
+      "equation": "R_{\\rm app}=\\frac{\\sum_b(K_b-A_b)}{T}",
+      "explanation": "Over elapsed time $T>0$, $K_b$ is the accepted secret output in bits for block $b$ and $A_b$ any additional reservation from that block. This application accounting builds on [1]; it is not a finite-key security proof."
+    },
+    {
+      "heading": "Does the key rate limit the data rate?",
+      "paragraphs": [
+        "The answer depends on consumption. A one-time pad requires fresh secret material equal in length to the protected plaintext, with separate provision for authenticity. A symmetric cipher that derives traffic protection from session keys consumes fresh establishment material according to its key schedule and renewal policy. In the latter case, matching the key production rate to the payload bit rate would impose the wrong requirement. It would also mistake a property of key establishment for a property of the data cipher [1] [2].",
+        "Even when average production exceeds average demand, a prolonged interruption can empty a finite reserve. The minimum starting reserve for a given demand and delivery history must cover the largest cumulative shortfall up to any point. A supply surplus tomorrow cannot meet a renewal obligation today. This is a service constraint independent of how secrecy was established."
+      ],
+      "equation": "B_0\\geq\\max_{0\\leq t\\leq T}\\{D(t)-S(t)\\}",
+      "explanation": "Here $B_0$ is initial usable stock, $D(t)$ cumulative demand and $S(t)$ cumulative delivered secret bits, both starting at zero. This necessary inventory condition assumes lossless storage and extends the finite-output accounting in [1]."
+    },
+    {
+      "heading": "What should happen during an interruption?",
+      "paragraphs": [
+        "If a quantum service pauses, an operator might have provisioned a reserve or separately authorized a classical establishment mode. These policies make different promises. A service requiring a quantum contribution to every fresh key cannot describe a purely classical interval as satisfying the original requirement. Conversely, a policy that permits separately qualified modes should identify which mode supplied a particular session. RFC 9794’s distinction between interoperability and a combined security property is instructive here [4].",
+        "The remaining deployment questions are empirical. How often can the actual route produce accepted finite blocks under its operating conditions? Which sites can access delivered keys? How quickly can the parties renew their authentication material, and what happens when a reserve is exhausted? A standard for a cryptographic primitive cannot answer those questions for a particular network.",
+        "QKD can change the basis for trusting key secrecy on a specified link. Post-quantum mechanisms can establish shared secrets over classical infrastructure under computational assumptions. The decision turns on where each protection terminates, whether the required identity evidence exists and whether the resulting service can meet demand under its stated policy. Those conditions make the two proposals comparable without treating either as an entire communications system."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Secure quantum key distribution with realistic devices",
+      "url": "https://arxiv.org/pdf/1903.09051",
+      "locator": "Xu et al., arXiv:1903.09051v3. Introduction and note 11, Table XIII, finite-key length and measurement-device-independent scheme."
+    },
+    {
+      "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+      "locator": "NIST FIPS 203, 2024. Figure 1 and Table 3, shared key establishment and encoded sizes."
+    },
+    {
+      "title": "Module-Lattice-Based Digital Signature Standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "locator": "NIST FIPS 204, 2024. Table 2 and Section 5, signature sizes and external functions."
+    },
+    {
+      "title": "Terminology for Post-Quantum Traditional Hybrid Schemes",
+      "url": "https://www.rfc-editor.org/rfc/rfc9794.txt",
+      "locator": "Driscoll, Parsons and Hale, RFC 9794, 2025. Definitions of composite schemes, hybrid confidentiality, authentication and interoperability."
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Peer authentication",
+      "Key establishment",
+      "Application protection"
+    ],
+    "caption": "Authenticated peers establish key material under a specified trust model. How the application receives and uses that material determines the reach of the protection."
+  }
+}

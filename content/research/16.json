@@ -1,0 +1,92 @@
+{
+  "id": 16,
+  "title": "From a verified kernel to a defensible isolation claim",
+  "summary": "Comparing seL4 and CompCert shows which properties pass from specifications to running code and which depend on the deployed system.",
+  "tags": [
+    "Formal verification",
+    "Kernel isolation",
+    "Compiler correctness"
+  ],
+  "sections": [
+    {
+      "heading": "What does a verified kernel let a system owner promise?",
+      "paragraphs": [
+        "Suppose a service must keep one client's records separate from another's. Its designers can point to a machine-checked proof of their kernel. Can they conclude that no client learns another's records? The answer turns on what the theorem says about communication, how the service assigns authority and what a client can observe. A proof of correct implementation can be entirely successful while leaving the central policy question undecided.",
+        "The seL4 project's account of its proofs separates functional correctness, binary correctness, security and system initialisation [1]. Its companion account names assumptions about the machine and the start of execution [2]. The CompCert reference manual describes a second way of connecting source semantics to generated code [3]. Reading these statements together allows a precise comparison of their endpoints. It does not presume that seL4 uses CompCert or that the projects' formal languages are interchangeable."
+      ]
+    },
+    {
+      "heading": "Which direction does the implication run?",
+      "paragraphs": [
+        "A useful starting model of refinement assigns each program a set of allowed observable histories. The abstract specification may leave some choices open. An implementation can resolve them while satisfying the specification, provided every resulting history is permitted. This model deliberately suppresses intermediate machine steps. A concrete proof needs a relation between states and an account of which steps are visible [1] [3].",
+        "Suppose the abstract policy forbids any history in which a component writes an object without authority. If an implementation history with such a write would project to a forbidden abstract history, inclusion rules it out. The argument depends on the projection: it must preserve the identity of the writer, the object and the relevant authority at that moment. A projection that discards writes would make the inclusion useless for this question."
+      ],
+      "equation": "\\pi(T_I)\\subseteq T_S\\subseteq P",
+      "explanation": "$T_I$ contains implementation histories under the assumptions, $\\pi$ maps them to abstract observations, $T_S$ contains allowed specification histories and $P$ contains policy-compliant histories. This is a simplified transfer argument, rather than the literal theorem statement of either project [1] [3]."
+    },
+    {
+      "heading": "Why confidentiality asks a different question",
+      "paragraphs": [
+        "An integrity violation can sometimes be identified in a single history. An information-flow claim often compares two executions. Hold authorized public inputs fixed and vary a protected value. Would the public observer see a difference? To make this question precise, the policy must distinguish data that may be released from data that must remain hidden. It must also specify how scheduling choices and termination enter the observation.",
+        "Consider an abstract service permitted to return either of two public status values regardless of a private bit. Its set of possible statuses is identical for both bits. A concrete service might resolve the choice by always returning the status corresponding to the bit. Each individual result is allowed, yet the sets of concrete observations now differ. This logical counterexample concerns a deliberately weak specification. It shows why single-history inclusion alone cannot establish every relational policy.",
+        "The distinction matters when reading the seL4 documentation. The project reports confidentiality separately from functional correctness and identifies security domains of the domain scheduler as the relevant separation boundary. An arbitrary pair of application threads does not acquire that relation simply by running above the kernel [1]. The relevant evidence is the applicable security theorem together with its configuration premises."
+      ]
+    },
+    {
+      "heading": "Two routes from source code toward machine execution",
+      "paragraphs": [
+        "CompCert's semantic preservation theorem concerns a successful compilation. The source endpoint is a CompCert C abstract syntax tree after earlier processing, and the target is an assembly-language syntax tree before assembling and linking. The theorem allows a generated behavior that improves on an allowed source behavior. In particular, a source execution that encounters a run-time error may become more defined. For a source known to be free of those errors, the manual describes the result as one of the allowed source behaviors [3].",
+        "This explains why a source proof of defined behavior is valuable in a larger argument. It narrows the interpretation of the compiler guarantee. It also explains why successful compilation by itself establishes little about application policy. A compiler can preserve a fully defined decision to send records to the wrong recipient. That decision must be excluded at the source or specification level.",
+        "For supported configurations, seL4 instead describes verification connecting the particular binary to the C semantics used in the kernel proof. Its assumptions page explicitly discusses checking compiler and linker output under appropriate build settings [1] [2]. The distinction is between a result quantified over successful translations and evidence about the product of a particular build. A release team relying on the latter needs to identify the actual verified artifact. A team relying on the former must account for transformations outside the compiler theorem's endpoints."
+      ]
+    },
+    {
+      "heading": "Where does the first valid state come from?",
+      "paragraphs": [
+        "The kernel's operational proof begins after correct loading and establishment of a consistent minimal state. The assumptions page also identifies handwritten assembly and machine-management obligations [2]. A separate question is whether the initial application authority graph implements the intended policy. A machine can enter the kernel correctly while the initial configuration grants a service more authority than its role requires.",
+        "In configurations supporting verified initialisation, seL4 describes a static capability distribution language, capDL, and an initialiser that establishes the described configuration [1]. This supplies a valuable intermediate result: a description can be related to the state actually constructed. The remaining comparison is between the description and the intended authorization policy. Conformance to a description cannot settle whether its author chose the right recipients.",
+        "Return to the client service. If a common application component is authorized to read both sets of records and send replies to both clients, its decision about which reply to send becomes part of the confidentiality argument. The kernel can faithfully enforce every authority check while the shared component makes that decision. A useful architecture review therefore identifies the components allowed to cross the boundary and states a separate release rule for each."
+      ]
+    },
+    {
+      "heading": "Time is an observation, too",
+      "paragraphs": [
+        "The CompCert manual excludes execution time and memory consumption from its observable behaviors [3]. The seL4 assumptions page explains that the confidentiality result covers modeled in-kernel storage channels and excludes timing channels [2]. These exclusions occur at different layers. Agreement that time is outside both results cannot establish that timing is irrelevant to the deployed service.",
+        "If clients observe only a specified sequence of messages, a message-level theorem can be directly useful. If the requirement also constrains response timing, the observation function has changed. A source argument about identical message sequences no longer answers the entire question. The missing evidence concerns the relationship between computation, scheduling, hardware and the observer's clock. A proof about one of these layers needs an explicit connection to the others."
+      ]
+    },
+    {
+      "heading": "What should survive a release change?",
+      "paragraphs": [
+        "A release record should let a reader follow one policy sentence through the exact configuration, the applicable theorem, the build artifact and the starting state. A change in application permissions calls for a renewed policy comparison even if the kernel binary stays identical. A different kernel build raises the converse question: does the binary evidence still apply even if the policy description is unchanged? The seL4 project's configuration qualifications make both questions substantive [1] [2].",
+        "The harder open question is how to maintain that connection as applications dynamically delegate work. Which invariant ensures that later transfers preserve the original separation? Which components may deliberately release derived information? What observations count when a service is shared? These are specification decisions before they are proof obligations.",
+        "The strongest defensible conclusion is conditional and concrete: under a named machine model and initial authority assignment, a particular implementation enforces a specified relation over stated observations. Its strength comes from excluding entire classes of behavior within those bounds. Its usefulness depends on whether those bounds describe the service people actually use."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "seL4 Proofs",
+      "url": "https://sel4.systems/Verification/proofs.html",
+      "locator": "seL4 project, Functional correctness, Binary correctness, Security and System initialisation"
+    },
+    {
+      "title": "What the Proofs Assume",
+      "url": "https://sel4.systems/Verification/assumptions.html",
+      "locator": "seL4 project, Assembly, Hardware management, Boot code and timing channel exclusions"
+    },
+    {
+      "title": "CompCert C: a trustworthy compiler",
+      "url": "https://compcert.org/man/manual001.html",
+      "locator": "CompCert reference manual, chapter 1, Semantic preservation theorem and observable behaviors"
+    }
+  ],
+  "figure": {
+    "labels": [
+      "Policy theorem",
+      "Implementation proof",
+      "Deployment assumptions"
+    ],
+    "caption": "A policy theorem constrains the specification, an implementation proof connects it to code, and deployment assumptions determine where the result applies."
+  }
+}
