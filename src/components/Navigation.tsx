@@ -38,7 +38,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   return (
     <header className="fixed top-3 sm:top-4 inset-x-0 z-50 mx-auto max-w-[1240px] px-4 sm:px-6">
       {/* Strict 3-Zone Top Bar Contract inside Floating Monochrome Liquid Glass */}
-      <div className="glass-nav rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 flex items-center justify-between gap-4 sm:gap-8">
+      <div className="glass-nav nav-bar rounded-2xl px-4 sm:px-5 py-2.5 sm:py-3.5 flex items-center justify-between gap-4 sm:gap-8">
         {/* Wordmark */}
         <a
           href="/"
@@ -89,11 +89,11 @@ export const Navigation: React.FC<NavigationProps> = ({
         </nav>
 
         {/* Zone 3: 1 primary action (+ mobile menu trigger on small screens) */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="nav-actions flex items-center gap-3 shrink-0">
           <a
             href="/contact"
             onClick={(e) => handleNavClick(e, '/contact', 'contact')}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold liquid-pill-action rounded-xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+            className="nav-cta px-4 py-2 text-xs sm:text-sm font-semibold liquid-pill-action rounded-xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           >
             Get in Touch
           </a>
@@ -103,7 +103,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="min-[910px]:hidden p-2.5 rounded-xl text-[#FFFFFF] hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#FFFFFF]"
+            className="nav-menu min-[910px]:hidden p-2.5 rounded-xl text-[#FFFFFF] hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#FFFFFF]"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

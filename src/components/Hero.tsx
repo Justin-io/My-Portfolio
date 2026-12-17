@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { OWNER_CONTACT_INFO } from '../data/experienceAndNotes';
 import { gallery } from '../data/gallery';
+import { HeroLetters } from './DockName';
 
 interface HeroProps {
   onNavigate: (path: string, sectionId?: string) => void;
@@ -338,7 +339,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     }}
                     className="inline-block text-[#FFFFFF]"
                   >
-                    Hari
+                    <HeroLetters part={0} />
                   </motion.span></span>{' '}
 
                   {/* "Nandan" Follows */}
@@ -353,7 +354,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                     }}
                     className="inline-block text-[#FFFFFF]"
                   >
-                    Nandan
+                    <HeroLetters part={1} />
                   </motion.span></span>{' '}
 
                   {/* Anchor Wrapper for "K." */}
@@ -384,7 +385,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                       }}
                       className="relative z-10 inline-block text-[#E4E4E7] will-change-transform"
                     >
-                      K.
+                      <HeroLetters part={2} />
                     </motion.span>
                   </span>
                 </span>

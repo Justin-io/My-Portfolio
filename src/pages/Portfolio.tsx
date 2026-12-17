@@ -19,6 +19,7 @@ import { DomainsAndCapabilities } from '../components/DomainsAndCapabilities';
 import { ExperienceAndNotes } from '../components/ExperienceAndNotes';
 import { ContactAndFooter } from '../components/ContactAndFooter';
 import { StudentProjectModal } from '../components/StudentProjectModal';
+import { OceanBackdrop } from '../components/OceanBackdrop';
 
 export default function Portfolio({path=window.location.pathname}:{path?:string}) {
   const [route, setRoute] = useState<RouteDescriptor>(() =>
@@ -167,12 +168,13 @@ export default function Portfolio({path=window.location.pathname}:{path?:string}
 
   return (
     <div className="min-h-screen obsidian-atmosphere text-[#F4F4F5] flex flex-col">
+      {route.page === 'home' && <OceanBackdrop />}
       <Navigation
         currentRoute={route}
         activeSection={activeSection}
         onNavigate={handleNavigate}
       />
-      <main className="flex-1">{renderMainContent()}</main>
+      <main className="relative z-10 flex-1">{renderMainContent()}</main>
       <StudentProjectModal
         isOpen={studentModalOpen}
         onClose={() => setStudentModalOpen(false)}

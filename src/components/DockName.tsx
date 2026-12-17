@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
+export const nameParts = ['Hari', 'Nandan', 'K.'];
+export function HeroLetters({part}: {part:number}) {
+  return nameParts[part].split('').map((letter,i)=><span key={i} data-letter>{letter}</span>);
+}
 
 /** The dock owns the moving copy so it can travel above the frosted header. */
 export function DockName() {
@@ -11,8 +15,8 @@ export function DockName() {
     const hero = document.getElementById('hero');
     const source = document.getElementById('hero-name');
     if (!source || !hero) return;
-    const words = Array.from(
-      source.querySelectorAll<HTMLElement>('[data-name-word]'),
+    const letters = Array.from(
+      source.querySelectorAll<HTMLElement>('[data-letter]'),
     );
     const slots = Array.from(
       target.querySelectorAll<HTMLElement>('[data-name-slot]'),
@@ -39,22 +43,23 @@ export function DockName() {
         String(clamp((progress - 0.46) * 5)),
       );
       slots.forEach((slot, i) => {
-        const word = slot.firstElementChild as HTMLElement;
+        const letter = slot.firstElementChild as HTMLElement;
         if (!moving || progress === 1) {
-          word.style.transform = '';
-          word.style.filter = '';
+          letter.style.transform = '';
+          letter.style.filter = '';
           return;
         }
-        // Stagger the three arrivals. Reversing the scroll retraces the same arc.
-        const t = clamp((progress - i * 0.09) / 0.82);
+        // Let the first glyph settle before the final period finishes its arc.
+        const delay = (i / (slots.length - 1)) * 0.37;
+        const t = clamp((progress - delay) / 0.63);
         const ease = t * t * (3 - 2 * t);
         const arc = Math.sin(Math.PI * t);
         const { x, y, scale } = geometry[i];
         const dx = x * (1 - ease);
         // Let the next line rise with the page without touching the trailing word.
         const dy = Math.min(y * (1 - ease) - arc * 14, y - progress * distance);
-        word.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${1 + (scale - 1) * (1 - ease)})`;
-        word.style.filter = `blur(${arc * 0.4}px)`;
+        letter.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${1 + (scale - 1) * (1 - ease)})`;
+        letter.style.filter = `blur(${arc * 0.28}px)`;
       });
     };
 
@@ -83,11 +88,11 @@ export function DockName() {
 
     function measure() {
       // Measure the stationary wrappers, never the animated children.
-      geometry = words.map((word, i) => {
-        const from = word.getBoundingClientRect();
+      geometry = letters.map((letter, i) => {
+        const from = letter.closest('[data-name-word]')!.getBoundingClientRect();
         const to = slots[i].getBoundingClientRect();
         return {
-          x: from.left - to.left,
+          x: from.left + letter.offsetLeft - to.left,
           y:
             from.top +
             window.scrollY -
@@ -95,7 +100,7 @@ export function DockName() {
             from.height / 2 -
             to.top -
             to.height / 2,
-          scale: from.width / Math.max(1, to.width),
+          scale: parseFloat(getComputedStyle(letter).fontSize) / parseFloat(getComputedStyle(slots[i]).fontSize),
         };
       });
       distance = Math.max(100, geometry[0].y - 30);
@@ -126,9 +131,9 @@ export function DockName() {
   return (
     <span ref={dock} aria-hidden="true" className="dock-name">
       <span className="dock-separator">·</span>
-      {['Hari', 'Nandan', 'K.'].map((word) => (
-        <span key={word} data-name-slot>
-          <span>{word}</span>
+      {nameParts.map((word) => (
+        <span key={word}>
+          {word.split('').map((letter,i)=><span key={i} data-name-slot><span>{letter}</span></span>)}
         </span>
       ))}
     </span>

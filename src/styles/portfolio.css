@@ -125,12 +125,25 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+/* Full-viewport ASCII tide behind the editorial homepage. */
+.ocean-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
 .dock-separator {
   margin-inline: .35em .12em;
   color: #a1a1aa;
   opacity: var(--separator, 0);
 }
-[data-name-slot] > span {
+[data-name-word] > span {position:relative;}
+[data-letter], [data-name-slot], [data-name-slot] > span {
   display: inline-block;
   transform-origin: left center;
 }
@@ -143,9 +156,22 @@
 #hero.intro-complete .hero-greeting, #hero.intro-complete .hero-eyebrow {
   opacity: var(--greeting-opacity, 1) !important;
 }
+@media (max-width: 479px) {
+  .nav-bar { gap: .75rem; }
+  .nav-bar .nav-actions { gap: .5rem; }
+  .nav-bar .nav-cta { padding: .45rem .7rem; }
+  .nav-bar .nav-menu { padding: .45rem; }
+}
 @media (max-width: 374px) {
-  .dock-name {font-size: 11px;gap: .16em;}
+  .dock-name {font-size: 10px;gap: .3em;}
+  .dock-separator {margin-inline: .28em .08em;}
   #hero-name {font-size: 12vw;column-gap: .24em;}
+}
+@media (max-width: 319px) {
+  .nav-bar {gap: .4rem;padding-inline: .55rem;}
+  .nav-bar .nav-actions {gap: .3rem;}
+  .nav-bar .nav-cta {padding: .38rem .5rem;font-size: .65rem;}
+  .dock-name {font-size: 9px;gap: .2em;}
 }
 @media (prefers-reduced-motion: reduce) {
   html {
