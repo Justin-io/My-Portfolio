@@ -161,7 +161,9 @@ export function OceanBackdrop() {
     const sizeScale = () =>
       clamp(w / 1120, 0.58, 1.05) * clamp(h / 850, 0.82, 1.04);
 
-    const targetCount = () => Math.round(clamp(w / 112, 5, 12));
+    // Only a few animals share the water at once: one on phones, two on
+    // tablets, three on wide screens. The rest of the cast cycles through.
+    const targetCount = () => (w < 560 ? 1 : w < 1100 ? 2 : 3);
 
     // Every creature is typed in the same monospace face. Nearer animals use a
     // larger font, so whales naturally read far bigger than minnows.
@@ -740,7 +742,7 @@ export function OceanBackdrop() {
         const gone = new Set(dead);
         fish = fish.filter((f) => !gone.has(f));
         for (let i = 0; i < dead.length; i++) {
-          scheduleSpawn(rand(0.5, 1.9));
+          scheduleSpawn(rand(1.4, 4.2));
         }
       }
     }
@@ -761,12 +763,12 @@ export function OceanBackdrop() {
 
         const fadeIn = smooth(f.age / 1.25);
         const fadeOut = smooth((f.lifeSpan - f.age) / 1.8);
-        const depthAlpha = 0.07 + f.depth * 0.21;
+        const depthAlpha = 0.1 + f.depth * 0.27;
         let alpha =
           depthAlpha * fadeIn * fadeOut * (narrow ? 0.9 : 1) * mobility;
         if (meta.quirk === 'glow') alpha *= 0.88 + 0.32 * qp.glow;
         if (f.puff > 0) alpha *= 1 + 0.08 * Math.min(1, f.puff);
-        alpha = Math.min(0.32, alpha);
+        alpha = Math.min(0.38, alpha);
         if (alpha <= 0.004) continue;
 
         let sx = 1;
