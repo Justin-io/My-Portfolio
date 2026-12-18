@@ -1,21 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { life } from '../ocean/life';
 import type { Profile } from '../ocean/life';
-import {
-  SPRITE_ASPECT,
-  makeAsciiSprite,
-  quirkPose,
-  drawAccentBehind,
-  drawAccentFront,
-} from '../ocean/render';
+import { quirkPose, drawAccentBehind, drawAccentFront } from '../ocean/render';
+import { drawCreature, creatureBox } from '../ocean/glyphs';
 import type { AccentView } from '../ocean/render';
 
 /*
- * 80 sea creatures drawn entirely from code as ASCII glyph sprites.
- * Nothing is fetched: `arts.ts` defines each anatomy as a field, samples it
- * into plain ASCII rows, and `makeAsciiSprite` paints those glyphs once into
- * a cached canvas. Only a small, drifting population is shown behind the page.
- * Every species brings its own gait, idle habit, touch response and accent.
+ * 80 hand-typed ASCII sea creatures, animated as live text. Nothing is fetched
+ * and nothing is rasterised in advance: every frame, each creature's
+ * characters are typed onto the canvas with its own body motion (tail sweeps,
+ * fluke beats, travelling eel waves, jelly bells, tentacle sway, stepping
+ * legs, flapping wings), plus its gait, idle habit, touch response and accent.
  */
 
 interface Fish {
@@ -146,14 +141,10 @@ export function OceanBackdrop() {
     let w = 0;
     let h = 0;
     let dpr = 1;
-    // Sprites are rasterised at 2x on wide screens so scaled-up creatures stay
-    // crisp; phones draw them much smaller, so a lighter cache saves memory.
-    let spriteScale = 2;
     let fish: Fish[] = [];
     let pending: number[] = [];
     let deck = shuffledDeck();
     let ripples: Ripple[] = [];
-    const sprites = new Map<number, HTMLCanvasElement>();
     const rippleSprite = makeRippleSprite();
     const blobSprite = makeBlobSprite();
 
@@ -172,14 +163,12 @@ export function OceanBackdrop() {
 
     const targetCount = () => Math.round(clamp(w / 112, 5, 12));
 
-    function buildSprite(sp: number): HTMLCanvasElement {
-      let c = sprites.get(sp);
-      if (!c) {
-        c = makeAsciiSprite(sp, spriteScale);
-        sprites.set(sp, c);
-      }
-      return c;
-    }
+    // Every creature is typed in the same monospace face. Nearer animals use a
+    // larger font, so whales naturally read far bigger than minnows.
+    const fontFor = (depth: number) =>
+      lerp(7.4, 12.6, depth) * clamp(w / 1200, 0.8, 1.06);
+    const lenOf = (sp: number, depth: number) =>
+      creatureBox(sp, fontFor(depth)).w;
 
     function nextSpeciesIndex(): number {
       if (!deck.length) deck = shuffledDeck();
@@ -191,7 +180,7 @@ export function OceanBackdrop() {
       const meta = life[sp];
       const depth = rand(0.34, 1);
       const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
-      const len = meta.length * depth * sizeScale();
+      const len = lenOf(sp, depth);
       const margin = len * 0.68 + 20;
       const [bandTop, bandBottom] = laneBand(meta, h);
       const homeY = rand(bandTop, bandBottom);
@@ -272,7 +261,7 @@ export function OceanBackdrop() {
             break;
           }
           const meta = life[f.sp];
-          const len = meta.length * f.depth * sizeScale();
+          const len = lenOf(f.sp, f.depth);
           const margin = len * 0.68 + 22;
           const [bandTop, bandBottom] = laneBand(meta, h);
           f.x = rand(margin, Math.max(margin + 1, w - margin));
@@ -289,11 +278,6 @@ export function OceanBackdrop() {
       // This is a soft ambient layer; capping its pixel ratio keeps phones and
       // Retina displays smooth without visibly softening the ASCII glyphs.
       dpr = Math.min(1.25, window.devicePixelRatio || 1);
-      const nextSpriteScale = w < 640 ? 1.35 : 2;
-      if (nextSpriteScale !== spriteScale) {
-        spriteScale = nextSpriteScale;
-        sprites.clear();
-      }
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -305,7 +289,7 @@ export function OceanBackdrop() {
       }
       for (const f of fish) {
         const meta = life[f.sp];
-        const len = meta.length * f.depth * sizeScale();
+        const len = lenOf(f.sp, f.depth);
         const margin = len * 0.68 + 20;
         const [bandTop, bandBottom] = laneBand(meta, h);
         f.homeY = clamp(f.homeY, bandTop, bandBottom);
@@ -536,7 +520,7 @@ export function OceanBackdrop() {
 
       for (const f of fish) {
         const meta = life[f.sp];
-        const len = meta.length * f.depth * scale;
+        const len = lenOf(f.sp, f.depth);
         const t = elapsed + f.phase;
         const beat = t * meta.beatHz * Math.PI * 2;
         f.age += dt;
@@ -732,6 +716,26 @@ export function OceanBackdrop() {
         }
       }
 
+      // Keep the ASCII legible: neighbours drift apart vertically instead of
+      // typing over each other.
+      for (let i = 0; i < fish.length; i++) {
+        const a = fish[i];
+        const ab = creatureBox(a.sp, fontFor(a.depth));
+        for (let j = i + 1; j < fish.length; j++) {
+          const b = fish[j];
+          const bb = creatureBox(b.sp, fontFor(b.depth));
+          const ox = (ab.w + bb.w) * 0.5 + 18 - Math.abs(a.x - b.x);
+          const oy = (ab.h + bb.h) * 0.5 + 14 - Math.abs(a.y - b.y);
+          if (ox <= 0 || oy <= 0) continue;
+          const push = Math.min(oy, 60) * dt * 2.4;
+          const dirY = a.y <= b.y ? -1 : 1;
+          a.homeY = clamp(a.homeY + dirY * push, h * 0.08, h * 0.92);
+          b.homeY = clamp(b.homeY - dirY * push, h * 0.08, h * 0.92);
+          a.y += dirY * push * 0.5;
+          b.y -= dirY * push * 0.5;
+        }
+      }
+
       if (dead.length) {
         const gone = new Set(dead);
         fish = fish.filter((f) => !gone.has(f));
@@ -747,8 +751,9 @@ export function OceanBackdrop() {
       const narrow = w < 600;
       for (const f of ordered) {
         const meta = life[f.sp];
-        const len = meta.length * f.depth * scale;
-        const spriteH = len / SPRITE_ASPECT;
+        const len = lenOf(f.sp, f.depth);
+        const font = fontFor(f.depth);
+        const spriteH = creatureBox(f.sp, font).h;
         const t = layerTime + f.phase;
         const beat = t * meta.beatHz * Math.PI * 2;
         const qp = quirkPose(meta, t, h);
@@ -756,12 +761,12 @@ export function OceanBackdrop() {
 
         const fadeIn = smooth(f.age / 1.25);
         const fadeOut = smooth((f.lifeSpan - f.age) / 1.8);
-        const depthAlpha = 0.1 + f.depth * 0.33;
+        const depthAlpha = 0.07 + f.depth * 0.21;
         let alpha =
           depthAlpha * fadeIn * fadeOut * (narrow ? 0.9 : 1) * mobility;
         if (meta.quirk === 'glow') alpha *= 0.88 + 0.32 * qp.glow;
         if (f.puff > 0) alpha *= 1 + 0.08 * Math.min(1, f.puff);
-        alpha = Math.min(0.62, alpha);
+        alpha = Math.min(0.32, alpha);
         if (alpha <= 0.004) continue;
 
         let sx = 1;
@@ -867,7 +872,8 @@ export function OceanBackdrop() {
           theta = lean * directionSign;
         } else {
           const pitch =
-            clamp(f.vy / (Math.abs(f.vx) + 48), -0.46, 0.46) + qp.pitch;
+            clamp(f.vy / (Math.abs(f.vx) + 60), -0.22, 0.22) +
+            clamp(qp.pitch, -0.3, 0.3);
           const wiggle = Math.sin(beat * 0.52) * wobble;
           theta = (pitch + wiggle) * directionSign;
         }
@@ -891,13 +897,29 @@ export function OceanBackdrop() {
         };
         drawAccentBehind(ctx, view, blobSprite);
 
-        const sprite = buildSprite(f.sp);
         ctx.save();
         ctx.translate(f.x, f.y - qp.lift);
         ctx.rotate(theta);
-        ctx.scale(face * sx, sy);
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(sprite, -len / 2, -spriteH / 2, len, spriteH);
+        // Mirroring is done with characters; keep only gentle squash/stretch.
+        // While turning, the body narrows edge-on before the mirrored art
+        // takes over, like a fish rolling round.
+        const turn = Math.max(0.12, Math.min(1, Math.abs(f.face)));
+        ctx.scale(lerp(1, sx, 0.5) * turn, lerp(1, sy, 0.5));
+        ctx.fillStyle = '#f1f2f5';
+        drawCreature(ctx, {
+          sp: f.sp,
+          font,
+          face: directionSign as 1 | -1,
+          alpha,
+          state: {
+            beat,
+            t,
+            flare: f.flare > 0 ? smooth(f.flare / 0.5) : 0,
+            puff: f.puff > 0 ? smooth(f.puff / 0.5) : 0,
+            contract: meta.response === 'contract' ? f.alert : 0,
+            effort: Math.min(1, f.alert + f.dart * 1.4),
+          },
+        });
         ctx.restore();
 
         drawAccentFront(ctx, view);
@@ -1001,12 +1023,10 @@ export function OceanBackdrop() {
     if (reduced.matches) staticDraw();
     else start();
 
-    // Rebuild cached glyph sprites once the webfont is ready for canvas text.
+    // Redraw the still frame once the monospace webfont is ready.
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        if (disposed) return;
-        sprites.clear();
-        if (reduced.matches) staticDraw();
+        if (!disposed && reduced.matches) staticDraw();
       });
     }
 

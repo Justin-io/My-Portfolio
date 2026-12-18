@@ -5,21 +5,7 @@
  * the 80 species has its own idle quirk pose, on top of its gait, and a small
  * ASCII accent vocabulary (bubbles, spout, ink, sand, glow, spray).
  */
-import {
-  asciiRows,
-  ASCII_COLS,
-  ASCII_ROWS,
-  ASCII_RAMP,
-  ASCII_ASPECT,
-} from './arts';
 import type { Profile } from './life';
-
-export const CELL_W = 4.1;
-export const CELL_H = 4.9;
-export const SPRITE_FONT = 6.83;
-export const SPRITE_W = ASCII_COLS * CELL_W;
-export const SPRITE_H = ASCII_ROWS * CELL_H;
-export const SPRITE_ASPECT = ASCII_ASPECT;
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -30,32 +16,6 @@ const smoothstep = (v: number) => {
 const frac = (n: number) => n - Math.floor(n);
 const rnd = (i: number, k = 0) =>
   frac(Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453);
-
-/** Paint one species' ASCII grid into a cached-size canvas. Glyphs only. */
-export function makeAsciiSprite(sp: number, scale: number): HTMLCanvasElement {
-  const rows = asciiRows(sp);
-  const c = document.createElement('canvas');
-  c.width = Math.ceil(SPRITE_W * scale);
-  c.height = Math.ceil(SPRITE_H * scale);
-  const x = c.getContext('2d')!;
-  x.scale(scale, scale);
-  x.font = `600 ${SPRITE_FONT}px "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  for (let r = 0; r < rows.length; r++) {
-    const line = rows[r];
-    for (let col = 0; col < line.length; col++) {
-      const ch = line[col];
-      if (ch === ' ' || ch === '.') continue;
-      const lvl = ASCII_RAMP.indexOf(ch);
-      if (lvl <= 0) continue;
-      const shade = 0.34 + 0.66 * (lvl / (ASCII_RAMP.length - 1));
-      x.fillStyle = `rgba(246,246,248,${shade.toFixed(3)})`;
-      x.fillText(ch, col * CELL_W + CELL_W / 2, r * CELL_H + CELL_H / 2 + 0.2);
-    }
-  }
-  return c;
-}
 
 export interface QuirkPose {
   /** Upward draw offset in CSS px. */
