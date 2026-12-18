@@ -12,7 +12,7 @@ export const person = {
   mainEntityOfPage: { '@id': origin + '/about#page' },
   sameAs: [
     'https://github.com/Justin-io',
-    'https://www.linkedin.com/in/hari-nandan-k',
+    'https://www.linkedin.com/in/justinalexia',
   ],
   knowsAbout: [
     'Applied AI',

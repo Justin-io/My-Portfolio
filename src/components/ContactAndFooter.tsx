@@ -214,7 +214,7 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                       <span
                         className="inline-block"
                       >
-                        linkedin.com/in/hari-nandan-k
+                        linkedin.com/in/justinalexia
                       </span>
                     </p>
                   </div>

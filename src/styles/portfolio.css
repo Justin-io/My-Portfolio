@@ -173,6 +173,56 @@
   .nav-bar .nav-cta {padding: .38rem .5rem;font-size: .65rem;}
   .dock-name {font-size: 9px;gap: .2em;}
 }
+
+/* Hero scroll cue: a down arrow in a white disc with sonar rings. */
+.hero-scroll-cue {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 10px 30px rgba(255, 255, 255, .07);
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s;
+}
+.hero-scroll-cue:hover {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 14px 34px rgba(255, 255, 255, .14);
+}
+.hero-scroll-cue:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.hero-scroll-cue__arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  stroke-width: 2.4;
+  animation: hero-cue-arrow 1.9s cubic-bezier(.45, 0, .2, 1) infinite;
+}
+.hero-scroll-cue__ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, .38);
+  pointer-events: none;
+  animation: hero-cue-ring 2.6s ease-out infinite;
+}
+.hero-scroll-cue__ring--late { animation-delay: 1.3s; }
+@keyframes hero-cue-arrow {
+  0%, 100% { transform: translateY(-2px); opacity: .82; }
+  45% { transform: translateY(4px); opacity: 1; }
+  60% { transform: translateY(2px); opacity: 1; }
+}
+@keyframes hero-cue-ring {
+  0% { transform: scale(1); opacity: 0; }
+  15% { opacity: .5; }
+  100% { transform: scale(1.52); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowRight,
+  ArrowDown,
   ArrowUpRight,
   BookOpen,
   GraduationCap,
@@ -478,26 +478,18 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenStudentModal }) =>
                   e.preventDefault();
                   onNavigate('/', 'work');
                 }}
-                className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl liquid-pill-action text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+                aria-label="Explore my work"
+                title="Explore my work"
+                className="hero-scroll-cue group"
               >
-                <span>Explore My Work</span>
-                <ArrowRight className="w-4 h-4" />
+                <span className="hero-scroll-cue__ring" aria-hidden="true" />
+                <span className="hero-scroll-cue__ring hero-scroll-cue__ring--late" aria-hidden="true" />
+                <ArrowDown className="hero-scroll-cue__arrow" aria-hidden="true" />
               </a>
 
               <a href="/publications" className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl glass-interactive text-white text-sm font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
                 Blog &amp; Research
-              </a>
-
-              <a
-                href="/contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/contact', 'contact');
-                }}
-                className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl glass-interactive text-[#FFFFFF] text-sm font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
-              >
-                <span>Get in Touch</span>
               </a>
 
               <a

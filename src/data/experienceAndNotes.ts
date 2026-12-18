@@ -195,7 +195,7 @@ export const OWNER_CONTACT_INFO = {
   location: 'Kerala, India',
   email: 'harinandhan972@gmail.com',
   githubUrl: 'https://github.com/Justin-io',
-  linkedinUrl: 'https://www.linkedin.com/in/hari-nandan-k',
+  linkedinUrl: 'https://www.linkedin.com/in/justinalexia',
   resumeAvailable: true,
   resumeNote: 'Verified resume PDF is available.'
 };
